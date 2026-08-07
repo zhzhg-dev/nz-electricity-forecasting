@@ -1,0 +1,67 @@
+{
+  "demand": {
+    "rows": 52608,
+    "start_utc": "2022-12-31T11:00:00+00:00",
+    "end_utc": "2025-12-31T10:30:00+00:00",
+    "duplicate_timestamps": 0,
+    "missing_expected_periods": 0,
+    "non_monotonic": false,
+    "missing_values": 84,
+    "non_numeric_values": 84,
+    "negative_values": 0,
+    "negative_allowed": false,
+    "minimum": 748.0,
+    "median": 1392.0,
+    "maximum": 2418.0,
+    "p99_9": 2210.0
+  },
+  "prices": {
+    "rows": 52608,
+    "start_utc": "2022-12-31T11:00:00+00:00",
+    "end_utc": "2025-12-31T10:30:00+00:00",
+    "duplicate_timestamps": 0,
+    "missing_expected_periods": 0,
+    "non_monotonic": false,
+    "missing_values": 0,
+    "non_numeric_values": 0,
+    "negative_values": 0,
+    "negative_allowed": true,
+    "minimum": 0.01,
+    "median": 153.54,
+    "maximum": 5770.93,
+    "p99_9": 1138.955860000059
+  },
+  "weather": {
+    "rows": 26352,
+    "start_utc": "2022-12-31T00:00:00+00:00",
+    "end_utc": "2026-01-01T23:00:00+00:00",
+    "duplicate_timestamps": 0,
+    "missing_expected_periods": 0,
+    "missing_by_variable": {
+      "temperature_2m": 0,
+      "relative_humidity_2m": 0,
+      "precipitation": 0,
+      "wind_speed_10m": 0,
+      "apparent_temperature": 0
+    },
+    "units": {
+      "temperature_2m": "degrees C",
+      "relative_humidity_2m": "%",
+      "precipitation": "mm",
+      "wind_speed_10m": "km/h",
+      "apparent_temperature": "degrees C"
+    }
+  },
+  "decisions": [
+    "Retained all wholesale price extremes because spikes are a modelling target.",
+    "Did not fill missing demand targets; affected model rows are dropped after lag construction.",
+    "Forward-filled each hourly weather observation to the following half hour only.",
+    "Converted EMI's 02:40/02:50 fall-back labels to distinct standard-time periods."
+  ],
+  "aligned": {
+    "rows": 52608,
+    "missing_demand": 84,
+    "missing_prices": 0,
+    "missing_weather_rows": 0
+  }
+}

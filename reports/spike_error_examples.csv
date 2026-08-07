@@ -1,0 +1,21 @@
+target_timestamp_utc,target_price_nzd_mwh,target_demand_mw,is_spike,spike_probability,selected_model,predicted_spike,error_type
+2025-10-05 19:00:00+00:00,1210.8,1668.0,1,0.3342612703965804,hist_gradient_boosting,False,false_negative
+2025-07-24 19:30:00+00:00,1056.4,2236.0,1,0.5872753807375919,hist_gradient_boosting,False,false_negative
+2025-07-11 01:00:00+00:00,1018.61,1800.0,1,0.0275955661812535,hist_gradient_boosting,False,false_negative
+2025-12-08 03:30:00+00:00,950.81,1672.0,1,0.2904700275004424,hist_gradient_boosting,False,false_negative
+2025-10-05 18:30:00+00:00,938.57,1660.0,1,0.0583498266653614,hist_gradient_boosting,False,false_negative
+2025-12-09 23:30:00+00:00,501.69,1644.0,1,0.6688383634265755,hist_gradient_boosting,False,false_negative
+2025-07-22 20:00:00+00:00,433.6,2228.0,1,0.6746512620763038,hist_gradient_boosting,False,false_negative
+2025-10-16 18:30:00+00:00,423.11,1618.0,1,0.3835224417284851,hist_gradient_boosting,False,false_negative
+2025-10-01 19:00:00+00:00,418.77,1624.0,1,0.404280990880595,hist_gradient_boosting,False,false_negative
+2025-10-01 18:30:00+00:00,410.66,1574.0,1,0.0824819329982682,hist_gradient_boosting,False,false_negative
+2025-07-21 19:30:00+00:00,314.89,2242.0,0,0.8901637113353359,hist_gradient_boosting,True,false_positive
+2025-12-10 00:30:00+00:00,168.22,1680.0,0,0.8593399473335472,hist_gradient_boosting,True,false_positive
+2025-07-21 18:30:00+00:00,203.55,1890.0,0,0.8548400574858959,hist_gradient_boosting,True,false_positive
+2025-12-08 19:00:00+00:00,120.27,1538.0,0,0.8528550825712767,hist_gradient_boosting,True,false_positive
+2025-07-22 20:30:00+00:00,221.24,2152.0,0,0.8525761393876343,hist_gradient_boosting,True,false_positive
+2025-07-21 20:00:00+00:00,272.08,2254.0,0,0.8496290986326038,hist_gradient_boosting,True,false_positive
+2025-08-10 18:30:00+00:00,272.56,1864.0,0,0.8348263451360995,hist_gradient_boosting,True,false_positive
+2025-07-21 20:30:00+00:00,148.13,2164.0,0,0.8344588857454294,hist_gradient_boosting,True,false_positive
+2025-07-22 18:30:00+00:00,254.28,1878.0,0,0.8305005912157877,hist_gradient_boosting,True,false_positive
+2025-07-21 19:00:00+00:00,231.34,2102.0,0,0.8281621482943666,hist_gradient_boosting,True,false_positive

@@ -1,0 +1,54 @@
+project:
+  name: NZ Electricity Demand Forecasting & Price Spike Early Warning
+  random_seed: 42
+  timezone: Pacific/Auckland
+
+data:
+  start_date: "2023-01-01"
+  end_date: "2025-12-31"
+  region_id: UNI
+  region_name: Upper North Island
+  frequency_minutes: 30
+  demand_report_code: W_GD_C
+  price_report_code: W_P_C
+  emi_base_url: https://www.emi.ea.govt.nz
+  weather_url: https://archive-api.open-meteo.com/v1/archive
+  weather:
+    name: Auckland
+    latitude: -36.8485
+    longitude: 174.7633
+    variables:
+      - temperature_2m
+      - relative_humidity_2m
+      - precipitation
+      - wind_speed_10m
+      - apparent_temperature
+
+validation:
+  validation_start: "2025-01-01"
+  test_start: "2025-07-01"
+  spike_percentile: 0.95
+  prediction_interval_coverage: 0.90
+
+features:
+  demand_lags: [1, 2, 3, 6, 12, 48, 96, 336]
+  price_lags: [1, 2, 6, 12, 48, 336]
+  rolling_windows: [6, 12, 48, 336]
+  horizons:
+    "30 minutes": 1
+    "1 hour": 2
+    "6 hours": 12
+    "24 hours": 48
+
+models:
+  max_tree_rows: 50000
+  extra_trees_estimators: 140
+  random_forest_estimators: 160
+  tree_max_depth: 14
+  boosting_iterations: 180
+
+app:
+  demo_days: 120
+  risk_thresholds:
+    medium: 0.25
+    high: 0.55
