@@ -2,6 +2,9 @@
 
 An end-to-end machine learning system using real New Zealand electricity-market and weather data to forecast electricity demand and estimate wholesale price-spike risk.
 
+[![CI](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/Live_Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://nz-electricity-forecasting.streamlit.app/)
+
 ![One-hour forecast](reports/figures/forecast_vs_actual.png)
 
 ## Problem
