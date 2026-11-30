@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.config import load_config  # noqa: E402
 from src.features.build_features import add_target_calendar  # noqa: E402
+from app.demand_replay import local_stamp, show_replay  # noqa: E402
 
 
 st.set_page_config(page_title="NZ Electricity Intelligence", page_icon="⚡", layout="wide")
@@ -54,12 +55,39 @@ def local_sensitivity(row: pd.DataFrame, artifact: dict, top_features: list[str]
     return pd.DataFrame(effects).sort_values("effect_mw", key=lambda values: values.abs())
 
 
+st.title("NZ Electricity Intelligence")
+view = st.radio("Analysis", ["Demand forecast replay", "Regional model comparison", "Legacy models and price spikes"],
+                horizontal=True, label_visibility="collapsed")
+if view == "Demand forecast replay":
+    show_replay(ROOT)
+    st.stop()
+if view == "Regional model comparison":
+    st.header("Does pooling five regions improve a UNI forecast?")
+    st.write("The UNI-only neural network had the lowest error at every tested lead in both "
+             "development folds. Pooling improved the tree at the two longer leads, but not the network.")
+    scores = pd.read_csv(ROOT / "reports/regional_study.csv")
+    windows = sorted(scores.start_nz.unique())
+    start = st.selectbox("Development fold (NZ start date)", windows, index=len(windows) - 1)
+    fold = scores.loc[scores.start_nz.eq(start)].copy()
+    fold["Estimator"] = (fold.panel.map({"UNI": "UNI", "five_zones": "Five zones"}) + " · "
+                         + fold.model.map({"mlp": "Neural network", "histgb": "Boosted trees"}))
+    table = fold.pivot(index="horizon_hours", columns="Estimator", values="mae_mw")
+    st.caption(f"MAE in MW (lower is better). All four estimators were evaluated at the same "
+               f"{int(fold.uni_scored_origins.iloc[0]):,} UNI issue times per horizon.")
+    st.dataframe(table.rename_axis("Lead (hours)").round(2), use_container_width=True)
+    st.write("The neural network predicts 1, 6 and 24 hours together. A pooled estimator sees other "
+             "regions during training; at issue time it still receives only the target zone’s history "
+             "and the calendar.")
+    st.caption("These are development comparisons, not the probabilistic replay or a 2026 test.")
+    st.stop()
+
 config = load_config()
 demand, spike, demo, metrics, importance = load_data()
 timezone = config["project"]["timezone"]
 
-st.title("⚡ NZ Electricity Intelligence")
-st.caption("Historical machine-learning demonstration — not operational forecasts or market advice.")
+st.header("Legacy market replay")
+st.caption("Archived demand and price models use finalised market inputs at period start. "
+           "Read their scores as retrospective comparisons.")
 
 selected_metrics = metrics[metrics["selected"].astype(str).str.lower().eq("true")]
 one_hour_metrics = selected_metrics[selected_metrics["horizon"] == "1 hour"].iloc[0]
@@ -113,19 +141,27 @@ forecast_figure.update_layout(height=410, yaxis_title="Demand (MW)", xaxis_title
 st.plotly_chart(forecast_figure, use_container_width=True)
 
 st.subheader("Price Spike Risk")
-spike_match = spike[spike["target_timestamp_utc"] == selected["target_timestamp_utc"]]
+origin_time = selected["target_timestamp_utc"] - pd.Timedelta(minutes=30 * horizon)
+spike_target = origin_time + pd.Timedelta(hours=1)
+st.caption(f"Legacy reference time {local_stamp(origin_time)}. "
+           f"The one-hour spike model targets {local_stamp(spike_target)}.")
+spike_match = spike[spike["target_timestamp_utc"] == spike_target]
 if spike_match.empty:
-    st.info("Price-spike risk is available for one-hour forecast periods in the final holdout.")
+    st.info("The saved one-hour spike forecast is missing for this reference time.")
 else:
-    probability = float(spike_match.iloc[0]["spike_probability"])
-    thresholds = config["app"]["risk_thresholds"]
-    category = "HIGH" if probability >= thresholds["high"] else "MEDIUM" if probability >= thresholds["medium"] else "LOW"
+    risk_score = float(spike_match.iloc[0]["spike_probability"])
+    cutoff = spike_summary["decision_cutoff_selected_on_validation"]
     risk_cols = st.columns(3)
-    risk_cols[0].metric("Risk category", category)
-    risk_cols[1].metric("Spike probability", f"{probability:.1%}")
+    risk_cols[0].metric("Alert decision", "Alert" if risk_score >= cutoff else "Below cutoff")
+    risk_cols[1].metric("Model risk score", f"{risk_score:.3f}")
     risk_cols[2].metric("Spike definition", f"> NZ${spike_summary['spike_price_threshold_nzd_mwh']:,.0f}/MWh")
-    st.progress(min(probability, 1.0))
-    st.caption("LOW < 25%, MEDIUM 25–55%, HIGH ≥ 55%. The price threshold is the training-only 95th percentile.")
+    cm = spike_summary["test_metrics"]["confusion_matrix"]
+    st.caption(f"The evaluation triggers an alert at a score of {cutoff:.3f}. "
+               f"Across the holdout it flagged {cm['tp']} true spike periods, "
+               f"raised {cm['fp']} false alarms and missed {cm['fn']} spike periods. "
+               "The class-weighted model produces an uncalibrated ranking score.")
+
+st.markdown("[Official PRSS benchmark protocol](https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/prss_benchmark.md)")
 
 st.divider()
 st.subheader("Model Explanation")
@@ -136,7 +172,6 @@ left.plotly_chart(
     use_container_width=True,
 )
 artifact = load_artifact(horizon)
-origin_time = selected["target_timestamp_utc"] - pd.Timedelta(minutes=30 * horizon)
 origin_row = demo[demo["timestamp_utc"] == origin_time]
 if not origin_row.empty:
     explained_row = add_target_calendar(origin_row.iloc[[0]], horizon, timezone)
@@ -146,7 +181,10 @@ if not origin_row.empty:
         px.bar(sensitivity, x="effect_mw", y="feature", color="direction", orientation="h", color_discrete_map={"raises forecast": "#E07A5F", "lowers forecast": "#176B87"}),
         use_container_width=True,
     )
-right.caption("One-feature sensitivity relative to its training median. This explains model behaviour; it is not causal inference.")
+    right.caption("One-feature sensitivity relative to its training median.")
+else:
+    right.info("Local sensitivity is available for dates covered by the archived feature sample "
+               f"({local_stamp(demo['timestamp_utc'].min())} to {local_stamp(demo['timestamp_utc'].max())}).")
 
 st.divider()
 st.subheader("Historical Analysis")
@@ -170,7 +208,7 @@ st.subheader("Model Performance")
 display = metrics[["horizon", "model", "mae", "rmse", "smape_pct", "improvement_vs_baseline_pct"]].copy()
 display.columns = ["Horizon", "Model", "MAE", "RMSE", "sMAPE (%)", "Improvement vs strongest baseline (%)"]
 st.dataframe(display.round(2), use_container_width=True, hide_index=True)
-st.caption("All metrics are from the untouched 1 July–31 December 2025 holdout. Model selection used earlier periods only.")
+st.caption("These legacy results cover eligible periods in July–December 2025 under the original input-timing assumptions.")
 
 with st.expander("Method and limitations"):
     st.markdown(

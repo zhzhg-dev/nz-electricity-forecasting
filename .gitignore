@@ -13,4 +13,5 @@ data/processed/*
 !data/processed/dashboard_data.csv
 !data/processed/demand_predictions.csv
 !data/processed/spike_predictions.csv
+!data/processed/demand_v2_predictions.csv.gz
 reports/run.log

@@ -1,0 +1,72 @@
+name: Matched forecast-vintage weather study
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weather-study.yml'
+      - 'src/models/weather_study.py'
+      - 'src/models/demand_v2.py'
+      - 'data/snapshots/uni_demand_2023_2025.csv.gz'
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test archive matching rules
+        run: python -m pytest -q tests/test_weather_study.py
+      - name: Fetch exact archived initializations
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p reports/weather_run
+          git rev-parse HEAD > reports/weather_run/commit.txt
+          sha256sum data/snapshots/uni_demand_2023_2025.csv.gz > reports/weather_run/demand_sha256.txt
+          python -m src.models.weather_study fetch --start 2025-10-01 --end 2025-12-31 --lag-hours 8 \
+            --output reports/weather_run/weather_vintages.csv.gz --provenance reports/weather_run/provenance.json \
+            2>&1 | tee reports/weather_run/fetch.log
+      - name: Compare matched no-weather and weather forecasts
+        shell: bash
+        run: |
+          set -eo pipefail
+          python -m src.models.weather_study evaluate --archive reports/weather_run/weather_vintages.csv.gz \
+            --split-date 2025-12-01 --output reports/weather_run/metrics.csv 2>&1 | tee reports/weather_run/evaluate.log
+      - name: Summarize measured results
+        shell: python
+        run: |
+          import csv, os
+          with open("reports/weather_run/metrics.csv") as f:
+              metrics = list(csv.DictReader(f))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              print("### UNI demand: archived weather ablation\n", file=f)
+              print("Same issue times per horizon; December 2025 test. Weather availability is a simulated +8 h after initialization, not an observed arrival.\n", file=f)
+              print("| Lead | Features | Test slots | Test runs | MAE (MW) | Four-week ramp MAE (MW) |", file=f)
+              print("| ---: | --- | ---: | ---: | ---: | ---: |", file=f)
+              for r in metrics:
+                  print(f"| {r['horizon_hours']} h | {r['weather']} | {r['test_n']} | {r['test_runs']} | {float(r['mae_mw']):.2f} | {float(r['baseline_mae_mw']):.2f} |", file=f)
+              print("\nThe artifact contains the exact forecast URLs, returned grid coordinates, UTC retrieval timestamps, SHA-256 hashes, normalized archive, demand checksum and commit.", file=f)
+      - name: Report failure without replacement observations
+        if: failure()
+        run: echo 'Weather study did not complete; no MAE comparison is published for this run. See the failed step and any retained logs.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uni-weather-vintage-study
+          path: reports/weather_run/
+          retention-days: 30
+          if-no-files-found: warn

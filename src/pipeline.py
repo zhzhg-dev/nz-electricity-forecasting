@@ -34,10 +34,14 @@ def run_data() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["data", "features", "train", "report", "all"])
+    parser.add_argument("stage", choices=["data", "features", "train", "report", "replay", "all"])
     args = parser.parse_args()
     PATHS.create()
     configure_logging(PATHS.reports / "run.log")
+    if args.stage in {"replay", "all"}:
+        from src.models.demand_v2 import run
+
+        run(PATHS.root / "data/snapshots/uni_demand_2023_2025.csv.gz")
     if args.stage in {"data", "all"}:
         run_data()
     if args.stage in {"features", "all"}:

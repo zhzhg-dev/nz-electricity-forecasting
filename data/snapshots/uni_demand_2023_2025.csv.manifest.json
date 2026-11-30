@@ -1,0 +1,19 @@
+{
+  "region": "UNI",
+  "unit": "MW",
+  "timezone": "Pacific/Auckland",
+  "timestamp": "interval start",
+  "first_local_day": "2023-01-01",
+  "last_local_day": "2025-12-31",
+  "rows": 52608,
+  "missing_demand": 84,
+  "sha256": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+  "sources": [
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20230101&DateTo=20251231&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-08-07T10:04:04.000139+00:00",
+      "sha256": "d2937be167c0d5e407ca620e5dbfafa8c3ddb450831e50df9c04225aca0c2157",
+      "bytes": 20855400
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+name: Frozen 2026 demand replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/forward-study.yml'
+      - 'src/models/demand_v2.py'
+      - 'src/ingestion/demand_snapshot.py'
+      - 'data/snapshots/uni_demand_2023_2025.csv.gz'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch January through October 2026 from EMI
+        run: python -m src.ingestion.demand_snapshot --start 2026-01-01 --end 2026-10-31 --output data/interim/emi_2026.csv.gz
+      - name: Evaluate frozen models
+        run: python -m src.models.demand_v2 --extra-demand data/interim/emi_2026.csv.gz
+      - name: Record complete metrics
+        shell: python
+        run: |
+          import csv, os
+          with open('reports/demand_v2_metrics.csv') as fp:
+              rows = [r for r in csv.DictReader(fp) if r['split'] == '2026' and r['method'] == 'calibrated']
+          if len(rows) != 4:
+              raise ValueError("Incomplete forward evaluation")
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as fp:
+              print('### 2026 frozen UNI demand replay\n', file=fp)
+              print('| Lead (h) | Matched | MAE (MW) | Ramp MAE (MW) | Coverage |', file=fp)
+              print('|---:|---:|---:|---:|---:|', file=fp)
+              for r in rows:
+                  print(f"| {r['horizon_hours']} | {r['observations']} | {float(r['mae_mw']):.2f} | {float(r['baseline_mae_mw']):.2f} | {float(r['coverage']):.1%} |", file=fp)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-demand-backtest
+          path: |
+            data/interim/emi_2026.csv.manifest.json
+            data/interim/emi_2026.csv.gz
+            reports/demand_v2_metrics.csv
+            data/processed/demand_v2_predictions.csv.gz
