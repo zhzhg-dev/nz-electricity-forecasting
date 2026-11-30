@@ -79,6 +79,9 @@ def show_replay(root: Path) -> None:
     period_col, horizon_col = st.columns(2)
     periods = predictions["split"].drop_duplicates().tolist()
     split = period_col.selectbox("Evaluation period", periods, index=len(periods) - 1)
+    if split == "2026":
+        st.caption("January–October 2026 forward evaluation. Model weights, interval calibration "
+                   "and the high-load threshold were fixed before this period.")
     period_rows = predictions.loc[predictions["split"].eq(split)]
     horizons = sorted(period_rows["horizon_hours"].unique().tolist())
     horizon = horizon_col.selectbox(

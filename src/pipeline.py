@@ -41,7 +41,8 @@ def main() -> None:
     if args.stage in {"replay", "all"}:
         from src.models.demand_v2 import run
 
-        run(PATHS.root / "data/snapshots/uni_demand_2023_2025.csv.gz")
+        snapshots = PATHS.root / "data/snapshots"
+        run(snapshots / "uni_demand_2023_2025.csv.gz", snapshots / "uni_demand_2026_jan_oct.csv.gz")
     if args.stage in {"data", "all"}:
         run_data()
     if args.stage in {"features", "all"}:

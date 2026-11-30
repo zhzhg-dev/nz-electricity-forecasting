@@ -1,0 +1,73 @@
+{
+  "region": "UNI",
+  "unit": "MW",
+  "timezone": "Pacific/Auckland",
+  "timestamp": "interval start",
+  "first_local_day": "2026-01-01",
+  "last_local_day": "2026-10-31",
+  "rows": 14592,
+  "missing_demand": 0,
+  "sha256": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+  "sources": [
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260101&DateTo=20260131&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:05.340051+00:00",
+      "sha256": "23356e2af5faf83d83ee886ea3e2c14250c5e09b6c65b4e237bfffd261d2eef4",
+      "bytes": 571757
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260201&DateTo=20260228&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:06.847461+00:00",
+      "sha256": "c3dffcfe8c397152c530b3e29af62e8a3d106d93c20fb45f02f2b8366c3b91ac",
+      "bytes": 527021
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260301&DateTo=20260331&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:08.478262+00:00",
+      "sha256": "19b87880af1c609809d9dafcfeeffdc40e571d0d36b0f85f11659b284e42baac",
+      "bytes": 592132
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260401&DateTo=20260430&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:10.096700+00:00",
+      "sha256": "5834739e65fb4252244f4c234f12f4e5aff82c0a196a5f95231febc586a0b135",
+      "bytes": 571493
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260501&DateTo=20260531&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:11.790843+00:00",
+      "sha256": "d6da75b0e1129acb0988d38fa1bebdedba7c0ef2d9fb4558d643f2df52e41d92",
+      "bytes": 588892
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260601&DateTo=20260630&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:13.444188+00:00",
+      "sha256": "ff8dc39e5ce653d96d48af74905bce9f804e7279b7a44d0b8a1092b99878810f",
+      "bytes": 566670
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260701&DateTo=20260731&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:15.367886+00:00",
+      "sha256": "6869dc782cd3b6b0ef7135f6b3a313444d7e29c434ece28e0386d6b8700f3c93",
+      "bytes": 587749
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260801&DateTo=20260831&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:16.976983+00:00",
+      "sha256": "d861cf28623c174fb247b95cecec05cd99532d9ad60ae8f693ff7b2b98665f65",
+      "bytes": 588847
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260901&DateTo=20260930&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:18.478431+00:00",
+      "sha256": "984ea0f5847f48875c5b5e2cbcaa6e2e23040c43c128a32583fd49c24af46be8",
+      "bytes": 565355
+    },
+    {
+      "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20261001&DateTo=20261031&RegionType=ZONE&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+      "downloaded_at_utc": "2026-11-30T01:06:20.146645+00:00",
+      "sha256": "c3c51c5c9da09fd6557ef2a0487b5e99761f81c9bbfc466d23bf463d883e5450",
+      "bytes": 586851
+    }
+  ]
+}

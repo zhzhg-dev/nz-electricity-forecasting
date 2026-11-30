@@ -13,6 +13,10 @@ def test_replay_and_legacy_price_score_share_correct_reference_time():
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=45).run()
     assert not app.exception
     assert app.radio[0].value == "Demand forecast replay"
+    assert app.selectbox[0].value == "2026"
+    assert {m.label: m.value for m in app.metric}["Model MAE"] == "27.85 MW"
+    app.selectbox[0].set_value("2025-H2").run()
+    assert {m.label: m.value for m in app.metric}["Model MAE"] == "22.77 MW"
     app.selectbox[1].set_value(24.0).run()
     assert not app.exception
     assert "Baseline MAE" in {metric.label for metric in app.metric}

@@ -65,16 +65,39 @@ for the 6 h and 24 h bands. Score penalizes average width plus 20 times
 distance outside the band. These outcomes show the coverage/width tradeoff.
 Temporal dependence, publication delays and drift limit operational interpretation.
 
+## Frozen forward evaluation: January–October 2026
+
+The first [forward run](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/runs/46332755285)
+fetched 14,592 half-hours from ten monthly EMI exports. No demand values were
+missing. The training window, calibration residuals and model settings were
+unchanged. All four point forecasts beat their matched four-week baseline.
+
+| Horizon | Matched periods | Model MAE (MW) | Ramp MAE (MW) | Nominal 90% band coverage |
+|---|---:|---:|---:|---:|
+| 30 min | 14,591 | 22.57 | 25.98 | 80.3% |
+| 1 h | 14,590 | 27.85 | 33.41 | 81.2% |
+| 6 h | 14,580 | 43.93 | 67.36 | 85.0% |
+| 24 h | 14,544 | 48.34 | 60.45 | 85.2% |
+
+The one-hour point forecast reduced MAE by 16.7%, down from 24.6% on 2025 H2.
+Coverage also fell from 87.3% to 81.2%. The frozen interval is too narrow on
+this period; it has **not** been tuned against the forward results. This is a
+historical replay using final EMI observations, not an observed live-service trial.
+The [snapshot manifest](../data/snapshots/uni_demand_2026_jan_oct.csv.manifest.json)
+preserves the ten source URLs, retrieval times and checksums.
+
 ## Reproduce
 
 From the repository root in the Python 3.12 project environment:
 
 ```bash
-python -m src.models.demand_v2
+python -m src.pipeline replay
 python -m pytest -q tests/test_demand_v2.py
 ```
 
-The default input is the compact pinned demand snapshot. Alternatively, choose
+The pipeline command above reproduces both published periods from the pinned
+snapshots. To run **only** the original period use `python -m src.models.demand_v2`.
+Alternatively, choose
 any half-hourly version with UTC interval-start timestamps and mean MW:
 
 ```bash
