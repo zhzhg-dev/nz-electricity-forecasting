@@ -1,0 +1,60 @@
+{
+  "price_threshold_nzd_mwh": 95.89,
+  "train_rows": 2496,
+  "train_label_rows": 2496,
+  "validation_rows": 1150,
+  "test_grid": 1440,
+  "test_labelled": 1440,
+  "test_paired": 1440,
+  "test_spike_periods_on_grid": 834,
+  "test_paired_spike_periods": 834,
+  "validation_alert_budget_per_week": 3,
+  "models": {
+    "official_prss_rank": {
+      "cutoff": 237.24000000000004,
+      "ap": 0.9064538967876493,
+      "brier": null,
+      "actual_alerts": 2,
+      "true_alert_periods": 2,
+      "false_alert_periods": 0,
+      "false_alerts_per_calendar_week": 0.0,
+      "actual_event_count": 102,
+      "events_warned_before_start": 0,
+      "median_event_lead_minutes": null
+    },
+    "logistic": {
+      "cutoff": 0.9971487715867043,
+      "ap": 0.9011234508764691,
+      "brier": 0.18502565275515406,
+      "actual_alerts": 2,
+      "true_alert_periods": 2,
+      "false_alert_periods": 0,
+      "false_alerts_per_calendar_week": 0.0,
+      "actual_event_count": 102,
+      "events_warned_before_start": 0,
+      "median_event_lead_minutes": null
+    },
+    "hist_gradient_boosting": {
+      "cutoff": 0.8278740068996892,
+      "ap": 0.8268183703205602,
+      "brier": 0.25015580363165807,
+      "actual_alerts": 27,
+      "true_alert_periods": 25,
+      "false_alert_periods": 2,
+      "false_alerts_per_calendar_week": 0.4666666666666667,
+      "actual_event_count": 102,
+      "events_warned_before_start": 6,
+      "median_event_lead_minutes": 60.0
+    }
+  },
+  "node": "OTA2201",
+  "horizon_minutes_to_period_start": 60,
+  "assumed_release_lag_minutes": 10,
+  "maturity_embargo_days": 7,
+  "boundaries_nz": [
+    "2026-01-01",
+    "2026-03-01",
+    "2026-04-01",
+    "2026-05-01"
+  ]
+}

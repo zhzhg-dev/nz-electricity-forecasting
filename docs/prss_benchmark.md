@@ -1,5 +1,7 @@
 # One-hour price spike replay at Ōtāhuhu (OTA2201)
 
+[April scores](../reports/prss_2026_april.json) · [125 upstream archives and checksums](../reports/prss_2026_april_sources.json)
+
 Can a statistical model improve the ranking of impending nodal price spikes over the system operator's existing short-horizon price schedule? The unit of evaluation is one half-hour at the same node in both the forecast and the eventual settlement label. The regional UNI dashboard uses a different price series. Do not merge scores or thresholds across those two targets.
 
 ## Frozen study
@@ -16,6 +18,20 @@ Can a statistical model improve the ranking of impending nodal price spikes over
 | Outputs | Average precision (AP), Brier loss for probability-producing models, matched/labelled grid counts, alert and false-alert counts, known event count, events warned before onset and median warning lead. |
 
 This is a single-node, one-month test. Inspect the positive counts whenever interpreting AP or comparing models. Missing final labels split observed events. An alert counts as advance warning only if its target is within the actual event and the alert would have been issued **strictly before** that event began. Small or tied score samples can use less than the full validation alert budget.
+
+## Measured results: April 2026
+
+The [hosted run](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/runs/46333072705) retrieved all 121 daily forecast archives and four monthly settlement files. All 1,440 eligible OTA2201 test periods had both an eligible PRSS vintage and a final price. The first two target periods of 1 April are excluded because their forecasts would have been issued in March. The April daylight-saving clock change adds two periods to the calendar month.
+
+| Model | Average precision ↑ | Brier loss ↓ | Alert periods | False alert periods | Events warned before onset |
+|---|---:|---:|---:|---:|---:|
+| Official PRSS price | 0.906 | — | 2 | 0 | 0 / 102 |
+| Logistic regression | 0.901 | 0.185 | 2 | 0 | 0 / 102 |
+| Histogram gradient boosting | 0.827 | 0.250 | 27 | 2 | 6 / 102 |
+
+**The official forecast ranked high prices best.** The training-period 95th percentile was NZ$95.89/MWh; 834 of the 1,440 April periods (57.9%) exceeded it. Thus April's positive label mostly denotes prices above a historical level, **not** rare April extremes. The no-skill AP reference in this cohort is 0.579.
+
+Ranking is distinct from issuing an early warning: under the validation-frozen alert cutoffs, the official ranking signalled two positive periods but neither alert preceded its event onset. Boosting alerted on 27 periods, including two false positives, and warned six events in advance (median lead 60 minutes among those six). The three-alerts-per-week budget applied to **validation**, not a hard April cap. These operating points have different alert volumes: the six warnings do not show superiority at equal April cost. See the [original machine-readable study summary](../reports/prss_2026_april.json).
 
 ## Data and timing
 

@@ -1,0 +1,412 @@
+{
+  "provider": "Open-Meteo",
+  "model": "ecmwf_ifs",
+  "requested_sites": {
+    "Auckland": [
+      -36.85,
+      174.76
+    ],
+    "Whangarei": [
+      -35.73,
+      174.32
+    ]
+  },
+  "endpoint": "https://single-runs-api.open-meteo.com/v1/forecast",
+  "provider_docs": "https://open-meteo.com/en/docs/single-runs-api",
+  "initialization_identity": "Request parameter run, checked against first returned hour; model ID not echoed",
+  "availability_basis": "assumed_init_plus_8h",
+  "normalized_archive_sha256": "7029a0dfc1668f8f915971675c725d5d6cbea7a2a0e842ab02c158dae74903fb",
+  "requests": [
+    {
+      "requested_run_utc": "2025-10-01T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-01T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:06:25.160623+00:00",
+      "response_body_sha256": "728cceab5ff277772ce3ae53e6ba61d6565f98d9c3cae032b6df5469c13061f5",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-05T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-05T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:06:38.005195+00:00",
+      "response_body_sha256": "a78bd24a9ba45553aa41031bc9cacd91e02621b9443fa907441a7610b197267b",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-09T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-09T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:06:52.855302+00:00",
+      "response_body_sha256": "2910c081022dd2e43aedcaf40eae405be88eb190758d9a01ea0e907ec27db1c7",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-13T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-13T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:05.131164+00:00",
+      "response_body_sha256": "81164559ff50a9178de6e0af9053513c40b386f8d4eb476690c69fbc6ee3ac46",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-17T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-17T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:08.641377+00:00",
+      "response_body_sha256": "328d7f5d7e63780f19d2978e6426f0d22d5d0f023a3a4d84ea280bd01f1297e6",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-21T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-21T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:12.172955+00:00",
+      "response_body_sha256": "752cc0dfb0abb22257aa78cb1e1749e665cc0c3475868d0bb6f513ac49fe4904",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-25T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-25T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:15.830152+00:00",
+      "response_body_sha256": "88d44621cb3f35662c56279c0d42daae999996a71b3475e696159d6f0137fd52",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-10-29T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-10-29T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:20.014398+00:00",
+      "response_body_sha256": "28423b98b73ec7b815194f7f571d18bcd7cb52c9856ed88a2f5b0866b5113eda",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-02T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-02T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:24.827007+00:00",
+      "response_body_sha256": "832efa1d488969e82ce4e62a5057edb382da9520f6b8fe00ed0ebd6a54012890",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-06T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-06T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:30.017518+00:00",
+      "response_body_sha256": "68f88778a08274f5ea45e231a8e701cdbd4063dea9711d55c4ce7f435a4d022a",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-10T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-10T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:34.942530+00:00",
+      "response_body_sha256": "26a05ba2d59659dd9538237018aaf9341e52ecb4f4f6f6617364bdeb18317044",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-14T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-14T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:38.860496+00:00",
+      "response_body_sha256": "bd7d8932cde20faae2b4bbee700e4e0b82f07e6d5d7a4a9dc375a792fc1cbc05",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-18T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-18T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:42.673724+00:00",
+      "response_body_sha256": "b716b020b450743dc42caf3a224d6c8bc7f8cfbc5a742abdebb042b63ed33bde",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-22T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-22T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:45.973116+00:00",
+      "response_body_sha256": "cf123a789b91b8010ae30dfaa7bccfff30b257a42fc69070f112f91cb0c25101",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-26T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-26T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:49.823125+00:00",
+      "response_body_sha256": "694436cf70d76cbd7db474e76b92792630b72240c3c7cceb2f7d6b37340672fe",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-11-30T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-11-30T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:07:54.150421+00:00",
+      "response_body_sha256": "838b646a64461e1d89586cc2ccb826a5a3b2cf277bd53bff1e658b494ff0a560",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-04T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-04T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:01.896752+00:00",
+      "response_body_sha256": "fb2d41504ba5dff5a235038183d07e3d1313c008db697397eba60ea2187f89e8",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-08T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-08T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:05.950336+00:00",
+      "response_body_sha256": "89f0c79a730fdae1260c383287f83814fe733f5c7c9a4922b9ee1e1a6496cdd7",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-12T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-12T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:10.902008+00:00",
+      "response_body_sha256": "70b5e78b170545dcaad9e65fc308b929fdb4c0ebf4d2f404166631a3a90fab05",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-16T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-16T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:16.326534+00:00",
+      "response_body_sha256": "ab1dc5e8a84745e79c4ea6bb167955d51474e063c7a9b361bdb637bdfc8837ab",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-20T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-20T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:24.075517+00:00",
+      "response_body_sha256": "d6722ddeb549b4013e3bc15fcee65d5966e19beeee9fe7bc46f04335b629acdf",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-24T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-24T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:28.413215+00:00",
+      "response_body_sha256": "10fc1d9c9c1c935978ecc45aac26c613023b12d164a615874a01439ddb9e78ed",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    },
+    {
+      "requested_run_utc": "2025-12-28T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2025-12-28T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+      "retrieved_utc": "2026-11-30T01:08:31.746336+00:00",
+      "response_body_sha256": "fdb75beee6e0905d68cba165d6cd7629fdaa855c790f45ecb1c4da3e5d13332a",
+      "returned_grids": [
+        [
+          -36.871704,
+          174.78947
+        ],
+        [
+          -35.746925,
+          174.31702
+        ]
+      ],
+      "nonmissing_temperature_rows": 192
+    }
+  ]
+}

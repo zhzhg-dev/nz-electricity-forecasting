@@ -52,5 +52,27 @@ model identity or publication time. The parser checks both returned locations,
 UTC, Celsius, and the contiguous hourly grid beginning at the requested run.
 Weather data attribution: ECMWF, via Open-Meteo.
 
+## December 2025 matched results
+
+[Actions run 46332755266](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/runs/46332755266)
+evaluated commit `b275fcb` against 23 archived model initializations. Within
+each horizon, all four columns below score the same UNI issue times. Lower
+mean absolute error (MW) is better. [Full-precision results](../reports/weather_2025_dec.csv).
+The [source manifest](../reports/weather_2025_dec_sources.json) identifies the model, individual archived requests, response checksums, and the returned grids.
+
+| Lead | Matched test slots | Test initializations | Four-week ramp | No weather | Auckland | Auckland + Whangārei |
+|---|---:|---:|---:|---:|---:|---:|
+| 6 h | 449 | 8 | 58.06 | 57.42 | 54.18 | 54.16 |
+| 24 h | 450 | 8 | 40.01 | 38.47 | 37.32 | 36.55 |
+
+Both-site temperatures reduced MAE by 3.26 MW at 6 h and 1.92 MW at 24 h
+versus the no-weather learner. The extra site added only 0.03 MW beyond
+Auckland alone at 6 h, compared with 0.77 MW at 24 h. These are descriptive
+differences for eight December test initializations under the +8 h availability
+assumption. They do not establish the same gain in another season, and these
+sparse-cohort MAEs are not comparable with the full-period dashboard MAEs.
+The run's original metrics CSV SHA-256 is
+`6a6476ed440473b1f63d621169aa2788d4e371cb3936eea1a2c3cf67ded3f58f`.
+
 Source: [Open-Meteo Single Runs API and run timing](https://open-meteo.com/en/docs/single-runs-api)
 and [ECMWF data availability](https://open-meteo.com/en/docs/ecmwf-api).
