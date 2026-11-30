@@ -72,7 +72,7 @@ def trading_start(days: pd.Series, periods: pd.Series) -> pd.Series:
 
 
 def read_prss(path: Path, node: str) -> pd.DataFrame:
-    """Select only the chosen node from each unmodified six-column, headerless CSV."""
+    """Read the six documented fields; real files may append a seventh field."""
     parts = []
     prefix = node.encode("ascii") + b","
     quoted_prefix = b'"' + node.encode("ascii") + b'",'
@@ -83,7 +83,9 @@ def read_prss(path: Path, node: str) -> pd.DataFrame:
             with archive.open(name) as raw:
                 lines = b"".join(line for line in raw if line.startswith((prefix, quoted_prefix)))
             if lines:
-                parts.append(pd.read_csv(io.BytesIO(lines), names=PRSS_COLUMNS, header=None))
+                fields = pd.read_csv(io.BytesIO(lines), usecols=list(range(6)), header=None)
+                fields.columns = PRSS_COLUMNS
+                parts.append(fields)
     if not parts:
         return pd.DataFrame(columns=["target", "run", "prss"])
     frame = pd.concat(parts, ignore_index=True)
@@ -121,7 +123,8 @@ def collect(start: date, stop: date, node: str, cache: Path) -> tuple[pd.DataFra
     with session() as client:
         months = pd.period_range(start, stop - timedelta(days=1), freq="M")
         for month in months:
-            url = f"{BASE}/DispatchAndPricing/FinalEnergyPrices/ByMonth/{month:%Y%m}_FinalEnergyPrices.csv"
+            stamp = month.strftime("%Y%m")
+            url = f"{BASE}/DispatchAndPricing/FinalEnergyPrices/ByMonth/{stamp}_FinalEnergyPrices.csv"
             file, record = fetch(url, cache, client)
             manifest.append(record)
             if file is None:

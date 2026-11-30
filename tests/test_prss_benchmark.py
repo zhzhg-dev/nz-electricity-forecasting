@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ingestion.prss import read_final, read_prss, trading_start
+from src.ingestion.prss import collect, read_final, read_prss, trading_start
 from src.models.prss_benchmark import budget_cutoff, event_metrics, make_replay
 from src.models.prss_benchmark import evaluate, local_midnight
 from threadpoolctl import threadpool_limits
@@ -48,6 +48,29 @@ def test_validation_alert_budget_and_event_start():
     assert event_metrics(test, alarm, 80) == {
         "actual_event_count": 2, "events_warned_before_start": 1, "median_event_lead_minutes": 30,
     }
+
+
+def test_collect_requests_official_month_url_and_parses_observed_seven_fields(tmp_path, monkeypatch):
+    forecasts = tmp_path / "PRSS20260405.zip"
+    with ZipFile(forecasts, "w") as z:
+        z.writestr("PRSS20260405000300.csv", "ABY0111,05/04/2026,1,177.42,05/04/2026 00:03:00,A,0\r\n")
+    finals = tmp_path / "202604_FinalEnergyPrices.csv"
+    finals.write_text("TradingDate,TradingPeriod,PointOfConnection,DollarsPerMegawattHour\n"
+                      "2026-04-05,1,ABY0111,178\n")
+
+    def local_fetch(url, cache, client):
+        if url.endswith("/ByMonth/202604_FinalEnergyPrices.csv"):
+            return finals, {"url": url}
+        if url.endswith("/2026/PRSS20260405.zip"):
+            return forecasts, {"url": url}
+        assert url.endswith("/2026/PRSS20260404.zip")
+        return None, {"url": url, "status": 404}
+
+    monkeypatch.setattr("src.ingestion.prss.fetch", local_fetch)
+    schedules, prices, sources = collect(date(2026, 4, 5), date(2026, 4, 6), "ABY0111", tmp_path)
+    assert len(schedules) == len(prices) == 1 and len(sources) == 3
+    assert schedules.prss.iat[0] == 177.42 and prices.final.iat[0] == 178
+    assert schedules.run.iat[0] == pd.Timestamp("2026-04-04 11:03Z")
 
 
 def test_heldout_prices_do_not_change_any_predictions_or_operating_points():
