@@ -1,0 +1,101 @@
+{
+  "scope": "OTA2201, April 2026; retrospective top-k, not a deployable threshold",
+  "snapshot_sha256": "5fc30c2efb8c86016d1a247bf57ae9c9f8d2795e494bd3dfd07ac827bcd831cb",
+  "tie_break": "earlier issue time first",
+  "price_threshold_nzd_mwh": 95.89,
+  "matched_periods": 1440,
+  "positive_periods": 834,
+  "left_censored_runs": 1,
+  "results": [
+    {
+      "k": 2,
+      "model": "official_prss_rank",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 2,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 0,
+      "median_event_lead_minutes": null
+    },
+    {
+      "k": 2,
+      "model": "logistic",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 2,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 0,
+      "median_event_lead_minutes": null
+    },
+    {
+      "k": 2,
+      "model": "hist_gradient_boosting",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 2,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 0,
+      "median_event_lead_minutes": null
+    },
+    {
+      "k": 12,
+      "model": "official_prss_rank",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 12,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 1,
+      "median_event_lead_minutes": 30.0
+    },
+    {
+      "k": 12,
+      "model": "logistic",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 12,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 1,
+      "median_event_lead_minutes": 30.0
+    },
+    {
+      "k": 12,
+      "model": "hist_gradient_boosting",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 10,
+      "false_alert_periods": 2,
+      "known_onsets": 101,
+      "events_warned_before_start": 4,
+      "median_event_lead_minutes": 60.0
+    },
+    {
+      "k": 27,
+      "model": "official_prss_rank",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 27,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 1,
+      "median_event_lead_minutes": 30.0
+    },
+    {
+      "k": 27,
+      "model": "logistic",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 27,
+      "false_alert_periods": 0,
+      "known_onsets": 101,
+      "events_warned_before_start": 1,
+      "median_event_lead_minutes": 30.0
+    },
+    {
+      "k": 27,
+      "model": "hist_gradient_boosting",
+      "ties_excluded_at_boundary": 0,
+      "true_alert_periods": 25,
+      "false_alert_periods": 2,
+      "known_onsets": 101,
+      "events_warned_before_start": 6,
+      "median_event_lead_minutes": 60.0
+    }
+  ]
+}

@@ -2,9 +2,22 @@
 
 How accurately can you forecast the Upper North Island's next electricity demand using only completed trading periods? This project answers that question at four horizons, shows where its uncertainty bands fail, and tests whether training across five NZ zones helps. A separate study asks whether machine learning adds anything to the system operator's price forecasts.
 
-[Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Demand protocol](docs/demand_v2.md) · [Original v1 study](BASELINE_V1.md)
+[Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
-## Demand replay: forecast from the issue time
+## November 2026: a new month, scored after locking the models
+
+At one hour, a neural network correcting the four-week ramp, blended with the original boosted tree, reduced mean absolute error from **28.73 to 26.94 MW** across 1,438 matched forecasts. The network alone reached 27.19 MW. A rolling interval based on completed forecast errors raised coverage from **70.7% to 89.4%** but increased mean width from 80.13 to 121.07 MW. Rolling calibration on the tree alone reached 89.8% coverage at a wider 132.44 MW.
+
+| Lead | Matched | Ramp MAE | Tree MAE | Neural MAE | Blend MAE | Blend coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| 30 min | 1,439 | 26.23 | 25.73 | 24.16 | 24.04 | 91.2% |
+| 1 h | 1,438 | 30.12 | 28.73 | 27.19 | 26.94 | 89.4% |
+| 6 h | 1,428 | 45.01 | 31.10 | 31.29 | 30.46 | 91.5% |
+| 24 h | 1,392 | 41.24 | 32.36 | 31.05 | 30.29 | 92.2% |
+
+MAEs are in MW. November had **no** periods at or above the training high-load threshold. The six-hour error difference is small relative to week-to-week variation. See the [locked comparison rules](docs/forward_protocol.md), [limitations and uncertainty](docs/forward_results.md) and [all monthly results](reports/forward_monthly.csv). The default dashboard uses this study; the earlier tree replay stays available separately.
+
+## Original demand replay: forecast from the issue time
 
 At **09:00**, the latest input is demand over **08:30–09:00**. The one-hour forecast predicts average MW over **10:00–10:30**. No realized target weather or final settlement prices enter this model. Because EMI publishes historical, potentially revised demand, interval-end availability is an explicit assumption, not a claim about a live feed.
 
@@ -30,6 +43,8 @@ The comparison uses identical half-hours for the forecast and a four-week benchm
 
 ## Research grounding
 
+The [equal-count price audit](docs/alert_audit.md) separates ranking from the original, unequal number of alerts. At 27 retrospective picks, boosted trees warned before 6 of 101 verifiable onsets with two false alerts; official PRSS warned before one with none. Ranking a whole month in hindsight is **not** an operational policy.
+
 The interval study adapts [Romano, Patterson & Candès' conformalized quantile regression](https://papers.neurips.cc/paper/8613-conformalized-quantile-regression); we report observed coverage, not an exchangeability guarantee for dependent loads. The five-zone experiment tests the [local versus global forecasting distinction](https://robjhyndman.com/publications/global-forecasting/) on these data. The price study follows [Lago et al.'s benchmark principle](https://doi.org/10.1016/j.apenergy.2021.116983) by including an external comparator; their day-ahead price results are not evidence about this NZ one-hour task.
 
 ## Run locally
@@ -47,7 +62,9 @@ python -m streamlit run app/streamlit_app.py
 The dashboard starts from saved predictions, needs no secrets or live requests, and lets you choose an issue time and horizon to compare the actual, prediction, interval and benchmark. The legacy view retains regional price spike scores; those scores are **not calibrated probabilities**.
 
 ```bash
-python -m src.pipeline replay     # reproduce the v2 demand table and dashboard predictions offline
+python -m src.pipeline forward    # reproduce the default dashboard, including the November holdout
+python -m src.models.alert_audit  # verify and rescore the archived April price rankings
+python -m src.pipeline replay     # reproduce the unchanged v2 demand replay
 python -m pytest -q             # tests, including leakage, vintage matching, DST and dashboard timing
 ```
 

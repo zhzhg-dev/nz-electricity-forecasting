@@ -1,4 +1,4 @@
-.PHONY: setup data features train report replay test app all
+.PHONY: setup data features train report replay forward test app all
 
 PYTHON ?= python
 
@@ -22,6 +22,9 @@ test:
 
 replay:
 	$(PYTHON) -m src.pipeline replay
+
+forward:
+	$(PYTHON) -m src.pipeline forward
 
 app:
 	$(PYTHON) -m streamlit run app/streamlit_app.py

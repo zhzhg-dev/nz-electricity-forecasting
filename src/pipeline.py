@@ -34,10 +34,14 @@ def run_data() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["data", "features", "train", "report", "replay", "all"])
+    parser.add_argument("stage", choices=["data", "features", "train", "report", "replay", "forward", "all"])
     args = parser.parse_args()
     PATHS.create()
     configure_logging(PATHS.reports / "run.log")
+    if args.stage in {"forward", "all"}:
+        from src.models.forward import run as run_forward
+
+        run_forward()
     if args.stage in {"replay", "all"}:
         from src.models.demand_v2 import run
 

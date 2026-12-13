@@ -36,21 +36,23 @@ def horizon_label(hours: float) -> str:
     return f"{hours:g} hour" if hours == 1 else f"{hours:g} hours"
 
 
-def daily_chart(rows: pd.DataFrame, selected: pd.Series) -> go.Figure:
+def daily_chart(rows: pd.DataFrame, selected: pd.Series, *, comparison=False) -> go.Figure:
     # Keep elapsed time monotone on both daylight-saving transition days.
     frame = rows.set_index("target_start_utc").asfreq("30min")
     x = frame.index.tz_convert("UTC").tz_localize(None)
     local_labels = frame.index.tz_convert(TZ).strftime("%H:%M %Z")
+    local = frame.index.tz_convert(TZ)
+    tick = (local.minute == 0) & (local.hour % 3 == 0)
     fig = go.Figure()
     fig.add_scatter(x=x, y=frame["lower_mw"], mode="lines", line_width=0,
                     showlegend=False, hoverinfo="skip")
     fig.add_scatter(x=x, y=frame["upper_mw"], mode="lines", line_width=0,
-                    fill="tonexty", fillcolor="rgba(23,107,135,0.18)",
-                    name="90% interval", hoverinfo="skip")
+                    fill="tonexty", fillcolor="rgba(0,126,138,0.14)",
+                    name="90% target band", hoverinfo="skip")
     for column, label, color, dash in (
-        ("actual_mw", "Observed", "#263238", "solid"),
-        ("baseline_mw", "Seasonal baseline", "#a65b15", "dash"),
-        ("prediction_mw", "Forecast median", "#176b87", "solid"),
+        ("actual_mw", "Observed", "#133044", "solid"),
+        ("baseline_mw", "Original tree" if comparison else "Seasonal baseline", "#A6561D", "dot"),
+        ("prediction_mw", "Neural blend" if comparison else "Forecast median", "#006C76", "solid"),
     ):
         fig.add_scatter(
             x=x, y=frame[column], customdata=local_labels, name=label, mode="lines",
@@ -64,10 +66,11 @@ def daily_chart(rows: pd.DataFrame, selected: pd.Series) -> go.Figure:
         ), name="Selected forecast", showlegend=False, hoverinfo="skip",
     )
     fig.update_layout(
-        height=360, margin=dict(l=0, r=16, t=30, b=8),
-        xaxis=dict(title="Target period start (UTC)", tickformat="%H:%M"),
+        height=355, margin=dict(l=0, r=15, t=8, b=12),
+        xaxis=dict(title="Target start in New Zealand", tickmode="array",
+                   tickvals=x[tick], ticktext=local[tick].strftime("%H:%M"), automargin=True),
         yaxis_title="Average demand (MW)", hovermode="x",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font_size=12),
     )
     return fig
 
