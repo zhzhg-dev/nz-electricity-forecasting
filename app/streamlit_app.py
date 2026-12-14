@@ -20,6 +20,7 @@ from src.config import load_config  # noqa: E402
 from src.features.build_features import add_target_calendar  # noqa: E402
 from app.demand_replay import local_stamp, show_replay  # noqa: E402
 from app.forward_view import show_forward, show_price_audit  # noqa: E402
+from app.studies import show_studies  # noqa: E402
 
 
 st.set_page_config(page_title="NZ Electricity Intelligence", page_icon="⚡", layout="wide")
@@ -57,9 +58,12 @@ def local_sensitivity(row: pd.DataFrame, artifact: dict, top_features: list[str]
 
 
 st.title("New Zealand electricity forecasts")
-view = st.radio("Analysis", ["Forecast comparison", "Price alerts", "Regional model comparison",
+view = st.radio("Analysis", ["Forecast comparison", "Field studies", "Price alerts", "Regional model comparison",
                              "Demand forecast replay", "Legacy models and price spikes"],
                 horizontal=True, label_visibility="collapsed")
+if view == "Field studies":
+    show_studies(ROOT)
+    st.stop()
 if view == "Forecast comparison":
     show_forward(ROOT)
     st.stop()

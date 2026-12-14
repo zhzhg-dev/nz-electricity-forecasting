@@ -1,0 +1,44 @@
+{
+  "device": "cpu",
+  "threads": 4,
+  "seed": 20261215,
+  "epochs": 6,
+  "batch": 256,
+  "learning_rate": 0.002,
+  "lookback": 48,
+  "torch": "2.10.0+cpu",
+  "python": "3.12.14",
+  "pandas": "2.3.1",
+  "numpy": "2.3.2",
+  "os": "Windows",
+  "fit_end_utc": "2024-12-31T11:00:00+00:00",
+  "training_origins": 34448,
+  "test_origins": 16030,
+  "scored_rows": 64002,
+  "patchtst": {
+    "parameters": 6081,
+    "train_scaled_mae": [
+      0.630061,
+      0.570705,
+      0.536548,
+      0.513723,
+      0.500805,
+      0.489471
+    ],
+    "train_seconds": 8.979,
+    "inference_seconds": 0.1
+  },
+  "tft": {
+    "parameters": 26181,
+    "train_scaled_mae": [
+      0.653834,
+      0.564945,
+      0.544324,
+      0.525977,
+      0.516109,
+      0.503729
+    ],
+    "train_seconds": 31.651,
+    "inference_seconds": 0.5
+  }
+}

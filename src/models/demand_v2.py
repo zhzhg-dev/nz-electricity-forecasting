@@ -101,6 +101,13 @@ def interval_metrics(y, lower, upper):
     }
 
 
+def fit_tree(x, truth, fit, quantile):
+    return HistGradientBoostingRegressor(
+        loss="quantile", quantile=quantile, max_iter=125, max_leaf_nodes=31, learning_rate=0.08,
+        l2_regularization=0.2, early_stopping=False, random_state=42,
+    ).fit(x[fit], truth[fit])
+
+
 def run_horizon(demand: pd.Series, steps: int):
     x, truth, fallback = features(demand, steps)
     issue = x.index
@@ -113,13 +120,7 @@ def run_horizon(demand: pd.Series, steps: int):
     calibration = usable & (issue >= calibration_start) & (end <= holdout_start)
     if fit.sum() < 100 or calibration.sum() < 10:
         raise ValueError("History does not cover the configured model-training and calibration windows")
-    models = [
-        HistGradientBoostingRegressor(
-            loss="quantile", quantile=q, max_iter=125, max_leaf_nodes=31, learning_rate=0.08,
-            l2_regularization=0.2, early_stopping=False, random_state=42,
-        ).fit(x[fit], truth[fit])
-        for q in (0.05, 0.5, 0.95)
-    ]
+    models = [fit_tree(x, truth, fit, q) for q in (0.05, 0.5, 0.95)]
     low_cal, median_cal, high_cal = predict_quantiles(models, x[calibration])
     actual_cal = truth[calibration].to_numpy()
     fixed = calibration_quantile(np.abs(actual_cal - median_cal))

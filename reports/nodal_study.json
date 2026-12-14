@@ -1,0 +1,1509 @@
+{
+  "protocol": {
+    "training_from_nz": "2025-10-01",
+    "alert_warmup_nz": "2025-11-01",
+    "test_start_nz": "2025-12-01",
+    "test_stop_exclusive_nz": "2026-12-01",
+    "maturity_days_from_period_end": 7,
+    "assumed_release_lag_minutes": 10,
+    "horizon_minutes_to_period_start": 60,
+    "history_days": 28,
+    "price_quantile": 0.95,
+    "score_quantile": 0.99,
+    "alerts_per_rolling_week_per_node_method": 3
+  },
+  "overall": {
+    "grid": 52560,
+    "labelled": 52560,
+    "paired": 52497,
+    "availability": 0.9988013698630137,
+    "grid_positives": 6117,
+    "positives": 6117,
+    "prevalence": 0.11652094405394595,
+    "known_onsets": 1000,
+    "models": {
+      "official_prss": {
+        "ap": 0.5134993171218295,
+        "brier": null,
+        "alerts": 202,
+        "hits": 163,
+        "false_alerts": 39,
+        "unlabelled_alerts": 0,
+        "precision": 0.806930693069307,
+        "warned_onsets": 55,
+        "onset_recall": 0.055,
+        "false_per_node_week": 0.2493150684931507
+      },
+      "prss_margin": {
+        "ap": 0.8098374498454642,
+        "brier": null,
+        "alerts": 191,
+        "hits": 122,
+        "false_alerts": 69,
+        "unlabelled_alerts": 0,
+        "precision": 0.6387434554973822,
+        "warned_onsets": 34,
+        "onset_recall": 0.034,
+        "false_per_node_week": 0.4410958904109589
+      },
+      "logistic": {
+        "ap": 0.7485838493055756,
+        "brier": 0.05243186311033197,
+        "alerts": 178,
+        "hits": 116,
+        "false_alerts": 62,
+        "unlabelled_alerts": 0,
+        "precision": 0.651685393258427,
+        "warned_onsets": 38,
+        "onset_recall": 0.038,
+        "false_per_node_week": 0.3963470319634703
+      },
+      "hist_gradient_boosting": {
+        "ap": 0.7193711980618535,
+        "brier": 0.05519478944509057,
+        "alerts": 223,
+        "hits": 139,
+        "false_alerts": 84,
+        "unlabelled_alerts": 0,
+        "precision": 0.6233183856502242,
+        "warned_onsets": 38,
+        "onset_recall": 0.038,
+        "false_per_node_week": 0.536986301369863
+      }
+    }
+  },
+  "by_node": {
+    "BEN2201": {
+      "grid": 17520,
+      "labelled": 17520,
+      "paired": 17499,
+      "availability": 0.9988013698630137,
+      "grid_positives": 2080,
+      "positives": 2080,
+      "prevalence": 0.11886393508200468,
+      "known_onsets": 305,
+      "models": {
+        "official_prss": {
+          "ap": 0.5019141284422349,
+          "brier": null,
+          "alerts": 60,
+          "hits": 49,
+          "false_alerts": 11,
+          "unlabelled_alerts": 0,
+          "precision": 0.8166666666666667,
+          "warned_onsets": 20,
+          "onset_recall": 0.06557377049180328,
+          "false_per_node_week": 0.21095890410958903
+        },
+        "prss_margin": {
+          "ap": 0.8276901965763637,
+          "brier": null,
+          "alerts": 59,
+          "hits": 33,
+          "false_alerts": 26,
+          "unlabelled_alerts": 0,
+          "precision": 0.559322033898305,
+          "warned_onsets": 11,
+          "onset_recall": 0.036065573770491806,
+          "false_per_node_week": 0.4986301369863014
+        },
+        "logistic": {
+          "ap": 0.8158755959279771,
+          "brier": 0.042776795519232996,
+          "alerts": 61,
+          "hits": 35,
+          "false_alerts": 26,
+          "unlabelled_alerts": 0,
+          "precision": 0.5737704918032787,
+          "warned_onsets": 17,
+          "onset_recall": 0.05573770491803279,
+          "false_per_node_week": 0.4986301369863014
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.6814549544678571,
+          "brier": 0.060936182041303306,
+          "alerts": 74,
+          "hits": 42,
+          "false_alerts": 32,
+          "unlabelled_alerts": 0,
+          "precision": 0.5675675675675675,
+          "warned_onsets": 16,
+          "onset_recall": 0.05245901639344262,
+          "false_per_node_week": 0.6136986301369863
+        }
+      }
+    },
+    "HAY2201": {
+      "grid": 17520,
+      "labelled": 17520,
+      "paired": 17499,
+      "availability": 0.9988013698630137,
+      "grid_positives": 2064,
+      "positives": 2064,
+      "prevalence": 0.11794959711983542,
+      "known_onsets": 344,
+      "models": {
+        "official_prss": {
+          "ap": 0.5292400846382206,
+          "brier": null,
+          "alerts": 72,
+          "hits": 55,
+          "false_alerts": 17,
+          "unlabelled_alerts": 0,
+          "precision": 0.7638888888888888,
+          "warned_onsets": 18,
+          "onset_recall": 0.05232558139534884,
+          "false_per_node_week": 0.32602739726027397
+        },
+        "prss_margin": {
+          "ap": 0.8080329603530835,
+          "brier": null,
+          "alerts": 68,
+          "hits": 46,
+          "false_alerts": 22,
+          "unlabelled_alerts": 0,
+          "precision": 0.6764705882352942,
+          "warned_onsets": 13,
+          "onset_recall": 0.0377906976744186,
+          "false_per_node_week": 0.42191780821917807
+        },
+        "logistic": {
+          "ap": 0.7104322242150662,
+          "brier": 0.05774489684774051,
+          "alerts": 58,
+          "hits": 39,
+          "false_alerts": 19,
+          "unlabelled_alerts": 0,
+          "precision": 0.6724137931034483,
+          "warned_onsets": 10,
+          "onset_recall": 0.029069767441860465,
+          "false_per_node_week": 0.3643835616438356
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.7341478554098809,
+          "brier": 0.05381696328806087,
+          "alerts": 76,
+          "hits": 49,
+          "false_alerts": 27,
+          "unlabelled_alerts": 0,
+          "precision": 0.6447368421052632,
+          "warned_onsets": 12,
+          "onset_recall": 0.03488372093023256,
+          "false_per_node_week": 0.5178082191780822
+        }
+      }
+    },
+    "OTA2201": {
+      "grid": 17520,
+      "labelled": 17520,
+      "paired": 17499,
+      "availability": 0.9988013698630137,
+      "grid_positives": 1973,
+      "positives": 1973,
+      "prevalence": 0.11274929995999772,
+      "known_onsets": 351,
+      "models": {
+        "official_prss": {
+          "ap": 0.534096925719473,
+          "brier": null,
+          "alerts": 70,
+          "hits": 59,
+          "false_alerts": 11,
+          "unlabelled_alerts": 0,
+          "precision": 0.8428571428571429,
+          "warned_onsets": 17,
+          "onset_recall": 0.04843304843304843,
+          "false_per_node_week": 0.21095890410958903
+        },
+        "prss_margin": {
+          "ap": 0.8024248257700766,
+          "brier": null,
+          "alerts": 64,
+          "hits": 43,
+          "false_alerts": 21,
+          "unlabelled_alerts": 0,
+          "precision": 0.671875,
+          "warned_onsets": 10,
+          "onset_recall": 0.02849002849002849,
+          "false_per_node_week": 0.40273972602739727
+        },
+        "logistic": {
+          "ap": 0.7042413081910149,
+          "brier": 0.056773896964022436,
+          "alerts": 59,
+          "hits": 42,
+          "false_alerts": 17,
+          "unlabelled_alerts": 0,
+          "precision": 0.711864406779661,
+          "warned_onsets": 11,
+          "onset_recall": 0.03133903133903134,
+          "false_per_node_week": 0.32602739726027397
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.7447752197838636,
+          "brier": 0.050831223005907526,
+          "alerts": 73,
+          "hits": 48,
+          "false_alerts": 25,
+          "unlabelled_alerts": 0,
+          "precision": 0.6575342465753424,
+          "warned_onsets": 10,
+          "onset_recall": 0.02849002849002849,
+          "false_per_node_week": 0.4794520547945205
+        }
+      }
+    }
+  },
+  "by_season": {
+    "autumn": {
+      "grid": 13254,
+      "labelled": 13254,
+      "paired": 13254,
+      "availability": 1.0,
+      "grid_positives": 2763,
+      "positives": 2763,
+      "prevalence": 0.20846536894522408,
+      "known_onsets": 319,
+      "models": {
+        "official_prss": {
+          "ap": 0.6746690784023016,
+          "brier": null,
+          "alerts": 54,
+          "hits": 49,
+          "false_alerts": 5,
+          "unlabelled_alerts": 0,
+          "precision": 0.9074074074074074,
+          "warned_onsets": 19,
+          "onset_recall": 0.05956112852664577,
+          "false_per_node_week": 0.12675418741511996
+        },
+        "prss_margin": {
+          "ap": 0.9092714436757702,
+          "brier": null,
+          "alerts": 43,
+          "hits": 27,
+          "false_alerts": 16,
+          "unlabelled_alerts": 0,
+          "precision": 0.627906976744186,
+          "warned_onsets": 13,
+          "onset_recall": 0.04075235109717868,
+          "false_per_node_week": 0.4056133997283839
+        },
+        "logistic": {
+          "ap": 0.8600242029609572,
+          "brier": 0.07119149497902864,
+          "alerts": 47,
+          "hits": 29,
+          "false_alerts": 18,
+          "unlabelled_alerts": 0,
+          "precision": 0.6170212765957447,
+          "warned_onsets": 13,
+          "onset_recall": 0.04075235109717868,
+          "false_per_node_week": 0.4563150746944319
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.854841885780083,
+          "brier": 0.06780733392087727,
+          "alerts": 56,
+          "hits": 32,
+          "false_alerts": 24,
+          "unlabelled_alerts": 0,
+          "precision": 0.5714285714285714,
+          "warned_onsets": 11,
+          "onset_recall": 0.034482758620689655,
+          "false_per_node_week": 0.6084200995925758
+        }
+      }
+    },
+    "spring": {
+      "grid": 13098,
+      "labelled": 13098,
+      "paired": 13053,
+      "availability": 0.9965643609711407,
+      "grid_positives": 665,
+      "positives": 665,
+      "prevalence": 0.050946142649199416,
+      "known_onsets": 219,
+      "models": {
+        "official_prss": {
+          "ap": 0.5172108695596784,
+          "brier": null,
+          "alerts": 39,
+          "hits": 27,
+          "false_alerts": 12,
+          "unlabelled_alerts": 0,
+          "precision": 0.6923076923076923,
+          "warned_onsets": 11,
+          "onset_recall": 0.0502283105022831,
+          "false_per_node_week": 0.3078332569857994
+        },
+        "prss_margin": {
+          "ap": 0.5583871041721298,
+          "brier": null,
+          "alerts": 49,
+          "hits": 28,
+          "false_alerts": 21,
+          "unlabelled_alerts": 0,
+          "precision": 0.5714285714285714,
+          "warned_onsets": 5,
+          "onset_recall": 0.0228310502283105,
+          "false_per_node_week": 0.5387081997251488
+        },
+        "logistic": {
+          "ap": 0.6114363064070278,
+          "brier": 0.030411994884761543,
+          "alerts": 50,
+          "hits": 35,
+          "false_alerts": 15,
+          "unlabelled_alerts": 0,
+          "precision": 0.7,
+          "warned_onsets": 9,
+          "onset_recall": 0.0410958904109589,
+          "false_per_node_week": 0.3847915712322492
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.5375431912764146,
+          "brier": 0.03686196297419002,
+          "alerts": 50,
+          "hits": 34,
+          "false_alerts": 16,
+          "unlabelled_alerts": 0,
+          "precision": 0.68,
+          "warned_onsets": 10,
+          "onset_recall": 0.045662100456621,
+          "false_per_node_week": 0.4104443426477325
+        }
+      }
+    },
+    "summer": {
+      "grid": 12960,
+      "labelled": 12960,
+      "paired": 12960,
+      "availability": 1.0,
+      "grid_positives": 1923,
+      "positives": 1923,
+      "prevalence": 0.14837962962962964,
+      "known_onsets": 259,
+      "models": {
+        "official_prss": {
+          "ap": 0.6374147985716934,
+          "brier": null,
+          "alerts": 54,
+          "hits": 41,
+          "false_alerts": 13,
+          "unlabelled_alerts": 0,
+          "precision": 0.7592592592592593,
+          "warned_onsets": 6,
+          "onset_recall": 0.023166023166023165,
+          "false_per_node_week": 0.337037037037037
+        },
+        "prss_margin": {
+          "ap": 0.8124366316581265,
+          "brier": null,
+          "alerts": 52,
+          "hits": 28,
+          "false_alerts": 24,
+          "unlabelled_alerts": 0,
+          "precision": 0.5384615384615384,
+          "warned_onsets": 6,
+          "onset_recall": 0.023166023166023165,
+          "false_per_node_week": 0.6222222222222222
+        },
+        "logistic": {
+          "ap": 0.7372331908903393,
+          "brier": 0.07215776321300377,
+          "alerts": 40,
+          "hits": 19,
+          "false_alerts": 21,
+          "unlabelled_alerts": 0,
+          "precision": 0.475,
+          "warned_onsets": 4,
+          "onset_recall": 0.015444015444015444,
+          "false_per_node_week": 0.5444444444444444
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.7387680422838572,
+          "brier": 0.07369085032902628,
+          "alerts": 72,
+          "hits": 40,
+          "false_alerts": 32,
+          "unlabelled_alerts": 0,
+          "precision": 0.5555555555555556,
+          "warned_onsets": 3,
+          "onset_recall": 0.011583011583011582,
+          "false_per_node_week": 0.8296296296296296
+        }
+      }
+    },
+    "winter": {
+      "grid": 13248,
+      "labelled": 13248,
+      "paired": 13230,
+      "availability": 0.998641304347826,
+      "grid_positives": 766,
+      "positives": 766,
+      "prevalence": 0.05789871504157219,
+      "known_onsets": 203,
+      "models": {
+        "official_prss": {
+          "ap": 0.5070454526464628,
+          "brier": null,
+          "alerts": 55,
+          "hits": 46,
+          "false_alerts": 9,
+          "unlabelled_alerts": 0,
+          "precision": 0.8363636363636363,
+          "warned_onsets": 19,
+          "onset_recall": 0.09359605911330049,
+          "false_per_node_week": 0.22826086956521738
+        },
+        "prss_margin": {
+          "ap": 0.7354063735396322,
+          "brier": null,
+          "alerts": 47,
+          "hits": 39,
+          "false_alerts": 8,
+          "unlabelled_alerts": 0,
+          "precision": 0.8297872340425532,
+          "warned_onsets": 10,
+          "onset_recall": 0.04926108374384237,
+          "false_per_node_week": 0.2028985507246377
+        },
+        "logistic": {
+          "ap": 0.7005674743850239,
+          "brier": 0.0360401407996773,
+          "alerts": 41,
+          "hits": 33,
+          "false_alerts": 8,
+          "unlabelled_alerts": 0,
+          "precision": 0.8048780487804879,
+          "warned_onsets": 12,
+          "onset_recall": 0.059113300492610835,
+          "false_per_node_week": 0.2028985507246377
+        },
+        "hist_gradient_boosting": {
+          "ap": 0.6793523172583729,
+          "brier": 0.04252833218029699,
+          "alerts": 45,
+          "hits": 33,
+          "false_alerts": 12,
+          "unlabelled_alerts": 0,
+          "precision": 0.7333333333333333,
+          "warned_onsets": 14,
+          "onset_recall": 0.06896551724137931,
+          "false_per_node_week": 0.30434782608695654
+        }
+      }
+    }
+  },
+  "by_node_season": {
+    "BEN2201": {
+      "autumn": {
+        "grid": 4418,
+        "labelled": 4418,
+        "paired": 4418,
+        "availability": 1.0,
+        "grid_positives": 1050,
+        "positives": 1050,
+        "prevalence": 0.23766410140334993,
+        "known_onsets": 107,
+        "models": {
+          "official_prss": {
+            "ap": 0.6574518609244007,
+            "brier": null,
+            "alerts": 19,
+            "hits": 19,
+            "false_alerts": 0,
+            "unlabelled_alerts": 0,
+            "precision": 1.0,
+            "warned_onsets": 7,
+            "onset_recall": 0.06542056074766354,
+            "false_per_node_week": 0.0
+          },
+          "prss_margin": {
+            "ap": 0.9181892433651285,
+            "brier": null,
+            "alerts": 14,
+            "hits": 9,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.6428571428571429,
+            "warned_onsets": 4,
+            "onset_recall": 0.037383177570093455,
+            "false_per_node_week": 0.38026256224535987
+          },
+          "logistic": {
+            "ap": 0.8818951897523709,
+            "brier": 0.0707388041034417,
+            "alerts": 16,
+            "hits": 10,
+            "false_alerts": 6,
+            "unlabelled_alerts": 0,
+            "precision": 0.625,
+            "warned_onsets": 5,
+            "onset_recall": 0.04672897196261682,
+            "false_per_node_week": 0.4563150746944319
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.8681796687210286,
+            "brier": 0.0778442079230234,
+            "alerts": 20,
+            "hits": 14,
+            "false_alerts": 6,
+            "unlabelled_alerts": 0,
+            "precision": 0.7,
+            "warned_onsets": 6,
+            "onset_recall": 0.056074766355140186,
+            "false_per_node_week": 0.4563150746944319
+          }
+        }
+      },
+      "spring": {
+        "grid": 4366,
+        "labelled": 4366,
+        "paired": 4351,
+        "availability": 0.9965643609711407,
+        "grid_positives": 141,
+        "positives": 141,
+        "prevalence": 0.03240634336934038,
+        "known_onsets": 41,
+        "models": {
+          "official_prss": {
+            "ap": 0.3973323200347102,
+            "brier": null,
+            "alerts": 11,
+            "hits": 7,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.6363636363636364,
+            "warned_onsets": 5,
+            "onset_recall": 0.12195121951219512,
+            "false_per_node_week": 0.3078332569857994
+          },
+          "prss_margin": {
+            "ap": 0.46012089072724327,
+            "brier": null,
+            "alerts": 15,
+            "hits": 8,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5333333333333333,
+            "warned_onsets": 3,
+            "onset_recall": 0.07317073170731707,
+            "false_per_node_week": 0.5387081997251488
+          },
+          "logistic": {
+            "ap": 0.4963929773390823,
+            "brier": 0.022159268230669195,
+            "alerts": 16,
+            "hits": 11,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.6875,
+            "warned_onsets": 6,
+            "onset_recall": 0.14634146341463414,
+            "false_per_node_week": 0.3847915712322492
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.390571238957697,
+            "brier": 0.03326631148280562,
+            "alerts": 15,
+            "hits": 8,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5333333333333333,
+            "warned_onsets": 4,
+            "onset_recall": 0.0975609756097561,
+            "false_per_node_week": 0.5387081997251488
+          }
+        }
+      },
+      "summer": {
+        "grid": 4320,
+        "labelled": 4320,
+        "paired": 4320,
+        "availability": 1.0,
+        "grid_positives": 655,
+        "positives": 655,
+        "prevalence": 0.15162037037037038,
+        "known_onsets": 92,
+        "models": {
+          "official_prss": {
+            "ap": 0.7472219386012477,
+            "brier": null,
+            "alerts": 14,
+            "hits": 11,
+            "false_alerts": 3,
+            "unlabelled_alerts": 0,
+            "precision": 0.7857142857142857,
+            "warned_onsets": 4,
+            "onset_recall": 0.043478260869565216,
+            "false_per_node_week": 0.23333333333333334
+          },
+          "prss_margin": {
+            "ap": 0.8306254183138357,
+            "brier": null,
+            "alerts": 15,
+            "hits": 5,
+            "false_alerts": 10,
+            "unlabelled_alerts": 0,
+            "precision": 0.3333333333333333,
+            "warned_onsets": 2,
+            "onset_recall": 0.021739130434782608,
+            "false_per_node_week": 0.7777777777777778
+          },
+          "logistic": {
+            "ap": 0.8442927178189449,
+            "brier": 0.04870834014202063,
+            "alerts": 16,
+            "hits": 5,
+            "false_alerts": 11,
+            "unlabelled_alerts": 0,
+            "precision": 0.3125,
+            "warned_onsets": 2,
+            "onset_recall": 0.021739130434782608,
+            "false_per_node_week": 0.8555555555555555
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.7569960818391527,
+            "brier": 0.08245396572603791,
+            "alerts": 23,
+            "hits": 10,
+            "false_alerts": 13,
+            "unlabelled_alerts": 0,
+            "precision": 0.43478260869565216,
+            "warned_onsets": 2,
+            "onset_recall": 0.021739130434782608,
+            "false_per_node_week": 1.011111111111111
+          }
+        }
+      },
+      "winter": {
+        "grid": 4416,
+        "labelled": 4416,
+        "paired": 4410,
+        "availability": 0.998641304347826,
+        "grid_positives": 234,
+        "positives": 234,
+        "prevalence": 0.053061224489795916,
+        "known_onsets": 65,
+        "models": {
+          "official_prss": {
+            "ap": 0.631687722823803,
+            "brier": null,
+            "alerts": 16,
+            "hits": 12,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.75,
+            "warned_onsets": 4,
+            "onset_recall": 0.06153846153846154,
+            "false_per_node_week": 0.30434782608695654
+          },
+          "prss_margin": {
+            "ap": 0.732005199786105,
+            "brier": null,
+            "alerts": 15,
+            "hits": 11,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.7333333333333333,
+            "warned_onsets": 2,
+            "onset_recall": 0.03076923076923077,
+            "false_per_node_week": 0.30434782608695654
+          },
+          "logistic": {
+            "ap": 0.7019831270864753,
+            "brier": 0.029295261400653475,
+            "alerts": 13,
+            "hits": 9,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.6923076923076923,
+            "warned_onsets": 4,
+            "onset_recall": 0.06153846153846154,
+            "false_per_node_week": 0.30434782608695654
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.6686838712897839,
+            "brier": 0.05021852284323762,
+            "alerts": 16,
+            "hits": 10,
+            "false_alerts": 6,
+            "unlabelled_alerts": 0,
+            "precision": 0.625,
+            "warned_onsets": 4,
+            "onset_recall": 0.06153846153846154,
+            "false_per_node_week": 0.45652173913043476
+          }
+        }
+      }
+    },
+    "HAY2201": {
+      "autumn": {
+        "grid": 4418,
+        "labelled": 4418,
+        "paired": 4418,
+        "availability": 1.0,
+        "grid_positives": 901,
+        "positives": 901,
+        "prevalence": 0.20393843368039838,
+        "known_onsets": 103,
+        "models": {
+          "official_prss": {
+            "ap": 0.6933151861764163,
+            "brier": null,
+            "alerts": 18,
+            "hits": 15,
+            "false_alerts": 3,
+            "unlabelled_alerts": 0,
+            "precision": 0.8333333333333334,
+            "warned_onsets": 6,
+            "onset_recall": 0.05825242718446602,
+            "false_per_node_week": 0.22815753734721594
+          },
+          "prss_margin": {
+            "ap": 0.907085876289803,
+            "brier": null,
+            "alerts": 14,
+            "hits": 9,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.6428571428571429,
+            "warned_onsets": 5,
+            "onset_recall": 0.04854368932038835,
+            "false_per_node_week": 0.38026256224535987
+          },
+          "logistic": {
+            "ap": 0.8540582679122317,
+            "brier": 0.07508743807462041,
+            "alerts": 14,
+            "hits": 9,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.6428571428571429,
+            "warned_onsets": 4,
+            "onset_recall": 0.038834951456310676,
+            "false_per_node_week": 0.38026256224535987
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.8686758714988554,
+            "brier": 0.061814553989464185,
+            "alerts": 18,
+            "hits": 9,
+            "false_alerts": 9,
+            "unlabelled_alerts": 0,
+            "precision": 0.5,
+            "warned_onsets": 3,
+            "onset_recall": 0.02912621359223301,
+            "false_per_node_week": 0.6844726120416478
+          }
+        }
+      },
+      "spring": {
+        "grid": 4366,
+        "labelled": 4366,
+        "paired": 4351,
+        "availability": 0.9965643609711407,
+        "grid_positives": 256,
+        "positives": 256,
+        "prevalence": 0.058837048954263386,
+        "known_onsets": 89,
+        "models": {
+          "official_prss": {
+            "ap": 0.5900269582405473,
+            "brier": null,
+            "alerts": 14,
+            "hits": 9,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.6428571428571429,
+            "warned_onsets": 4,
+            "onset_recall": 0.0449438202247191,
+            "false_per_node_week": 0.3847915712322492
+          },
+          "prss_margin": {
+            "ap": 0.6135574807015499,
+            "brier": null,
+            "alerts": 17,
+            "hits": 10,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5882352941176471,
+            "warned_onsets": 2,
+            "onset_recall": 0.02247191011235955,
+            "false_per_node_week": 0.5387081997251488
+          },
+          "logistic": {
+            "ap": 0.6447199661518257,
+            "brier": 0.03443296607750351,
+            "alerts": 17,
+            "hits": 12,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.7058823529411765,
+            "warned_onsets": 2,
+            "onset_recall": 0.02247191011235955,
+            "false_per_node_week": 0.3847915712322492
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.6201769349817136,
+            "brier": 0.03832471567779921,
+            "alerts": 18,
+            "hits": 13,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.7222222222222222,
+            "warned_onsets": 4,
+            "onset_recall": 0.0449438202247191,
+            "false_per_node_week": 0.3847915712322492
+          }
+        }
+      },
+      "summer": {
+        "grid": 4320,
+        "labelled": 4320,
+        "paired": 4320,
+        "availability": 1.0,
+        "grid_positives": 652,
+        "positives": 652,
+        "prevalence": 0.15092592592592594,
+        "known_onsets": 82,
+        "models": {
+          "official_prss": {
+            "ap": 0.6428059718976545,
+            "brier": null,
+            "alerts": 20,
+            "hits": 14,
+            "false_alerts": 6,
+            "unlabelled_alerts": 0,
+            "precision": 0.7,
+            "warned_onsets": 1,
+            "onset_recall": 0.012195121951219513,
+            "false_per_node_week": 0.4666666666666667
+          },
+          "prss_margin": {
+            "ap": 0.8067822116130244,
+            "brier": null,
+            "alerts": 20,
+            "hits": 13,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.65,
+            "warned_onsets": 2,
+            "onset_recall": 0.024390243902439025,
+            "false_per_node_week": 0.5444444444444444
+          },
+          "logistic": {
+            "ap": 0.6557730541645461,
+            "brier": 0.08744981510607741,
+            "alerts": 12,
+            "hits": 7,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.5833333333333334,
+            "warned_onsets": 1,
+            "onset_recall": 0.012195121951219513,
+            "false_per_node_week": 0.3888888888888889
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.7466733040344832,
+            "brier": 0.07497380251851177,
+            "alerts": 23,
+            "hits": 15,
+            "false_alerts": 8,
+            "unlabelled_alerts": 0,
+            "precision": 0.6521739130434783,
+            "warned_onsets": 0,
+            "onset_recall": 0.0,
+            "false_per_node_week": 0.6222222222222222
+          }
+        }
+      },
+      "winter": {
+        "grid": 4416,
+        "labelled": 4416,
+        "paired": 4410,
+        "availability": 0.998641304347826,
+        "grid_positives": 255,
+        "positives": 255,
+        "prevalence": 0.05782312925170068,
+        "known_onsets": 70,
+        "models": {
+          "official_prss": {
+            "ap": 0.5281632073645387,
+            "brier": null,
+            "alerts": 20,
+            "hits": 17,
+            "false_alerts": 3,
+            "unlabelled_alerts": 0,
+            "precision": 0.85,
+            "warned_onsets": 7,
+            "onset_recall": 0.1,
+            "false_per_node_week": 0.22826086956521738
+          },
+          "prss_margin": {
+            "ap": 0.7383643287470384,
+            "brier": null,
+            "alerts": 17,
+            "hits": 14,
+            "false_alerts": 3,
+            "unlabelled_alerts": 0,
+            "precision": 0.8235294117647058,
+            "warned_onsets": 4,
+            "onset_recall": 0.05714285714285714,
+            "false_per_node_week": 0.22826086956521738
+          },
+          "logistic": {
+            "ap": 0.722422401559135,
+            "brier": 0.0342722475880875,
+            "alerts": 15,
+            "hits": 11,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.7333333333333333,
+            "warned_onsets": 3,
+            "onset_recall": 0.04285714285714286,
+            "false_per_node_week": 0.30434782608695654
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.7013191714603962,
+            "brier": 0.040364779196881896,
+            "alerts": 17,
+            "hits": 12,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.7058823529411765,
+            "warned_onsets": 5,
+            "onset_recall": 0.07142857142857142,
+            "false_per_node_week": 0.3804347826086957
+          }
+        }
+      }
+    },
+    "OTA2201": {
+      "autumn": {
+        "grid": 4418,
+        "labelled": 4418,
+        "paired": 4418,
+        "availability": 1.0,
+        "grid_positives": 812,
+        "positives": 812,
+        "prevalence": 0.18379357175192396,
+        "known_onsets": 109,
+        "models": {
+          "official_prss": {
+            "ap": 0.7034469879905282,
+            "brier": null,
+            "alerts": 17,
+            "hits": 15,
+            "false_alerts": 2,
+            "unlabelled_alerts": 0,
+            "precision": 0.8823529411764706,
+            "warned_onsets": 6,
+            "onset_recall": 0.05504587155963303,
+            "false_per_node_week": 0.15210502489814395
+          },
+          "prss_margin": {
+            "ap": 0.9008008143052807,
+            "brier": null,
+            "alerts": 15,
+            "hits": 9,
+            "false_alerts": 6,
+            "unlabelled_alerts": 0,
+            "precision": 0.6,
+            "warned_onsets": 4,
+            "onset_recall": 0.03669724770642202,
+            "false_per_node_week": 0.4563150746944319
+          },
+          "logistic": {
+            "ap": 0.8389771992503875,
+            "brier": 0.06774824275902382,
+            "alerts": 17,
+            "hits": 10,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5882352941176471,
+            "warned_onsets": 4,
+            "onset_recall": 0.03669724770642202,
+            "false_per_node_week": 0.5323675871435039
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.8465609129627296,
+            "brier": 0.06376323985014422,
+            "alerts": 18,
+            "hits": 9,
+            "false_alerts": 9,
+            "unlabelled_alerts": 0,
+            "precision": 0.5,
+            "warned_onsets": 2,
+            "onset_recall": 0.01834862385321101,
+            "false_per_node_week": 0.6844726120416478
+          }
+        }
+      },
+      "spring": {
+        "grid": 4366,
+        "labelled": 4366,
+        "paired": 4351,
+        "availability": 0.9965643609711407,
+        "grid_positives": 268,
+        "positives": 268,
+        "prevalence": 0.06159503562399449,
+        "known_onsets": 89,
+        "models": {
+          "official_prss": {
+            "ap": 0.6155857612981556,
+            "brier": null,
+            "alerts": 14,
+            "hits": 11,
+            "false_alerts": 3,
+            "unlabelled_alerts": 0,
+            "precision": 0.7857142857142857,
+            "warned_onsets": 2,
+            "onset_recall": 0.02247191011235955,
+            "false_per_node_week": 0.23087494273934953
+          },
+          "prss_margin": {
+            "ap": 0.6369092187001771,
+            "brier": null,
+            "alerts": 17,
+            "hits": 10,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5882352941176471,
+            "warned_onsets": 0,
+            "onset_recall": 0.0,
+            "false_per_node_week": 0.5387081997251488
+          },
+          "logistic": {
+            "ap": 0.6614497132225495,
+            "brier": 0.03464375034611193,
+            "alerts": 17,
+            "hits": 12,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.7058823529411765,
+            "warned_onsets": 1,
+            "onset_recall": 0.011235955056179775,
+            "false_per_node_week": 0.3847915712322492
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.6153888952249803,
+            "brier": 0.038994861761965226,
+            "alerts": 17,
+            "hits": 13,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.7647058823529411,
+            "warned_onsets": 2,
+            "onset_recall": 0.02247191011235955,
+            "false_per_node_week": 0.3078332569857994
+          }
+        }
+      },
+      "summer": {
+        "grid": 4320,
+        "labelled": 4320,
+        "paired": 4320,
+        "availability": 1.0,
+        "grid_positives": 616,
+        "positives": 616,
+        "prevalence": 0.1425925925925926,
+        "known_onsets": 85,
+        "models": {
+          "official_prss": {
+            "ap": 0.596603155364521,
+            "brier": null,
+            "alerts": 20,
+            "hits": 16,
+            "false_alerts": 4,
+            "unlabelled_alerts": 0,
+            "precision": 0.8,
+            "warned_onsets": 1,
+            "onset_recall": 0.011764705882352941,
+            "false_per_node_week": 0.3111111111111111
+          },
+          "prss_margin": {
+            "ap": 0.8150516720309874,
+            "brier": null,
+            "alerts": 17,
+            "hits": 10,
+            "false_alerts": 7,
+            "unlabelled_alerts": 0,
+            "precision": 0.5882352941176471,
+            "warned_onsets": 2,
+            "onset_recall": 0.023529411764705882,
+            "false_per_node_week": 0.5444444444444444
+          },
+          "logistic": {
+            "ap": 0.6594878139305655,
+            "brier": 0.08031513439091328,
+            "alerts": 12,
+            "hits": 7,
+            "false_alerts": 5,
+            "unlabelled_alerts": 0,
+            "precision": 0.5833333333333334,
+            "warned_onsets": 1,
+            "onset_recall": 0.011764705882352941,
+            "false_per_node_week": 0.3888888888888889
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.745846794348482,
+            "brier": 0.06364478274252916,
+            "alerts": 26,
+            "hits": 15,
+            "false_alerts": 11,
+            "unlabelled_alerts": 0,
+            "precision": 0.5769230769230769,
+            "warned_onsets": 1,
+            "onset_recall": 0.011764705882352941,
+            "false_per_node_week": 0.8555555555555555
+          }
+        }
+      },
+      "winter": {
+        "grid": 4416,
+        "labelled": 4416,
+        "paired": 4410,
+        "availability": 0.998641304347826,
+        "grid_positives": 277,
+        "positives": 277,
+        "prevalence": 0.06281179138321996,
+        "known_onsets": 68,
+        "models": {
+          "official_prss": {
+            "ap": 0.538617365446936,
+            "brier": null,
+            "alerts": 19,
+            "hits": 17,
+            "false_alerts": 2,
+            "unlabelled_alerts": 0,
+            "precision": 0.8947368421052632,
+            "warned_onsets": 8,
+            "onset_recall": 0.11764705882352941,
+            "false_per_node_week": 0.15217391304347827
+          },
+          "prss_margin": {
+            "ap": 0.742472908849106,
+            "brier": null,
+            "alerts": 15,
+            "hits": 14,
+            "false_alerts": 1,
+            "unlabelled_alerts": 0,
+            "precision": 0.9333333333333333,
+            "warned_onsets": 4,
+            "onset_recall": 0.058823529411764705,
+            "false_per_node_week": 0.07608695652173914
+          },
+          "logistic": {
+            "ap": 0.7106811570153925,
+            "brier": 0.04455291341029093,
+            "alerts": 13,
+            "hits": 13,
+            "false_alerts": 0,
+            "unlabelled_alerts": 0,
+            "precision": 1.0,
+            "warned_onsets": 5,
+            "onset_recall": 0.07352941176470588,
+            "false_per_node_week": 0.0
+          },
+          "hist_gradient_boosting": {
+            "ap": 0.6908786592558605,
+            "brier": 0.03700169450077145,
+            "alerts": 12,
+            "hits": 11,
+            "false_alerts": 1,
+            "unlabelled_alerts": 0,
+            "precision": 0.9166666666666666,
+            "warned_onsets": 5,
+            "onset_recall": 0.07352941176470588,
+            "false_per_node_week": 0.07608695652173914
+          }
+        }
+      }
+    }
+  },
+  "refits": {
+    "OTA2201": [
+      {
+        "first_issue": "2025-10-31T10:00:00+00:00",
+        "last_train_target": "2025-10-24T09:30:00+00:00",
+        "train_n": 1150,
+        "train_positives": 28,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2025-11-30T10:00:00+00:00",
+        "last_train_target": "2025-11-23T09:30:00+00:00",
+        "train_n": 2590,
+        "train_positives": 164,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2025-12-31T10:00:00+00:00",
+        "last_train_target": "2025-12-24T09:30:00+00:00",
+        "train_n": 4078,
+        "train_positives": 196,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-01-31T10:00:00+00:00",
+        "last_train_target": "2026-01-24T09:30:00+00:00",
+        "train_n": 5566,
+        "train_positives": 223,
+        "scored_n": 1344
+      },
+      {
+        "first_issue": "2026-02-28T10:00:00+00:00",
+        "last_train_target": "2026-02-21T09:30:00+00:00",
+        "train_n": 6910,
+        "train_positives": 658,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-03-31T10:00:00+00:00",
+        "last_train_target": "2026-03-24T09:30:00+00:00",
+        "train_n": 8398,
+        "train_positives": 1466,
+        "scored_n": 1442
+      },
+      {
+        "first_issue": "2026-04-30T11:00:00+00:00",
+        "last_train_target": "2026-04-23T10:30:00+00:00",
+        "train_n": 9840,
+        "train_positives": 1544,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-05-31T11:00:00+00:00",
+        "last_train_target": "2026-05-24T10:30:00+00:00",
+        "train_n": 11328,
+        "train_positives": 1588,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2026-06-30T11:00:00+00:00",
+        "last_train_target": "2026-06-23T10:30:00+00:00",
+        "train_n": 12768,
+        "train_positives": 1605,
+        "scored_n": 1482
+      },
+      {
+        "first_issue": "2026-07-31T11:00:00+00:00",
+        "last_train_target": "2026-07-24T10:30:00+00:00",
+        "train_n": 14250,
+        "train_positives": 1761,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-08-31T11:00:00+00:00",
+        "last_train_target": "2026-08-24T10:30:00+00:00",
+        "train_n": 15738,
+        "train_positives": 1877,
+        "scored_n": 1423
+      },
+      {
+        "first_issue": "2026-09-30T10:00:00+00:00",
+        "last_train_target": "2026-09-23T09:30:00+00:00",
+        "train_n": 17161,
+        "train_positives": 1916,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-10-31T10:00:00+00:00",
+        "last_train_target": "2026-10-24T09:30:00+00:00",
+        "train_n": 18649,
+        "train_positives": 2029,
+        "scored_n": 1440
+      }
+    ],
+    "HAY2201": [
+      {
+        "first_issue": "2025-10-31T10:00:00+00:00",
+        "last_train_target": "2025-10-24T09:30:00+00:00",
+        "train_n": 1150,
+        "train_positives": 13,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2025-11-30T10:00:00+00:00",
+        "last_train_target": "2025-11-23T09:30:00+00:00",
+        "train_n": 2590,
+        "train_positives": 120,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2025-12-31T10:00:00+00:00",
+        "last_train_target": "2025-12-24T09:30:00+00:00",
+        "train_n": 4078,
+        "train_positives": 152,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-01-31T10:00:00+00:00",
+        "last_train_target": "2026-01-24T09:30:00+00:00",
+        "train_n": 5566,
+        "train_positives": 181,
+        "scored_n": 1344
+      },
+      {
+        "first_issue": "2026-02-28T10:00:00+00:00",
+        "last_train_target": "2026-02-21T09:30:00+00:00",
+        "train_n": 6910,
+        "train_positives": 626,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-03-31T10:00:00+00:00",
+        "last_train_target": "2026-03-24T09:30:00+00:00",
+        "train_n": 8398,
+        "train_positives": 1523,
+        "scored_n": 1442
+      },
+      {
+        "first_issue": "2026-04-30T11:00:00+00:00",
+        "last_train_target": "2026-04-23T10:30:00+00:00",
+        "train_n": 9840,
+        "train_positives": 1628,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-05-31T11:00:00+00:00",
+        "last_train_target": "2026-05-24T10:30:00+00:00",
+        "train_n": 11328,
+        "train_positives": 1668,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2026-06-30T11:00:00+00:00",
+        "last_train_target": "2026-06-23T10:30:00+00:00",
+        "train_n": 12768,
+        "train_positives": 1684,
+        "scored_n": 1482
+      },
+      {
+        "first_issue": "2026-07-31T11:00:00+00:00",
+        "last_train_target": "2026-07-24T10:30:00+00:00",
+        "train_n": 14250,
+        "train_positives": 1827,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-08-31T11:00:00+00:00",
+        "last_train_target": "2026-08-24T10:30:00+00:00",
+        "train_n": 15738,
+        "train_positives": 1937,
+        "scored_n": 1423
+      },
+      {
+        "first_issue": "2026-09-30T10:00:00+00:00",
+        "last_train_target": "2026-09-23T09:30:00+00:00",
+        "train_n": 17161,
+        "train_positives": 1971,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-10-31T10:00:00+00:00",
+        "last_train_target": "2026-10-24T09:30:00+00:00",
+        "train_n": 18649,
+        "train_positives": 2079,
+        "scored_n": 1440
+      }
+    ],
+    "BEN2201": [
+      {
+        "first_issue": "2025-10-31T10:00:00+00:00",
+        "last_train_target": "2025-10-24T09:30:00+00:00",
+        "train_n": 1150,
+        "train_positives": 6,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2025-11-30T10:00:00+00:00",
+        "last_train_target": "2025-11-23T09:30:00+00:00",
+        "train_n": 2590,
+        "train_positives": 98,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2025-12-31T10:00:00+00:00",
+        "last_train_target": "2025-12-24T09:30:00+00:00",
+        "train_n": 4078,
+        "train_positives": 110,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-01-31T10:00:00+00:00",
+        "last_train_target": "2026-01-24T09:30:00+00:00",
+        "train_n": 5566,
+        "train_positives": 144,
+        "scored_n": 1344
+      },
+      {
+        "first_issue": "2026-02-28T10:00:00+00:00",
+        "last_train_target": "2026-02-21T09:30:00+00:00",
+        "train_n": 6910,
+        "train_positives": 600,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-03-31T10:00:00+00:00",
+        "last_train_target": "2026-03-24T09:30:00+00:00",
+        "train_n": 8398,
+        "train_positives": 1638,
+        "scored_n": 1442
+      },
+      {
+        "first_issue": "2026-04-30T11:00:00+00:00",
+        "last_train_target": "2026-04-23T10:30:00+00:00",
+        "train_n": 9840,
+        "train_positives": 1753,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-05-31T11:00:00+00:00",
+        "last_train_target": "2026-05-24T10:30:00+00:00",
+        "train_n": 11328,
+        "train_positives": 1782,
+        "scored_n": 1440
+      },
+      {
+        "first_issue": "2026-06-30T11:00:00+00:00",
+        "last_train_target": "2026-06-23T10:30:00+00:00",
+        "train_n": 12768,
+        "train_positives": 1819,
+        "scored_n": 1482
+      },
+      {
+        "first_issue": "2026-07-31T11:00:00+00:00",
+        "last_train_target": "2026-07-24T10:30:00+00:00",
+        "train_n": 14250,
+        "train_positives": 1919,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-08-31T11:00:00+00:00",
+        "last_train_target": "2026-08-24T10:30:00+00:00",
+        "train_n": 15738,
+        "train_positives": 2044,
+        "scored_n": 1423
+      },
+      {
+        "first_issue": "2026-09-30T10:00:00+00:00",
+        "last_train_target": "2026-09-23T09:30:00+00:00",
+        "train_n": 17161,
+        "train_positives": 2072,
+        "scored_n": 1488
+      },
+      {
+        "first_issue": "2026-10-31T10:00:00+00:00",
+        "last_train_target": "2026-10-24T09:30:00+00:00",
+        "train_n": 18649,
+        "train_positives": 2108,
+        "scored_n": 1440
+      }
+    ]
+  },
+  "snapshot_sha256": "536565dc48e6357e4579d79d67c1b8bd5914a933618823bf4be823491211876a"
+}

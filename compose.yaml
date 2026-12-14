@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    image: nz-uni:local
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - observations:/opt/uni/data/interim/observations
+  collector:
+    image: nz-uni:local
+    depends_on: [api]
+    profiles: [capture]
+    command: ["python", "-m", "src.ingestion.vintages", "--loop", "--issue"]
+    healthcheck:
+      disable: true
+    volumes:
+      - observations:/opt/uni/data/interim/observations
+volumes:
+  observations:

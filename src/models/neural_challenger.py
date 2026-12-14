@@ -66,14 +66,15 @@ def training_mask(targets: pd.DataFrame) -> pd.Series:
     return complete & (targets.index + (max(HORIZON_STEPS) + 1) * SLOT <= FIT_END)
 
 
-def neural_forecasts(demand: pd.Series) -> pd.DataFrame:
-    """Predict mean MW for each horizon, indexed by UTC issue time, on a full grid."""
+def fit_neural(demand: pd.Series) -> dict:
+    """Fit the shared frozen residual ensemble without retaining training rows."""
     x, anchors, targets = examples(demand)
     train = training_mask(targets) & anchors.notna().all(axis=1)
     if train.sum() < 100:
         raise ValueError("Insufficient completed training examples before January 2025")
     # The fitted offset is used only for the leading rows without any historical load.
-    anchors = anchors.fillna(targets.loc[train].median())
+    fallback = targets.loc[train].median()
+    anchors = anchors.fillna(fallback)
     residuals = (targets.loc[train] - anchors.loc[train]).to_numpy()
     impute = SimpleImputer(strategy="median", keep_empty_features=True).fit(x.loc[train])
     inputs = impute.transform(x)
@@ -83,7 +84,7 @@ def neural_forecasts(demand: pd.Series) -> pd.DataFrame:
     y_scale = StandardScaler().fit(residuals)
     outputs = y_scale.transform(residuals)
 
-    estimates = np.zeros_like(anchors.to_numpy(dtype=float))
+    members = []
     with threadpool_limits(limits=1), warnings.catch_warnings():
         # Fixed epochs are the training budget, not a claim of optimizer convergence.
         warnings.filterwarnings("ignore", category=ConvergenceWarning)
@@ -95,5 +96,24 @@ def neural_forecasts(demand: pd.Series) -> pd.DataFrame:
                 early_stopping=False, random_state=seed,
             )
             model.fit(inputs[fit_rows], outputs)
-            estimates += y_scale.inverse_transform(model.predict(inputs)) / len(SEEDS)
+            members.append(model)
+    return dict(impute=impute, x_scale=x_scale, y_scale=y_scale, fallback=fallback, members=members)
+
+
+def predict_neural(bundle: dict, demand: pd.Series, *, last_only=False) -> pd.DataFrame:
+    x, anchors, _ = examples(demand)
+    if last_only:
+        x, anchors = x.tail(1), anchors.tail(1)
+    anchors = anchors.fillna(bundle["fallback"])
+    inputs = bundle["x_scale"].transform(bundle["impute"].transform(x))
+    estimates = np.zeros_like(anchors.to_numpy(dtype=float))
+    for model in bundle["members"]:
+        estimates += bundle["y_scale"].inverse_transform(model.predict(inputs)) / len(bundle["members"])
     return anchors + estimates
+
+
+def neural_forecasts(demand: pd.Series) -> pd.DataFrame:
+    """Predict mean MW for each horizon, indexed by UTC issue time, on a full grid."""
+    bundle = fit_neural(demand)
+    with threadpool_limits(limits=1):
+        return predict_neural(bundle, demand)

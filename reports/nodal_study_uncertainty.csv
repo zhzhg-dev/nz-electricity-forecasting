@@ -1,0 +1,13 @@
+model,reference,metric,delta,lower_95,upper_95,valid_draws,draws,block_days,seed
+prss_margin,official_prss,ap,0.2963381327,0.1295495127,0.4981896869,1000,1000,7,2026
+prss_margin,official_prss,false_alerts,30,4,61,1000,1000,7,2026
+prss_margin,official_prss,warned_onsets,-21,-36.025,-6,1000,1000,7,2026
+prss_margin,official_prss,onset_recall,-0.021,-0.03605595339,-0.007193325095,1000,1000,7,2026
+logistic,official_prss,ap,0.2350845322,0.05602132118,0.4557936628,1000,1000,7,2026
+logistic,official_prss,false_alerts,23,-5,55,1000,1000,7,2026
+logistic,official_prss,warned_onsets,-17,-31.025,-3.975,1000,1000,7,2026
+logistic,official_prss,onset_recall,-0.017,-0.03050119317,-0.003842936803,1000,1000,7,2026
+hist_gradient_boosting,official_prss,ap,0.2058718809,0.05811060209,0.3659364329,1000,1000,7,2026
+hist_gradient_boosting,official_prss,false_alerts,45,9,80.025,1000,1000,7,2026
+hist_gradient_boosting,official_prss,warned_onsets,-17,-32.025,-2,1000,1000,7,2026
+hist_gradient_boosting,official_prss,onset_recall,-0.017,-0.03205338944,-0.002316945487,1000,1000,7,2026

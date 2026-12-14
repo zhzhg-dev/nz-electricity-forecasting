@@ -1,0 +1,2234 @@
+{
+  "sha256": "536565dc48e6357e4579d79d67c1b8bd5914a933618823bf4be823491211876a",
+  "rows": 70122,
+  "nodes": [
+    "OTA2201",
+    "HAY2201",
+    "BEN2201"
+  ],
+  "assumed_release_lag_minutes": 10,
+  "grid_start_utc": "2025-07-31T12:00:00+00:00",
+  "stop_exclusive_utc": "2026-11-30T11:00:00+00:00",
+  "archives": [
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202508_FinalEnergyPrices.csv",
+      "sha256": "a8378839246592dc8cf735a9fa644a2edef6e514ca50adb07882e26b64c82816",
+      "bytes": 10350625
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202509_FinalEnergyPrices.csv",
+      "sha256": "73a8b153985af8fb80967dd9cc0e47dbcc5199d3f2a6dedc3e97d2aecb379efc",
+      "bytes": 9844465
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202510_FinalEnergyPrices.csv",
+      "sha256": "3ebab31bc79046878a52a3fa33bbcb3b2b5baf5fe1ea2aaa9996f146c50da787",
+      "bytes": 9854913
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202511_FinalEnergyPrices.csv",
+      "sha256": "83295a84d9b9d73403650422f4f211bdce5d763b5613760279bdc5dd1667cd3a",
+      "bytes": 9749239
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202512_FinalEnergyPrices_incomplete.csv",
+      "sha256": "a115c0021b4c9400e148ceef1311c3060ed8833b489bdee0a0aa5122513b9e71",
+      "bytes": 9457576
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/20251231_FinalEnergyPrices.csv",
+      "sha256": "e37c691d165d0ad8c724469179455d7231912b0f953b360ca9ce67e5116e66e7",
+      "bytes": 312808
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202601_FinalEnergyPrices.csv",
+      "sha256": "e050a9d4170490e87faf330029b4353092afb7bd498fbe09b6db92fe17e18063",
+      "bytes": 9720392
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202602_FinalEnergyPrices.csv",
+      "sha256": "83a2f3eda678484ac7b9886cd05cc525e48b491ef64f86b380314e695eecf06c",
+      "bytes": 9022630
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202603_FinalEnergyPrices.csv",
+      "sha256": "925ec88125f599e9ae63703eab080039a457c63a8c73050bdf022f38b2d21b2a",
+      "bytes": 10408518
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202604_FinalEnergyPrices.csv",
+      "sha256": "5ead31e4e0d103a4a8e486e72f42a7e084cf599c08a8081815b11e17de9a06d7",
+      "bytes": 9966574
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202605_FinalEnergyPrices.csv",
+      "sha256": "f319402a1ee6959f4b60b9c9cd710fa49cb6f48dc4078e269ddb6a7f5c05d7da",
+      "bytes": 10223701
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202606_FinalEnergyPrices.csv",
+      "sha256": "813889414ed5bbb683bb00e16bcab8fc4285c2cb7ceb90c995d1f0785ce478d0",
+      "bytes": 9721305
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202607_FinalEnergyPrices.csv",
+      "sha256": "dd1728b539cd77d8c97679ad61a44f63cecfa92e1c140443c1eaa309f86855e2",
+      "bytes": 10151553
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202608_FinalEnergyPrices.csv",
+      "sha256": "d1d0cd5a60413482c536bb263aebc81b393646a291a8039335a7749a03cd761e",
+      "bytes": 10203141
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202609_FinalEnergyPrices.csv",
+      "sha256": "0ebfb782a1f80cf019381b484ca69ddd8963f1add5c5b71600764f6463f0a4ff",
+      "bytes": 9769535
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202610_FinalEnergyPrices.csv",
+      "sha256": "ccb98087fe8dfe87ce43f0e2791d717e614bb0c1d3fbaa215d37cb383aaebdd7",
+      "bytes": 10141060
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/FinalEnergyPrices/ByMonth/202611_FinalEnergyPrices.csv",
+      "sha256": "692e0f8b9f3e329564a7bdcd177b84a6ddef9144347646aa7a0139ebc16f3d5e",
+      "bytes": 9863773
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20250930.zip",
+      "sha256": "d8049a5d3dae426b1f3254a81782ebd9aea7b36d7aa582a3e96b7ef995bca567",
+      "bytes": 389585
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251001.zip",
+      "sha256": "9cfb1d9fc3e3684458e7071530243773b550c5f6f9c636e4acce8a99ee06a18b",
+      "bytes": 529853
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251002.zip",
+      "sha256": "faf3ad0e9035c3149463f8ecd4f09a1f22856c9dc7a68ae771026d2d3f072347",
+      "bytes": 546981
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251003.zip",
+      "sha256": "6672ca6feb9ea1e55ab18d6266a22d56e71b221360a2a240a287ef12250d8f61",
+      "bytes": 510115
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251004.zip",
+      "sha256": "ce81525fcaf6631b8799b101186439ea54ba69c363f58682c1ac541a85b726b0",
+      "bytes": 448513
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251005.zip",
+      "sha256": "14bbe0eabbcbcc41e3af7bb8cdec2da24d09c36a7cc6ee1df1c4856162c7e6ee",
+      "bytes": 452753
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251006.zip",
+      "sha256": "2a4fd94cb9b2cccc8b67014965bba4da34604a432cac67e544241c04c6c9921c",
+      "bytes": 475775
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251007.zip",
+      "sha256": "3de2aa77d1d60e1d422a4da20114b672b60a98e98a58e5556fe5411720add8ad",
+      "bytes": 495586
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251008.zip",
+      "sha256": "70a1290cced5301f391497116108d486c6d27b14e94e1f52aac3a5f7b9fd88aa",
+      "bytes": 433914
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251009.zip",
+      "sha256": "a945fd93eb4539a00100392610b80b361b214e4da4f339e0f2a442315096bcc3",
+      "bytes": 437641
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251010.zip",
+      "sha256": "34a4f19f2f7a00b66ecd0926c9608ae89d87c2fec836d86663fd9000eeaff03a",
+      "bytes": 352897
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251011.zip",
+      "sha256": "354308dcf7cb8f015f034c82dd10d35ed95066fea3f4c5caaa97c66ea940cddb",
+      "bytes": 293078
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251012.zip",
+      "sha256": "fc39fcd02f5dd245473d66662c0487320a40dc95840089cc9811a42d9bff9748",
+      "bytes": 296056
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251013.zip",
+      "sha256": "7c1f139f5355a2cf67505cec247c52ea46630682724818924af37817a3336b1a",
+      "bytes": 385507
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251014.zip",
+      "sha256": "45a1b8b662b4d26514aae2ca461a971ef06bda64985345fa5aab830078264831",
+      "bytes": 462729
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251015.zip",
+      "sha256": "4265c327bc2fa7791c4891ffb4dd5af5a155201f56cb87b9d195e8c22d098240",
+      "bytes": 407173
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251016.zip",
+      "sha256": "323ca798224ad0aed05790162a228d4387740aa1d82031717264a62f770f0102",
+      "bytes": 375850
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251017.zip",
+      "sha256": "cb4fcec5ecc6ed0eaf43214814b6ca39d777ecebc6e2ae798c0d89b9ce0d356f",
+      "bytes": 365731
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251018.zip",
+      "sha256": "48dd78d41d0a0b0101e064b660cc0493f8335bf1816de7ed710f2b445a8ad538",
+      "bytes": 313622
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251019.zip",
+      "sha256": "957a434c00aee40c5890c9d2bf52e4e098d98768c548a707cccedbd212bbf66f",
+      "bytes": 302003
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251020.zip",
+      "sha256": "5975f528f5caa960e14bccbce0f0f6d35c24a66e7cad86f056d8744eb939d8de",
+      "bytes": 388303
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251021.zip",
+      "sha256": "157508f38493b63b2672f1c641d62d55aaa53ed99a57b3ac24eab37d3a9034f1",
+      "bytes": 376434
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251022.zip",
+      "sha256": "9030a9de8055a112e2ead4a6606a5ab509aea4bdf698e0c2713d5917077d0ebb",
+      "bytes": 345266
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251023.zip",
+      "sha256": "6b6710d8c5e92d90b6694062ead08638c4359e4aa4c63fb28693dc33c3e54b2c",
+      "bytes": 361875
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251024.zip",
+      "sha256": "247a563a8475e9eaa7eec2e424510fb088e59438de543bf6cf9d982e11a1b21f",
+      "bytes": 351449
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251025.zip",
+      "sha256": "6d16f3d52b7039e07c485381f7d14e62447defa93164e4ad03ee42ba8f5f516f",
+      "bytes": 313559
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251026.zip",
+      "sha256": "28887ea8b55dd5ca2774b33c12896574067ae2d5ab78ab64ea1d914fd1dcf2bc",
+      "bytes": 325005
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251027.zip",
+      "sha256": "c383c93d2ccaa69c096b99dfb618c3373241383b99f58307d4cdeabac8a897ec",
+      "bytes": 384016
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251028.zip",
+      "sha256": "f327c2967788173fd988bceecbc3f013f5c243c7cc74a0124fea92fc4d8c6788",
+      "bytes": 456796
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251029.zip",
+      "sha256": "198ef79ad67e3a40a1ec06b84334d6ffb204aa3a9a0389e3080804867158e947",
+      "bytes": 384700
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251030.zip",
+      "sha256": "e2d612589f451cd282c89128363bec8c508c4396608549cafa0f5776977b4ecc",
+      "bytes": 358739
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251031.zip",
+      "sha256": "f41451f93dc2c9784dcbeb0f5cfcccab609982c0d894df299d8708660da1d4f2",
+      "bytes": 369912
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251101.zip",
+      "sha256": "ccde4d29e40a912ed0798aabe1186026077a8e1f9137d1930c4742bf6f92025a",
+      "bytes": 406527
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251102.zip",
+      "sha256": "f192169e03761747333c2b17a7ca19cbbe5a323589f16fb41d282e88d78a9c7f",
+      "bytes": 408934
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251103.zip",
+      "sha256": "ee8d5ea072bc67bc0a86624af6ee081d6d93515b2e610f98499498c24e300ce0",
+      "bytes": 513457
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251104.zip",
+      "sha256": "5d1628f1d140dd984ec1f05518a221ba2e64490b143a40860d153e708f84c2d6",
+      "bytes": 513741
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251105.zip",
+      "sha256": "dee5bfe51cf3ae634dc82d7e31ad13b33cc7bd12befa4b71a4e35561fbda736d",
+      "bytes": 537419
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251106.zip",
+      "sha256": "839043e7be8b438442cfe639c768b75c7cf7acfb0e7ddef75d46a603be24a4b3",
+      "bytes": 532076
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251107.zip",
+      "sha256": "9bc3da9181517e1d2e31f677891b2dc1482aa8d0b018a7c97cfb9ca45a992f93",
+      "bytes": 544680
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251108.zip",
+      "sha256": "7c2bb36057bc25b8860bed7270fef239734d9b00da04462ed5eaf68d1e625069",
+      "bytes": 524263
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251109.zip",
+      "sha256": "47a055bcf9316698b7efbf1d44adfa02f7bccb00bd518651ad1f55a7c4292e98",
+      "bytes": 522340
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251110.zip",
+      "sha256": "ac3db5da13af4db45819c75374c26af2ba3be3f84a1c7062a19943908d6de7a6",
+      "bytes": 531305
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251111.zip",
+      "sha256": "0c46755d66b962a5236f8e8d77251bad5a70ecae1790f5dab4dee298de28883a",
+      "bytes": 532303
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251112.zip",
+      "sha256": "1eb08d7b27b5dcfce5e7d97a5e337570826435f5424f604c0600bc2bc49d12d5",
+      "bytes": 538322
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251113.zip",
+      "sha256": "7c336c3e093d89d9bcaddf3196a2fe20650b913c2a18f294b3c3c4f8123a1b52",
+      "bytes": 512393
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251114.zip",
+      "sha256": "3a7fe61bffd742400cfa10fb35666e84be05222d028f81edde27f32e45979d5f",
+      "bytes": 515223
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251115.zip",
+      "sha256": "77b66b6bd85daef8c5585e82d0ae19191c71bc201ea0dc7375bc3a4a220e0030",
+      "bytes": 398777
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251116.zip",
+      "sha256": "b6b3f0ff12557fbd67f3b55c25f2d497e40bbc4bac4f8616ea25c0c42c392ec5",
+      "bytes": 400888
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251117.zip",
+      "sha256": "7da008729816ebfe6e63b89cddf1bf887fe86f979ded7fd368ea60d1992002cf",
+      "bytes": 512870
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251118.zip",
+      "sha256": "ef3f370593a52533422c37b558ffe07b316ecb2888111ff0ef82b18e9e78b819",
+      "bytes": 533782
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251119.zip",
+      "sha256": "5a1720056aba4fb0e0fdfa38fe0a1d3c651dca5ae081df12feae1f2ae479f11b",
+      "bytes": 520708
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251120.zip",
+      "sha256": "b45f11c6c491a321b152e223532848d0ccf45828ccbdbbde42f0b992536c7b3c",
+      "bytes": 526224
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251121.zip",
+      "sha256": "867e7daff3d9e90638972d87739c31210f154092db3ccbdd9f1f2d4886760349",
+      "bytes": 423671
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251122.zip",
+      "sha256": "ac3189cb327068eca0d39cc844aad1a6c8bc123d387bc249b2336a86136b584d",
+      "bytes": 401005
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251123.zip",
+      "sha256": "3e9be9a6430c7e4ee45584153f3767fec1cfae49234e0b0c3e2a53043d58d15d",
+      "bytes": 409245
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251124.zip",
+      "sha256": "80627a97932671a700b4ce73c3a9e6890b9796367f180b2a1749fa625d092503",
+      "bytes": 477629
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251125.zip",
+      "sha256": "814e4e34f1f6ba68ec9288d1b63783a4703ee6983b0ad690b628ebea885ae72c",
+      "bytes": 509330
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251126.zip",
+      "sha256": "5a5e10d9d93c597f4ce21c9d3bada6355e3a895285623fccb2492e5c691193ee",
+      "bytes": 491234
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251127.zip",
+      "sha256": "ce49ecdc6939b08a7eb5100944848181e0cd7085f32f1bebee0bed436fb1fc61",
+      "bytes": 508146
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251128.zip",
+      "sha256": "a3df3469192de298e581f2cf5b43afabde4b68b77f19376fbab56533e6c21352",
+      "bytes": 482796
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251129.zip",
+      "sha256": "9ccaa1f8706b8762cfd8a288203af8177f23fb4815849d09cd8838406063007e",
+      "bytes": 364604
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251130.zip",
+      "sha256": "2a40af25ec0e2d7f838f721809ff2e770f13322facbe0578c1733d6c248af1a5",
+      "bytes": 349286
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251201.zip",
+      "sha256": "201d9200899df879c792821d525f5b92204302a66ca84afd2987ebec4f06736a",
+      "bytes": 358904
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251202.zip",
+      "sha256": "b20600ec704abd0a744ad19cf112ad05b9e9ee6daa3f974ef8402afa7e6e71a3",
+      "bytes": 419765
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251203.zip",
+      "sha256": "f8c095298e97bda997ac8e9d696fe7fac9fd7295c1ede9b5565ffa31b2de7b12",
+      "bytes": 408684
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251204.zip",
+      "sha256": "9e358dccc60b427d5102ffe7abd92298c8596721bd702cb7d45fcdab31c73904",
+      "bytes": 325349
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251205.zip",
+      "sha256": "1da2117d2d2169daeba1e61d27497bd05b3ab24546fb36283c1ca13484515949",
+      "bytes": 351550
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251206.zip",
+      "sha256": "c5ec411811fb3f20bbde5f4de9cb8037fd1ba12b9435d848ab5f36d9cda3fdc1",
+      "bytes": 372742
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251207.zip",
+      "sha256": "2415af2f18c93485d6d675e267357dcadf544f1b35550202d9179475c6d4d769",
+      "bytes": 431242
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251208.zip",
+      "sha256": "ace20a42cf64f6d87a9fd1e3a9004bbb5e1e8754991588c7e732d7ca11c1d3a4",
+      "bytes": 487577
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251209.zip",
+      "sha256": "2dd0e068feba8fa79a485173c7abe504e8f0e29a2f4162ca3fcdf5c3e0236887",
+      "bytes": 485275
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251210.zip",
+      "sha256": "4c11273763c80d6a862960b3f9bc831b66b6fd0409f3d8f5c83fd16397c29cb1",
+      "bytes": 484461
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251211.zip",
+      "sha256": "299a8120b8921f3f0d4a39cc0a603a42468882e3d1a953596f27e5445cee12bc",
+      "bytes": 504326
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251212.zip",
+      "sha256": "2579e6ecdc5620cbb6368c6af50cad0f2593fc9160cc36c2a0ff943aeadfea3c",
+      "bytes": 387988
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251213.zip",
+      "sha256": "681f6b731db21cabd0ae0f08e2d4684b2cf173ee3a36955d136de75142e227f5",
+      "bytes": 397443
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251214.zip",
+      "sha256": "4ac41b6e440810bc08fd3574d089323ddeea5242447d363691f1950ac685f033",
+      "bytes": 414309
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251215.zip",
+      "sha256": "3cb7dc8d9361a668c65531807d1eac42989266c61325024715ba97410414dcc8",
+      "bytes": 391500
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251216.zip",
+      "sha256": "0767e56451c3e9a99eac3fb42b50f6dcde851fc1afdbee0431d45bd7879bf94c",
+      "bytes": 365608
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251217.zip",
+      "sha256": "393e0caa556ffb41d5e3b6358403bfc4a1fcf239b4b0d480b84d95a613f70128",
+      "bytes": 441874
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251218.zip",
+      "sha256": "68286636ea99a4bf46916a17e71eb876e29756e4d94852ed6e525450432a5668",
+      "bytes": 361558
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251219.zip",
+      "sha256": "579c55b724c817023e453a234863a56f7359e8ffc39d946743d0a6bd05dde79d",
+      "bytes": 313552
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251220.zip",
+      "sha256": "703308c44de723ab6f23ca80d5b3307606fd878b7bad2e6ef7cb8ef42bdb6eeb",
+      "bytes": 297306
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251221.zip",
+      "sha256": "344f65563dbaabce781b355d6ab996e80e9952cc17477cba0896157aedea86c8",
+      "bytes": 321157
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251222.zip",
+      "sha256": "2d4e1443e30ed2e4bce38d5e70f2ad828ca1497c4f4591b8c8e6a4b89d28bfd5",
+      "bytes": 358927
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251223.zip",
+      "sha256": "0012a172c6e72650f81484d2e758f427344158a0c641c16be31f8c33b946c3cc",
+      "bytes": 324610
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251224.zip",
+      "sha256": "d07023cda0f5c0c6a2351f39cb11da8facca85783fbc935aee44e69d797eb66f",
+      "bytes": 294889
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251225.zip",
+      "sha256": "3d3fb2d6b02d7818f5bd09b2e1bda6aec0ec9be783b64dacb2148f12678de7b2",
+      "bytes": 281474
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251226.zip",
+      "sha256": "aa33a634c09387fdf83faa6f1b8f4365f2153d8a5944d85125679a5d0c9514a8",
+      "bytes": 283010
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251227.zip",
+      "sha256": "b0cf5cd9f6dda3c16772e220ed93efd717a7bcbc90a03ad108dc52ad8ea6adec",
+      "bytes": 297278
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251228.zip",
+      "sha256": "d83126cf81c01fe6b882527e47392f667caf0f6f062839fca11951afda5edde0",
+      "bytes": 291484
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251229.zip",
+      "sha256": "341d91617b165341259de05a24dcb8c2303cf7634585bf4512c23461af32ac0c",
+      "bytes": 298812
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251230.zip",
+      "sha256": "54acf0f3740cc4af362c903236e34b609aed64b73ffd77abae53b2ed16dee855",
+      "bytes": 322792
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2025/PRSS20251231.zip",
+      "sha256": "bde64e200152c415cacc0fe548da688d09b805e80414b3900bd415a0477c0e1b",
+      "bytes": 342571
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260101.zip",
+      "sha256": "a3c4fd5344d091550daa1c5feda0d2f3a644bc61abdc83ef363a986c606adbd6",
+      "bytes": 281643
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260102.zip",
+      "sha256": "5a620ef8c7d0593730a963d3dd0c22398d87ae21b7f050cdb28b5d1a4ae28159",
+      "bytes": 295484
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260103.zip",
+      "sha256": "43afc32b6322cf93a3faee0ff47a964fb2b319331bd94428fed0cd1981f577d7",
+      "bytes": 282723
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260104.zip",
+      "sha256": "f449b999664172f1cbeafe828e68257b4903a7bb91838a4395b65ab89ecf6160",
+      "bytes": 300598
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260105.zip",
+      "sha256": "87b8f768ffe310e08533f43b334be70dafdd9ebd92f6aa735637eced82938ca0",
+      "bytes": 337975
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260106.zip",
+      "sha256": "fad32e140b88ba7d7bc11bb5415016c99d68d81af47c41b5aa19f3919f5b253c",
+      "bytes": 348027
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260107.zip",
+      "sha256": "eab81ed03358225ecf8c9320dfae75cf123c93fbf6806f867602040846d2b7d1",
+      "bytes": 363248
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260108.zip",
+      "sha256": "0a45b53a91ea6d91e055c0a7a0f379937ee38115454565fb2cf7dda1dd6f260c",
+      "bytes": 381036
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260109.zip",
+      "sha256": "c4b355d677944984b2bde5a80ac60c05f425c6030f8f8374cd3db0fd51deaaac",
+      "bytes": 341901
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260110.zip",
+      "sha256": "282abfc64ce50548e012c18b96a324371d679e52647315067c78d14966401728",
+      "bytes": 315301
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260111.zip",
+      "sha256": "e1efb5a2d8d163e43aaaa97cec7694be7a2a04d23e55d81c59e6658b64b15745",
+      "bytes": 322601
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260112.zip",
+      "sha256": "430407024d0415ab2a23524ab1180be92d18ae110c443f3db46c84a95c1b0245",
+      "bytes": 380420
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260113.zip",
+      "sha256": "8aca91665bd76d16b6fce1da6bf24df146b29bb6f80c80f71566a0fd573bd11d",
+      "bytes": 394049
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260114.zip",
+      "sha256": "57feb998ab9d062e69d52d1d3d815c657b392f8293d50cda2b0abc0e6bb67a6a",
+      "bytes": 415693
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260115.zip",
+      "sha256": "ef6bcd7e223d4052ce33563c0c5d1cfee40bd00574321ce1bfbbe4b4b5884407",
+      "bytes": 388753
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260116.zip",
+      "sha256": "0a4cf599d3caa0fe9594b9f18cfaa5d70e4f4ec782be27e6fd4e62e9eb569520",
+      "bytes": 338617
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260117.zip",
+      "sha256": "15e47597149a045cdae3bfe1ef70839299ee9099dba0876b9477e82ee4bcbc04",
+      "bytes": 317859
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260118.zip",
+      "sha256": "c07fb0d6158bfa94f72fc2281b196106b5fa44660c6f5dd49e2c305166702841",
+      "bytes": 304628
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260119.zip",
+      "sha256": "07bde61d55b4f5549bd44db66b656de80aad44d29441616d0ba4c4bbaff1b39c",
+      "bytes": 334157
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260120.zip",
+      "sha256": "98c0d564c75015dcf0cfb2597ed613c3db58035717db41668ac00ebbf2a30268",
+      "bytes": 397435
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260121.zip",
+      "sha256": "c02d5e1b891b3e4a518cc6ce94db3de7028e8d4d6949ec4f8e4f6041a28a0469",
+      "bytes": 382222
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260122.zip",
+      "sha256": "6771343ed9ee1c8406601fcc9d5fcd58eeac74e7eaa98ff052b37a8b05c0be93",
+      "bytes": 322934
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260123.zip",
+      "sha256": "ebdf42e2c02f68b5b0be8f96b1f17e617e982911accd2b3cde741ee4512aa5a6",
+      "bytes": 284715
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260124.zip",
+      "sha256": "54008619f4be7b95c3f1a9013b997dbe9efbd37e54ac245539bde9412980c927",
+      "bytes": 282775
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260125.zip",
+      "sha256": "20e9d9deae0797df57bef99b1cc4ff3103c7ad7059d68cfb3b6284882029fd73",
+      "bytes": 280264
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260126.zip",
+      "sha256": "26e1a53d6ea685f89864d8eb74318f699c7760d717d9c99073627e3c49445332",
+      "bytes": 299074
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260127.zip",
+      "sha256": "2b620a7d2ecaf278fa0ac3210b192691fdc6cf8a01481ea8c720632acd300712",
+      "bytes": 340971
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260128.zip",
+      "sha256": "0e9c764529b264a4008a2a0611bea25ee008037810a45084a91ea67ad7db08c2",
+      "bytes": 366673
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260129.zip",
+      "sha256": "8977ef41d2dc30ea2c686769cb0c392185e9273bbf97f5912e4f8f4b51b59c34",
+      "bytes": 355712
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260130.zip",
+      "sha256": "64c3857ddba47b22050a49707a82182a9648e98a5b161b54c32de41b3a04da40",
+      "bytes": 362173
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260131.zip",
+      "sha256": "9a3a7d149a67bddbf70af225e039e37d764174980b614e147d39b2a5c811a599",
+      "bytes": 309461
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260201.zip",
+      "sha256": "a9264bf89ecabb829fd6436945ec2ea883d7ed5e71f95842d453e6a68bd55fb4",
+      "bytes": 320178
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260202.zip",
+      "sha256": "c843a9abe4ab0103eb454d02385f3068e18db9819ccb9ac926eb264f7f81037f",
+      "bytes": 413309
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260203.zip",
+      "sha256": "e32b722350ef14153a43daea2d9d8e7e738d2184ef73e1464f9d73212316b724",
+      "bytes": 413608
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260204.zip",
+      "sha256": "975d2f1c2fcaa3e7c2f5703df4a3a34dad57e665255f00051feb9261c1bf018a",
+      "bytes": 388347
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260205.zip",
+      "sha256": "ccba5e168a42f711b0b9f0a1b05e9ca6b6f11917a5ef80485dba4acf404d0f2f",
+      "bytes": 402441
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260206.zip",
+      "sha256": "3b197398ffb6d62544150e63a9babd5d81169b70e199d608c75318b3da9a729f",
+      "bytes": 328125
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260207.zip",
+      "sha256": "8a495b9ca29d07cf326a159dd1aee3a6365e6a6205fd164b58ead523978ff1ed",
+      "bytes": 320323
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260208.zip",
+      "sha256": "9e382afcaf0d17fb31e5f41301f242df39a959fc828a7222dc5df3464dffdee7",
+      "bytes": 386208
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260209.zip",
+      "sha256": "5c47f844b8d895d90c6497e37ee521b16f8a7e1242c146e18f529ece5acc99c1",
+      "bytes": 500203
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260210.zip",
+      "sha256": "a43975de409ab7f09bbedc5f0e4cc1132a2f7cfd3a1c7a24b0d94aa7b77e1402",
+      "bytes": 502908
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260211.zip",
+      "sha256": "a9668b5d0e1de9e81ee0faa95b8f6ca72a49f4c481f2e92852b4164b1fea8e8b",
+      "bytes": 515961
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260212.zip",
+      "sha256": "7ee1ac3ebe8259a970d855df133e79c74e25b056dac277b9f5d50e56b31de704",
+      "bytes": 510396
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260213.zip",
+      "sha256": "af3e18b7660114394da195f0b16c7031c94199d2baa76d4d7e3dd848426bfb0a",
+      "bytes": 512194
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260214.zip",
+      "sha256": "4fdb41b4495fb4446ef288af760e91e406dad26efac6230d5f1b353ce307df05",
+      "bytes": 401489
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260215.zip",
+      "sha256": "14ce4de55a49d24b8b13c1fd173a8654db28012fa88eaee16892f847920d7b43",
+      "bytes": 335860
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260216.zip",
+      "sha256": "0bf44a82dba1e9a50aae6e56999e4feed365354346ec3569938e53f9f69a009d",
+      "bytes": 415654
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260217.zip",
+      "sha256": "a4fe4e12f9c47008889a83d8f587dfa509c3ffd767431c8ffbd4a5bb0a278167",
+      "bytes": 482347
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260218.zip",
+      "sha256": "0a886fe2c9f1f87120549484c49b842182564d4e528200d6c6cc7ac2e0d7a82a",
+      "bytes": 505178
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260219.zip",
+      "sha256": "8551d61773eacefcbbf1d7df3b5422d2b4987868ae3a0df75b615c40fc606d21",
+      "bytes": 450982
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260220.zip",
+      "sha256": "674093815010e90b7f54d82dddd06c352607eaa5e3c766cf9185f4ea3056876e",
+      "bytes": 354225
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260221.zip",
+      "sha256": "1770d99248450043cb2e78f497f4a579a1f56a10e5fed290c1858d34489047ba",
+      "bytes": 407415
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260222.zip",
+      "sha256": "e192a2b1d3ffcae09722ad5851fc9ee1be279f9013446772f4981d5422393b8f",
+      "bytes": 368483
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260223.zip",
+      "sha256": "e64409ffedc049803daa85dbddb7c41059a786fa9b1b06909f84ac5cc97dd845",
+      "bytes": 503993
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260224.zip",
+      "sha256": "8ede4faa9bbd33c994dac00750d79a0c0d734b96c7e570f21ce38dae16536580",
+      "bytes": 494963
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260225.zip",
+      "sha256": "c24319e0da692029ac8cdc99454ba685d62cf185e01347695a960d672ed2cbf9",
+      "bytes": 531990
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260226.zip",
+      "sha256": "bbda28a273e48450d61825740ff6aadd5b2f1295a7475ae6f5fe5f97e04612ad",
+      "bytes": 522877
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260227.zip",
+      "sha256": "d1f4c758de2b7381fcba758b139544ebd5e520e28a0704560571bf78a6cdad3a",
+      "bytes": 527362
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260228.zip",
+      "sha256": "f610869c706b6d43366c76a4cac80ba8f43773d584a5e5fc64abfdc1d5dcee36",
+      "bytes": 478532
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260301.zip",
+      "sha256": "f3f5436f5104418439b9cb74d781a1d3d012c246a1a499faa4d753abca11ce1e",
+      "bytes": 503655
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260302.zip",
+      "sha256": "df346356f35a6eba47d518a38217498a0a590abf50334ab9d2ab5dd2e41340a9",
+      "bytes": 519558
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260303.zip",
+      "sha256": "784bd02179e73c2f0b5fb223748d142e62ea34c3ee94c5f2d3bce23c8512b160",
+      "bytes": 548138
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260304.zip",
+      "sha256": "b854b2e8d57c3403ba0fd486adde18c6b33f3171a7983dddbf674434ae710570",
+      "bytes": 557075
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260305.zip",
+      "sha256": "9465ca2a60fbc24d11ea6dd1a008e3a9727d28b6b6e4d55c80d5420b847c30ab",
+      "bytes": 515330
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260306.zip",
+      "sha256": "8b8de6ea614193b774e722385b56767a2dc3dd3d633dd375a8e20233f45ef23c",
+      "bytes": 481910
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260307.zip",
+      "sha256": "33e9f7b128a22cad1ad62228d381c1f1832644349830c43b606645b99b8914d5",
+      "bytes": 480825
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260308.zip",
+      "sha256": "bdbce355ae012af2f6c2f590c00eb6c55aa94a336b10b7f3a968f756209bf7db",
+      "bytes": 487506
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260309.zip",
+      "sha256": "b7b0e1dfdad5e707557a07f8d58d7ed284e7ff35f904879e767d64e2c24312da",
+      "bytes": 508699
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260310.zip",
+      "sha256": "c894f2a110c49f9fbc38920006ce0a235565f4c343ed43de9a99d5ef41c126ea",
+      "bytes": 526232
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260311.zip",
+      "sha256": "887903bfadbd5586c3e78a3791c3273d4712595790213e2a033bf2e1d4e9bb04",
+      "bytes": 541342
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260312.zip",
+      "sha256": "d53114fd4aff8fd120fb1114ae9d91ca0852605aa6fcb0989b5ef657527fb1e7",
+      "bytes": 539619
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260313.zip",
+      "sha256": "ba945eb55a64c2b27a0cec59075532c39b388500464010369e31f0cfa07b5901",
+      "bytes": 549441
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260314.zip",
+      "sha256": "ae2bc82399883c000bf687a9783c64d0fca1844fcfa1ec51b07c614799e88fbc",
+      "bytes": 535518
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260315.zip",
+      "sha256": "c8b38fcaf763be626c68bfc3733c36013c5278dfcf8ed358556685d4865c5248",
+      "bytes": 543501
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260316.zip",
+      "sha256": "e03ed6ada22e8d99b7a1e3286a8070c149daa7a284a1dbacc2a3030ceccb7696",
+      "bytes": 550928
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260317.zip",
+      "sha256": "4b58b8b980fda45a46003a7600b877b5af7cdf145a7dbdbd903eb0eb464a953d",
+      "bytes": 553775
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260318.zip",
+      "sha256": "a8f93de2702f5c21c5cb0801d07930f0b915dbb4b3a6537ed253b0b08bf1c639",
+      "bytes": 557832
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260319.zip",
+      "sha256": "19f84107ef06973208f1e55eb66078dcd1c2de73fddc0af28a26df5e75d246d4",
+      "bytes": 556640
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260320.zip",
+      "sha256": "eabfaf092ec1a6cf2bccf0c2e23e4e6dfd9e8ff60ee14cbc0cc7acbc0be07b59",
+      "bytes": 579059
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260321.zip",
+      "sha256": "724c8ecf9d92c242e3d8c39426620cb6871a2995f5e6c7f0f0860c6ba3848295",
+      "bytes": 551927
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260322.zip",
+      "sha256": "eea87e714c3c48252f48495010d516f8b833e0bc937a482aec3d839967d95bf3",
+      "bytes": 551695
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260323.zip",
+      "sha256": "4513c034aa6f462ed2413f2b7eba354fc7526d09efe9b53d87bb9e819f6371cf",
+      "bytes": 548354
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260324.zip",
+      "sha256": "beb0f3822e0c8d0590623db706ac280725ac7eb6e981f0cfd0083f82b0cb7c74",
+      "bytes": 555632
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260325.zip",
+      "sha256": "dc0a41fb62e3d14a60425732a4f348d12e469a41df526502e04fbc3ced133a1b",
+      "bytes": 555063
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260326.zip",
+      "sha256": "5acef4476f1ece95315afb32629f893dd830295cd5165a198ee778f7466201ac",
+      "bytes": 554395
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260327.zip",
+      "sha256": "4d41f42e0f93a231b25309c43d7eea995efc284f31338c7e48ce338dacf0ddc5",
+      "bytes": 550498
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260328.zip",
+      "sha256": "18cefe58c6341bc4d29f89c73f0eb507f4ac98790b47dde8374f491ace8a917b",
+      "bytes": 544299
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260329.zip",
+      "sha256": "8f312250baa32c61a2631fe869e716b34b17cac8a6f795d515f99906e206c7fe",
+      "bytes": 550332
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260330.zip",
+      "sha256": "5593e8da761391f309528d9ed91eb3abba03e412a1a2b3a524b658563facea32",
+      "bytes": 545760
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260331.zip",
+      "sha256": "e41ea88ca267d7c1399d7d335bea68ee0f327c3af96b1d5b9223548fae397edc",
+      "bytes": 541817
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260401.zip",
+      "sha256": "dc2e9ae5d6a5e3f7f8f5a870de717ca520b0713ffe92ac6160c6656bd1760ead",
+      "bytes": 552000
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260402.zip",
+      "sha256": "502c503f0b762d0051524d75e9d83157257cdd64f469a5b1c348860b90931165",
+      "bytes": 546813
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260403.zip",
+      "sha256": "e752614d240375909483826761ef1258009c944933c1a7cc053159f858df9504",
+      "bytes": 530737
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260404.zip",
+      "sha256": "cb75ab24eb40cc2db17c6b6c1c4dea6639934a6228ce815a541aa279e279c9c8",
+      "bytes": 530725
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260405.zip",
+      "sha256": "2ae78d7e82b91e218369e921bc17a245204c4be77daf53eb23597e470a779309",
+      "bytes": 558359
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260406.zip",
+      "sha256": "685adeb10be894a4ea161e175abc04691cb4555889d9fb63ee2fe7a9c398a581",
+      "bytes": 545006
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260407.zip",
+      "sha256": "1cc9238889d3cd7f7912c2f9a75ef21d79bd6a14cb2a8a61be886bdedea36ffc",
+      "bytes": 547322
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260408.zip",
+      "sha256": "b9b1f9d9a87676b983cf12eab80e9b0b26da8f12d169c559c0884e9ab212620c",
+      "bytes": 542323
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260409.zip",
+      "sha256": "301b46c6663b71e4c49e4564dacb649ac2b39e68f72dc9c7d785e238836a74ca",
+      "bytes": 518201
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260410.zip",
+      "sha256": "73b646eac4399792d74344ec4da949e96affb94ba3841b36bec300f1027798ab",
+      "bytes": 453909
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260411.zip",
+      "sha256": "348b3c811918c879a46f00e6f7a2207a80514e9405c6d5637221cb66cdb274f2",
+      "bytes": 484761
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260412.zip",
+      "sha256": "248b1873b56dd680e5e0b3983412ea43cdeec57798add353cfd4fbc4fbc04c15",
+      "bytes": 564611
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260413.zip",
+      "sha256": "93cc04307a787435757410908d37928a4d619b2b18337c005be3ccce0df63326",
+      "bytes": 550106
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260414.zip",
+      "sha256": "1c25a25f11593d89967605602d6368df41b1112e65d1c46a213065c84cfe00a4",
+      "bytes": 511358
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260415.zip",
+      "sha256": "1133700d7881d470b0c5c288ee4d7905f5717b0bfd4d60134028c4f944376de5",
+      "bytes": 445884
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260416.zip",
+      "sha256": "034ee9817a89172a4d3b2736d39698b49b5a9bea19e7f0ea2b4d68517fb2419b",
+      "bytes": 439597
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260417.zip",
+      "sha256": "2a21f6d7806750309a7a37a4126a15101286fd331bbf57ebea03679955e43c95",
+      "bytes": 475586
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260418.zip",
+      "sha256": "7e20dfbe7b344b4f3f3b5c9fc0c9f341d864abe443e75378306e125978218c49",
+      "bytes": 425546
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260419.zip",
+      "sha256": "a19e04477775da27bc8707d236f6bae95e287c14d4b89d80970a3b943cdf8ee4",
+      "bytes": 467175
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260420.zip",
+      "sha256": "37d5a36a0365505ee4cae85a8a2efcaedde4d10e5d5df6d0a1ceab395c939326",
+      "bytes": 465697
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260421.zip",
+      "sha256": "538044b7b8bb75945755a2f0671778d19081f89e126fed09f9b27401baaeae21",
+      "bytes": 475534
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260422.zip",
+      "sha256": "de2102ff03e1aed4937f8d0ec470631391a64a7e9a6e7a7745a925301ace6e56",
+      "bytes": 534490
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260423.zip",
+      "sha256": "f86e4e2516639992451bd628410f60d1df134a73213e82495c6499a211e1290a",
+      "bytes": 545805
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260424.zip",
+      "sha256": "5899fae4f8957100481c6cd3c2801ce72b9da74f4e6dd12bf91867f5034817f1",
+      "bytes": 569388
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260425.zip",
+      "sha256": "b4d1a30f20b2d40c88572afe5e6424e77dcc1835dd1ab1293b6342deb1fe42e9",
+      "bytes": 527906
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260426.zip",
+      "sha256": "a85d4fb748d706a186c6f39c07ec141e838856716dfa16bab7b38f64cf484423",
+      "bytes": 512740
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260427.zip",
+      "sha256": "866cd3c95e5d9b8dcc2463e6bbe6b5a8853f1017a4e45a6043fc64454a9e179b",
+      "bytes": 533869
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260428.zip",
+      "sha256": "9a061099181a3343dc990b59b7cd18fb662b56b3e96638e4a7b1c9706f18207e",
+      "bytes": 539649
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260429.zip",
+      "sha256": "b03cdc166fcd5da1ce38467f214d787ff725bffd965f22d933130327b1e46e3e",
+      "bytes": 528659
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260430.zip",
+      "sha256": "52406a76460b487b7abbb762dbb75fd7abe5885a9515c6b36f88035754cc7b8c",
+      "bytes": 501846
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260501.zip",
+      "sha256": "f716c5d0156014b65e3068fc4b43106bfc4aead868c8ad708562e62e153a3b89",
+      "bytes": 539729
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260502.zip",
+      "sha256": "5a38c280a01e4b90ea3cc49b31f35714216b1f65bb92097b0b7888c404142f7c",
+      "bytes": 518232
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260503.zip",
+      "sha256": "90b0751f04b51a2d2fc911abe5f9538f646c5444ca6ba5f85d217f51fd69573c",
+      "bytes": 528399
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260504.zip",
+      "sha256": "3eaef5d25e5943b2e005be88582e7248b2b3e58be505e8d8c34191e0421dcb88",
+      "bytes": 524773
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260505.zip",
+      "sha256": "4ea9e8f634ac5669f69876737aebdbaa54d863e5b87af893b301d5b59ba2c3dd",
+      "bytes": 540444
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260506.zip",
+      "sha256": "525b59493fcc1919b37bba21d62b7e31c397af6891b6f27f41acd5e5fb561ab7",
+      "bytes": 501459
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260507.zip",
+      "sha256": "ec88aba8f447133d56ab5b8bebc5bf434af48999fd43ca10cbb3ffb1c00490d4",
+      "bytes": 481942
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260508.zip",
+      "sha256": "8287ff2c3050ffb049692cd451a9ceb72f739ee1a5835b015bc3c446705f684a",
+      "bytes": 470466
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260509.zip",
+      "sha256": "d6da75e9ccc77cd98643e52b154cc8f40f6b719e2bad2798bce47d71cfc33cbb",
+      "bytes": 368534
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260510.zip",
+      "sha256": "47877b6c1e6f2b60ac53720752f44d153ad55809f9b2e190c22e732a792e2ea3",
+      "bytes": 377817
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260511.zip",
+      "sha256": "1aca8123a406c5f994435ba6946de2da027f8f3323be136cf6bd3f4aa502d94c",
+      "bytes": 480821
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260512.zip",
+      "sha256": "4ba38b1e3cb8ec9b3d0dbf9e476db277ba98894e780e4c7688a7f50a38aeb8db",
+      "bytes": 526876
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260513.zip",
+      "sha256": "a68cda12a6a7eb6a9fd7be210ef677e99e9a10959136ba8a9937db11ddd0f190",
+      "bytes": 520033
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260514.zip",
+      "sha256": "27c484397acf383fe8f5a5ad821b828dcaef6073578f1da82315a74a25c630ce",
+      "bytes": 498406
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260515.zip",
+      "sha256": "ee2862a953aa423a9a7ea940363a1f306aeed287456be41011564f263069dd8a",
+      "bytes": 523786
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260516.zip",
+      "sha256": "d2b0a22bff3500064dcf28597fd696796f91997d770449d16bbc037540790ec4",
+      "bytes": 494648
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260517.zip",
+      "sha256": "4a1a8fa028222ed5e7c0f66fedffd577ba989b5e45c730b9c53dfc47f6a55da2",
+      "bytes": 507921
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260518.zip",
+      "sha256": "cc040df325be43380edd3191b786f898da01de9f370551f6ec216bf2dc6cb603",
+      "bytes": 536599
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260519.zip",
+      "sha256": "a61e8a706c7b3bdbe9695786f26a7b94befeaa2b6bb9d5cb9d1262db793acabc",
+      "bytes": 542549
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260520.zip",
+      "sha256": "bcfa91e3aab4b511c533f51cec71c18d151c2f4dc0fcf637e23707bda51a80e7",
+      "bytes": 533823
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260521.zip",
+      "sha256": "a7db28f185d9b938da50e3729111dad8714520ce7989018c0cc164de19e21e1e",
+      "bytes": 531703
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260522.zip",
+      "sha256": "9d25abd3799adba2fd1984849c8d015a9727e0e78eaaa08295883408f4f4979f",
+      "bytes": 535671
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260523.zip",
+      "sha256": "271aa7e856e502bfddc80177e947d6d622be72493a1b236ba8a85069119240ae",
+      "bytes": 526224
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260524.zip",
+      "sha256": "1e0d54945fd1bbcd0320050fee0280de0b8fee4ddccae753ea389978c1a0120c",
+      "bytes": 507749
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260525.zip",
+      "sha256": "5e1d2f79a110255eff6239f7006222289d3890d48877bb4a28512fc3f04fe49f",
+      "bytes": 541276
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260526.zip",
+      "sha256": "3954ee3bebf878be8ca7cbc64aabced0a7aee195cadb96ff4ba407bf6cd4fa85",
+      "bytes": 536998
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260527.zip",
+      "sha256": "2075bce683022ec72a3fad024ab880544cf42056aadb31c46cf9f7058a6d8eed",
+      "bytes": 543204
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260528.zip",
+      "sha256": "0ad7e8ebf0dc9ab608eb9351d6fbd1f96cca501b40389066167bfcdbc578be53",
+      "bytes": 538525
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260529.zip",
+      "sha256": "65fd10cbd25a338df68c820b85f0c82bc7248ae0dc8212694feae38da0aaefce",
+      "bytes": 539770
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260530.zip",
+      "sha256": "237aac45d72a459d94c738e0959ba4355c54310966baa01149707618b4c6a330",
+      "bytes": 529442
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260531.zip",
+      "sha256": "3c980da47df25b414ef40226199867fff81dcca54bd2874b8d3ac6a311add903",
+      "bytes": 435614
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260601.zip",
+      "sha256": "f6874c4afab2058eca73acffe40df1a2e9fdf23dea3e879d095a7d32f7899859",
+      "bytes": 436693
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260602.zip",
+      "sha256": "b87cf8a15c4007a04586a1aba7abe3f0c24379253091097ae6c6907a820941ad",
+      "bytes": 401934
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260603.zip",
+      "sha256": "02b0650efe82d6bd99e3debb0c489c78af001f1c54e6421d1548da0724db3cc5",
+      "bytes": 430950
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260604.zip",
+      "sha256": "f9ce41cab26b3d06ed425b53dd3b90d4bbda32f6f241d08d681b39f6096bf43c",
+      "bytes": 445932
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260605.zip",
+      "sha256": "761efbc10d8cb033fc10e43b21fcae971b85d946a360bc1667b8dda9b2d8de8a",
+      "bytes": 370207
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260606.zip",
+      "sha256": "e6220228a4c3f0dd2676d0e154f39dbdfb4315eb3f4ea94fad817ace303ba9cf",
+      "bytes": 368366
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260607.zip",
+      "sha256": "f9e45e0e489065d7e69143deb1f82e94d4f89814a5230ecb7c3968bef50c6727",
+      "bytes": 397721
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260608.zip",
+      "sha256": "fae249d4a8361b1f5a76389774af8a23a92b43fe3e24de2345abf62234446e5c",
+      "bytes": 383384
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260609.zip",
+      "sha256": "1a0071433854f84a67c7da9aac4d447d4c8b4995ef9532364d538b549a44e877",
+      "bytes": 453866
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260610.zip",
+      "sha256": "f37df30185d54675c278126d55db55c2171bec0964a4288144b4d27bfaa2e98c",
+      "bytes": 521541
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260611.zip",
+      "sha256": "36202c08c2597d2ddf85eff5d675a56fde3af6e36a268e1e5a7aaa00d5dbbcf4",
+      "bytes": 524018
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260612.zip",
+      "sha256": "c04e372ac47de1ad6133e127e236ddf307ba9b53043e6ce2613635d2b553dfbd",
+      "bytes": 501290
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260613.zip",
+      "sha256": "35f268f3bbc6c503501a55a2437e1ee5251b85cdf69a332df6c344b53d17cc9d",
+      "bytes": 491303
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260614.zip",
+      "sha256": "94a0d99cd54d1071250c65557dc529a7650085b5003728bd751b7fa749c7dc09",
+      "bytes": 433288
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260615.zip",
+      "sha256": "d7de7dd9823e5a2d293c792d609e15167d40c97d38d0ad4bc839fb4a483d6a6e",
+      "bytes": 444488
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260616.zip",
+      "sha256": "bd1326c45e9ed0ad0aa90e48eb44154a05a6c3b731f3c7425662a2f458b9c8d4",
+      "bytes": 510941
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260617.zip",
+      "sha256": "3628d11f0c7aba4f69d598bb0de3b173ebaba6c3a3166f784c26cf74849d717f",
+      "bytes": 494359
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260618.zip",
+      "sha256": "5d946116c8d8ff6e2768838cc9650d3ac12c7d2a3df32aebae4b393a8e8beb15",
+      "bytes": 480040
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260619.zip",
+      "sha256": "2949123faa0d8a2fdc0619933305ebe8e00e4e1c785714a13bada64fa80b8f01",
+      "bytes": 480119
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260620.zip",
+      "sha256": "e9a83e7dd51af9d1d8cd9ebcaa396669511066d803882b362d67f9a8f646990b",
+      "bytes": 449996
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260621.zip",
+      "sha256": "f2210fb1033bf38296173bfcbc94b443248b37bed82ca787fa5df32ec064c8c7",
+      "bytes": 405694
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260622.zip",
+      "sha256": "1446e2d012ac06843c4cbd3e7e20f328f0ea2f78db1c7016e1b241e88dc4d88f",
+      "bytes": 467728
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260623.zip",
+      "sha256": "1450d58b97677612eff648a6b121587344cd0c4d872982cca6b8360f9ff7d240",
+      "bytes": 522860
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260624.zip",
+      "sha256": "9ec47cd1eba880e15db7de7d20d889616616ec55be8036281cd0a734e2cb3266",
+      "bytes": 498840
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260625.zip",
+      "sha256": "1fbbbc0e768107109bbe277584e36b8e938dab0543c7639339e672e2c3d0a92f",
+      "bytes": 452455
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260626.zip",
+      "sha256": "641249f16ebf9a168fbf5680f864f0447d323c39a56d343b1a0f2bb5e49dc4f0",
+      "bytes": 505656
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260627.zip",
+      "sha256": "f97bec9cdf8538fb4299cc35596092b59e2de88b39375b64469f514571a3cb79",
+      "bytes": 442541
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260628.zip",
+      "sha256": "00a220f21c99fc8fefad01e7a63759d8151b2928dcdc57ccd25f58321790b770",
+      "bytes": 355410
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260629.zip",
+      "sha256": "6bdcfd06b302bb871072ebb321db9029370568923565e3ef2871aa0bdc53f05d",
+      "bytes": 483435
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260630.zip",
+      "sha256": "eca8e854e39be3bb4f6c0ae85a174122be4b5b3778d56884509c919bfdcee78e",
+      "bytes": 534797
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260701.zip",
+      "sha256": "34992b8350f47f3096aa3e17175afc7684a58d6e0965f576b15506de029711e7",
+      "bytes": 540092
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260702.zip",
+      "sha256": "086d49f1bd2e7bd54be398d5db933e7857a8f885d9769456eae54dd20e88621d",
+      "bytes": 533059
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260703.zip",
+      "sha256": "00f91dea84ddb3855324a84f8502d3d487db8680349fbda5af67cd64fb5acc94",
+      "bytes": 549537
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260704.zip",
+      "sha256": "f29deaa029ab223d9590e05406d54c5d95ebbd68382c4edc09580cd4cfd23544",
+      "bytes": 515168
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260705.zip",
+      "sha256": "24079c62f2813dd23c99f35f663b3f0501fb3b7051f5c15a1882372b4298d63d",
+      "bytes": 462325
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260706.zip",
+      "sha256": "a3c3ffeaaebccfe76a2b2747d89982ef6cfa0e2764dad7cea0091f9a9e830bed",
+      "bytes": 484269
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260707.zip",
+      "sha256": "f86c133c408545f9db96180db7ea613bc2a9ec28dbb43202b2d8b030ddbca156",
+      "bytes": 529352
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260708.zip",
+      "sha256": "a42918ea2d7d10f32d0c676c106ce768755e718938682fb667ccf029d3d02b22",
+      "bytes": 510983
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260709.zip",
+      "sha256": "b84476a033b4599b41a78927f8f93cbd515e205b825c63c434cc680c77030b34",
+      "bytes": 497440
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260710.zip",
+      "sha256": "33cb8861f97be216ba7340f2615ed90eb840e43602efa65094b349887246b46b",
+      "bytes": 508519
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260711.zip",
+      "sha256": "dbb1af1aebfd92d0c0ca1fde3cb07a196c45514db96cc801155f754620af1c31",
+      "bytes": 526298
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260712.zip",
+      "sha256": "6f99c5f76d1193a5eea1dd3edca3bbe5081bd640c4741b598e1c04c3566d8e9a",
+      "bytes": 544015
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260713.zip",
+      "sha256": "70c958c3e346d346c5e7de8f0b2a3f0b972bbb449321f0b30f942ef6c404b749",
+      "bytes": 521231
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260714.zip",
+      "sha256": "09c0fa90c13164da670ae7fe2218edfda7792020f1ceaf1d0745e2b263d8ba59",
+      "bytes": 467651
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260715.zip",
+      "sha256": "03a9641b57f775fa90e2499575f30de74861e0cff32d9bc071971fa8adf90d42",
+      "bytes": 356907
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260716.zip",
+      "sha256": "bc6e68ae31d73eadaca89722e5f74b00062e3d84bc16667aba13d9266a4abb5a",
+      "bytes": 420505
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260717.zip",
+      "sha256": "7050e36ee7973a16bb4daaada84242ae415dc7a243cb27b8bacd51e7725a9c6a",
+      "bytes": 414770
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260718.zip",
+      "sha256": "769261e6dd8d4830339f092b2c03308b8f6cb7b6bd2de6c1c1f4ad3919f9c168",
+      "bytes": 366049
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260719.zip",
+      "sha256": "7b36bfa30dce63cf758a0303405c591efa7d3cfeb5c0343e79e8705de0f10e0c",
+      "bytes": 423892
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260720.zip",
+      "sha256": "5a4712622a37081884c3230d157fc63844864ee92abe0f90bf4a257ab824b19d",
+      "bytes": 511418
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260721.zip",
+      "sha256": "ab099f4c73f9612e4116d9817c2a2e5c40925a7e15684857f48cfc0ee5c0db5f",
+      "bytes": 529435
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260722.zip",
+      "sha256": "6c5b79ff299e69a2a58a51c0afdf5e6d02ae99cc0dd2369ea7c61cf32463811f",
+      "bytes": 537482
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260723.zip",
+      "sha256": "bd64a06526b4b4d7932a3a908e5a67b5c4ad85b72f56e2b2b00a3e98cfe64af5",
+      "bytes": 519417
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260724.zip",
+      "sha256": "432c6a8b3e57813aba001bc06a1b6f98813c85eea17627a117c81c21ab932af8",
+      "bytes": 467989
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260725.zip",
+      "sha256": "447307a82194b43126db8b7af450d1c11300ad2a584a0d9f9f79be31c8ced209",
+      "bytes": 469321
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260726.zip",
+      "sha256": "747e7ef2f63c09b1c65b07e1c8a7c45791c783ad5061b2aacd80314fffac3f9a",
+      "bytes": 517604
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260727.zip",
+      "sha256": "f03922b35b3e6cfb1e3458eb2f2d0dc3fd5529d2dc7f031e0e32a4b128830e5b",
+      "bytes": 536568
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260728.zip",
+      "sha256": "9ef0830c3d1a896513c98ad18b1f9799e4ef5282628b71d63bb6ad0778f5efbe",
+      "bytes": 519440
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260729.zip",
+      "sha256": "c56639607d791fd502dd47439bbc577c605676bf6447d83b27d5c20ba03db662",
+      "bytes": 517830
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260730.zip",
+      "sha256": "838e1c835a7b60c20af188fc0b57e65e2de2a913291852f70768c6ef20a81780",
+      "bytes": 490633
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260731.zip",
+      "sha256": "dca4f4f36cbb061e1a187584661eeea8667cca6b48af8d48d5cb3be9dcc31633",
+      "bytes": 437472
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260801.zip",
+      "sha256": "38a6d7bb35cd383de73e5cb51e76c025525ab56ec7ecf737fd0ca4764e83c93d",
+      "bytes": 519876
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260802.zip",
+      "sha256": "b6c7b4b964a5f20a1d353eb9dabffc6946ca31566d72531b27b355817c98cc4b",
+      "bytes": 526721
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260803.zip",
+      "sha256": "7080f43864e4ff37e538a502f58395645478fed087a9c608e72f955060ac1a60",
+      "bytes": 511797
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260804.zip",
+      "sha256": "3c3f98248a9f0714175873e6b833e0d9db566b933d2a6a5b2e87b08738531bd2",
+      "bytes": 530130
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260805.zip",
+      "sha256": "0898db43e91aac3710a6143475566437d9f919737ff1100b5015b5020d9420dd",
+      "bytes": 535425
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260806.zip",
+      "sha256": "6185d7a2103be722f44c88d3ebb6fb6b4dabf64826abc39afd23c64bdef3f968",
+      "bytes": 570490
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260807.zip",
+      "sha256": "bdac1ea454b9a3b8b60e580a1cdf537a21e51d268667fb00c987244f5447fef1",
+      "bytes": 550767
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260808.zip",
+      "sha256": "38731d85606a8d543c40c7e7b99952cf4ab5d82244a40bc73176eaacc0fc8d61",
+      "bytes": 536296
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260809.zip",
+      "sha256": "9da8bffa7e3aaa026c873febebb222fd2e6bfe31216a5f742097c055bf3e858b",
+      "bytes": 515889
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260810.zip",
+      "sha256": "ec418825af8f0c265d8542d614de39b1b13f8a4b7e6bd64b3d32f003ca454f82",
+      "bytes": 508518
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260811.zip",
+      "sha256": "11f538b7e95729941651967a4de1775e56a6736cecc73a56a44e8e6412a83606",
+      "bytes": 568028
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260812.zip",
+      "sha256": "1c5fc26310bcaedd477726235422e6069bc21cceffa7acf74b4dd3f143a787ab",
+      "bytes": 559853
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260813.zip",
+      "sha256": "ca8706a722eccd668ecedfac558bfcf7eda72c753f4794e6672a2bc336bc4fc7",
+      "bytes": 548454
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260814.zip",
+      "sha256": "1fa72f5f0050936bcdc38a803d3f3286b878e2c430e2a21e42aa04996d11bbe1",
+      "bytes": 535599
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260815.zip",
+      "sha256": "c58772d7159ed2e7e641432d55e8486662a33917e540b4ba0067bf5d9c0de772",
+      "bytes": 498378
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260816.zip",
+      "sha256": "5c7ea917190388f65f73992f18267f73b08b2a9db96b8cb5211e1f20c0189d42",
+      "bytes": 521886
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260817.zip",
+      "sha256": "9b7725c425b8e11c98bd3ecb2b36a35e5546596e7b1cb670c1cc89212d6941d6",
+      "bytes": 545219
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260818.zip",
+      "sha256": "8c671365490f6d3219ca2f0e670c68c7e3bbed73a4d92469313f7651ef4d31e3",
+      "bytes": 546706
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260819.zip",
+      "sha256": "264aad7a462a0ad5a4012d7d7e57457e20ae781884d4995c350ddf4c08ce0ea6",
+      "bytes": 549289
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260820.zip",
+      "sha256": "f281083684a10022714d556450fe1b18bc174b136acaf46a4746653414cbc393",
+      "bytes": 560037
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260821.zip",
+      "sha256": "42e67ca8a17722becd81ad88df1d83ceeaf55ddca68e006ad870694c9bd79f32",
+      "bytes": 554242
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260822.zip",
+      "sha256": "7e599bb1e24a5e66c0fcb05c361bc66d8be7bf8296eed62a615e7d5760ba4014",
+      "bytes": 496410
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260823.zip",
+      "sha256": "bad239ba3518f51910b32cffa187d00d46ad26ad6526a1ce5a76da4852ca8c80",
+      "bytes": 467868
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260824.zip",
+      "sha256": "6ecac8026bee934317d85bb5c9acb344ef981012b915225e9f47e95dbf5c3b69",
+      "bytes": 514760
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260825.zip",
+      "sha256": "71b8350275015634d4027277fd3e844b5688b5ef623ce57f2569384ea7cfc306",
+      "bytes": 493469
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260826.zip",
+      "sha256": "c7748cb12ccbd86ebfd54d84b1fb56a3afc9eee3626661c2f36731d94734d351",
+      "bytes": 504004
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260827.zip",
+      "sha256": "0a6ff8417db1c441b24153f65706d4f69a37f2e132639b3e9ccc0b381286be8b",
+      "bytes": 504297
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260828.zip",
+      "sha256": "5a4431f83bd4161d1dea0ac67fc73549c3b24dd94300cd6e4cb4eda4b79e3648",
+      "bytes": 423706
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260829.zip",
+      "sha256": "8883934f01c600f4204baf3488680e8e56878cd8683787b48aadfd4e39fb946d",
+      "bytes": 394129
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260830.zip",
+      "sha256": "3a734d55443cce7eac7193c8c7d2a62646b6d582fbf2d6270848a605517e4be5",
+      "bytes": 363755
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260831.zip",
+      "sha256": "14f8423b07f75a1a5a84db26309f86da9f26ddbcb82bc99c002e28fbe745f9e5",
+      "bytes": 458966
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260901.zip",
+      "sha256": "de139db9ca68542956b691f43979886bcb19df1d7abcdf056cb8086a2a5bed72",
+      "bytes": 288520
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260902.zip",
+      "sha256": "eb0ebf9c0044e81905ed8a2bcf82c060a1d9298aed003b40ce87c724cc630b9c",
+      "bytes": 432331
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260903.zip",
+      "sha256": "6449500cc9fa57a3010d643015376497c1fa211b6d8b8d2833abfd888960be5f",
+      "bytes": 430679
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260904.zip",
+      "sha256": "a24e26770c19b87a73056797d223c25b84af83bef42488c3adb35ff1972ec8d8",
+      "bytes": 413553
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260905.zip",
+      "sha256": "5f7adcb58f88396a7ae62269583d6f1f0188634ee28a521f69d5efdd8bb73aa7",
+      "bytes": 378725
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260906.zip",
+      "sha256": "eea0a210999f1a7366a48087e06a16e6c7ad9b823b23ed572e52617bc47cad4b",
+      "bytes": 412508
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260907.zip",
+      "sha256": "13b0b799a3f52c7788fd86b16e94e6ddf4f93b1573b559ce9b30959f20d78748",
+      "bytes": 430285
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260908.zip",
+      "sha256": "5da46f0fbc1cc97be4ada2bba3ac94ba8c95126bae070763349b192997b1661f",
+      "bytes": 489781
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260909.zip",
+      "sha256": "36b69a896e9021a1133a9bffd96b1ac519b7a9d3068dc05854cb8b2ef3d6bf59",
+      "bytes": 498316
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260910.zip",
+      "sha256": "6fff3dd5cd5aa41872a442a0fa9a37a158750f7af0dd188b70f213ac81e0fb51",
+      "bytes": 475711
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260911.zip",
+      "sha256": "63cfbf17dd8a8f8b9ab284fcc6b2f4ebdee32f601dbf0460f03b22a0a170b095",
+      "bytes": 460778
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260912.zip",
+      "sha256": "29740cbd54bca5efc1a7998e65a14e60d13828b4f7cc0abe9eb1cb185b7dbf4a",
+      "bytes": 428854
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260913.zip",
+      "sha256": "e26276888d83713c8b29591f3d6d89a0d409c2aa0f8a3762c718d2d6a18e1e1a",
+      "bytes": 435942
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260914.zip",
+      "sha256": "495906722a69ed71d53d515276cc2660a622e16bc2a93152fdd2b544bcf8ce7e",
+      "bytes": 526935
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260915.zip",
+      "sha256": "26a925ac999f6a88bcd1a63d036027d8a63b57ffdad17cc7c1a689057ac53cce",
+      "bytes": 516005
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260916.zip",
+      "sha256": "cec2d2161c4c2e441cb709f16e122af81ddf32a53a1038e34ac6b36eb9ae11de",
+      "bytes": 505159
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260917.zip",
+      "sha256": "727c353bd1d02fef9e0b91d7e698a975349425377445e21e314f19a09e3522fe",
+      "bytes": 513782
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260918.zip",
+      "sha256": "dd61c1251bac2541cac5dcde90ff7ea52d6f6b933046713bb39552e6d8a1aa93",
+      "bytes": 528705
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260919.zip",
+      "sha256": "52f5df33bb01b0fd4942588e54735572a649b0c9abb6f59b06b41be151a5222b",
+      "bytes": 415336
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260920.zip",
+      "sha256": "8f07d8ca934711cdc9060d2757864b601bf39819e0da128cf51e195e3bb66bec",
+      "bytes": 455511
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260921.zip",
+      "sha256": "b99c820c26ea939570ab635262c62dd92fb1a81d0221d8271d1d2f63c2c1a5dc",
+      "bytes": 492154
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260922.zip",
+      "sha256": "2ce71b692463dbc405378a2ff11448548655128cbea660b62c1fd8c4442cfbf6",
+      "bytes": 490168
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260923.zip",
+      "sha256": "fa3cd3b8f179c72f5730affcee49e420b9df80c13879ac2c74043a3b543ad76a",
+      "bytes": 529155
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260924.zip",
+      "sha256": "0b3d58195df620049b5cd37c9a1011aa2eaf9ce22bf9df2d9b47942c92240a90",
+      "bytes": 531800
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260925.zip",
+      "sha256": "f5c287d6f3c7678fd1084bbb459bb3f81f0c07932823d5b072ffb839c3cc9f7c",
+      "bytes": 528882
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260926.zip",
+      "sha256": "6fcad400ae7e67320739baa215e976d24c0512e39f794dc88b93b9e574a21275",
+      "bytes": 500995
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260927.zip",
+      "sha256": "e4b66eee3b513d21b56a44a2faad4ef9d93b7eb687cbcedbad3c043ede23c5a1",
+      "bytes": 447392
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260928.zip",
+      "sha256": "6e5776e97722f995db95876fc5ff259b1c236d913ddf079326f7dc2295d9789e",
+      "bytes": 495873
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260929.zip",
+      "sha256": "7c85aa8f9bd532bd705c972b1dc2336bec8e0b821ea41951f8423527bda9c355",
+      "bytes": 493568
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20260930.zip",
+      "sha256": "74676f85ef83355dd67c9e8dc596435e61b6b4edc3de7d5c1d751bbf4a75f27e",
+      "bytes": 507828
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261001.zip",
+      "sha256": "5e6cf85a5b79a8e6f89c80a33363da3f915cb45dd831ae3a1ab837797517e735",
+      "bytes": 503629
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261002.zip",
+      "sha256": "c7f5ec477004758531515522a31df3dadb1542f6b3c1008370db457d0538f658",
+      "bytes": 502161
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261003.zip",
+      "sha256": "1aa08311af1b3e6e2828560d909a94149720e82368a047f343a11a4ef3ac66cb",
+      "bytes": 474872
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261004.zip",
+      "sha256": "1877e6d7482071a1f0ea841e34b8fcdeef3d462a2cff1cbf24caa6bcf81d88b2",
+      "bytes": 448691
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261005.zip",
+      "sha256": "bec2ec002a5723d304d1f63ba1fbe17e1bcf86632d57775041a5cb0ee996193d",
+      "bytes": 522376
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261006.zip",
+      "sha256": "93da8b0434d0d2b63b9d581848ea7fecdc30329d4ddcdaad13f257e183f029e1",
+      "bytes": 526910
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261007.zip",
+      "sha256": "2dc596ee0303eac566d60b57cc18095d711d7d475690cff6736a78b97f8e41ab",
+      "bytes": 533652
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261008.zip",
+      "sha256": "1d8cda678daaeb10fba0c672d1dfdd5be753af356fc650f97e56c9e65ad1e934",
+      "bytes": 522560
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261009.zip",
+      "sha256": "a4161cd935304d8426d8787617a63d12337cb3ea25148c66dab39fc084cfa2c7",
+      "bytes": 519202
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261010.zip",
+      "sha256": "4196f8bae0ae509c1bf619ca196ea3fe5ad16a05a485249736b8794b25cf5564",
+      "bytes": 517893
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261011.zip",
+      "sha256": "bfb12822192ffc38c7a7f7e95bb91ba693f53d7e59a230d32f969925418484da",
+      "bytes": 487344
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261012.zip",
+      "sha256": "3b9965542967791962cc538017bfff1451e867f63bb34651eedcdf0d6eaec2d1",
+      "bytes": 542157
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261013.zip",
+      "sha256": "0eaef4e18247fbf8243ccb760e468203911232e342f8295aa1f0d7a3b860d10d",
+      "bytes": 528780
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261014.zip",
+      "sha256": "eae5a985539f007f9d7a9f5c84a81fccfca783a6cd436dad3b5e929b1e11ab6d",
+      "bytes": 519522
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261015.zip",
+      "sha256": "d92ad1522cc2b5538db4db5b55334252b148ca981525fef0b98136734e37aea1",
+      "bytes": 531483
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261016.zip",
+      "sha256": "ce5b7e48edec836079aa52b2dadb94541e9f0b2e098c3753408a4ee03597d3ec",
+      "bytes": 525915
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261017.zip",
+      "sha256": "dafe1a279905eebc1e7abff82feca6efc8f4af7b65d6ec344b65dffc20a161eb",
+      "bytes": 500917
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261018.zip",
+      "sha256": "ba688ccd135bdb5083fed633dd9f7c9634f9b3eca7c3ef484789333acbf0406b",
+      "bytes": 476295
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261019.zip",
+      "sha256": "5d423ed894113b4edaed2ea343824072e78e902f8169ba784e90e36a4e818a88",
+      "bytes": 491307
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261020.zip",
+      "sha256": "6f6f525bd8ed0b06379287cda4e8fdf325fdfc8037164ebf8acb3182fe3a6724",
+      "bytes": 525625
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261021.zip",
+      "sha256": "50ff0c01d0528c181c8949ba0e7a552c261373217dd45cdc46376cef0f3fc795",
+      "bytes": 517069
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261022.zip",
+      "sha256": "772dc036ea28d2246abe45564b74d0b5a448271da9cb86e6cd0f5236f02ceeca",
+      "bytes": 540031
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261023.zip",
+      "sha256": "b36ce9e08e42e9911806fadaefea8cd7e3c56854d9e25887cded5d99c21b3725",
+      "bytes": 526494
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261024.zip",
+      "sha256": "edcfec338bec7f2ba563b49e312903787d79cb1990a6dd6be63b46d88fafc66d",
+      "bytes": 406941
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261025.zip",
+      "sha256": "a15d2a1f2d81f1687a4af90fe4a28c50fd984b455084e0aec3fd2c14b8083fb1",
+      "bytes": 382553
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261026.zip",
+      "sha256": "ef699281c240c72e3742e5ee542f43063d48577da419c69b61baafcd3e2a0b20",
+      "bytes": 392248
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261027.zip",
+      "sha256": "abe6b429cab16fa5a3166d9e103933f675521be0f5aa4e6793f346d728302a35",
+      "bytes": 496774
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261028.zip",
+      "sha256": "33546681da44349efd8b623f8ceebb1cec2bc965e75eabaff8a5c8a35b628fac",
+      "bytes": 460031
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261029.zip",
+      "sha256": "351e7ea3847a8650d8b18ab4ef4cff26b7e0e7c81aea343a001df44010dff57a",
+      "bytes": 450373
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261030.zip",
+      "sha256": "38d383b5a4f96a2158f7938d6320c994353cccb2856a1ad0191c375324df0e12",
+      "bytes": 435962
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261031.zip",
+      "sha256": "e0fa757d413a09985465ad7e9923043f747f54c928beb3247d09d4c7c1dfc5c8",
+      "bytes": 506210
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261101.zip",
+      "sha256": "f8a74506c719a037a1d148fe99cfdf13abb4cb9de37566563351c73af1da1923",
+      "bytes": 481800
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261102.zip",
+      "sha256": "b8082167e8e39acfed2081fc3544c491af75920a5aca3faedce995aa719f6cfc",
+      "bytes": 451657
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261103.zip",
+      "sha256": "9a34ec188220333c6d4a8d9276038a2726842a89a4badcd35bb174e871310f60",
+      "bytes": 505697
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261104.zip",
+      "sha256": "95155fe3826d8e030953787b4bff1276ea93314bff7c9df2098c58dac2c68cd7",
+      "bytes": 513839
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261105.zip",
+      "sha256": "15dbb40802efd999c032f5a1043d808d1738a15fe04e923dcbfd8d932cfc37f7",
+      "bytes": 514594
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261106.zip",
+      "sha256": "c0e34fb7d2527b87090b28a6f2bda79fb3abb836a59f51efbf5465e9703bbe19",
+      "bytes": 522315
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261107.zip",
+      "sha256": "ebceb55d9e801546e527d58556f623cf99de6bfeeee35ef1c6c64901f82c0882",
+      "bytes": 504906
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261108.zip",
+      "sha256": "25b8160d0348ff968e5a65a053e4852314f0cbbff0d7855eb103d6bcf504229a",
+      "bytes": 454983
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261109.zip",
+      "sha256": "41631144b6e9ad4250970952a68ca15239539e33ae344650fe2743df7c33e9e3",
+      "bytes": 529581
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261110.zip",
+      "sha256": "2a8fcdc5db7d9ea2ff9ef20b1eee41bf9e7503c4d42c399ee33ba61f0961b757",
+      "bytes": 506609
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261111.zip",
+      "sha256": "5ea59a3f14c0680b03a83df0a56ca9be927ff6d6ecae63954da596dbf7cad18f",
+      "bytes": 403459
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261112.zip",
+      "sha256": "b4a5f33f79e06d759135a8f5911af6f5496bde475b025889b5c8785f834ec769",
+      "bytes": 408276
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261113.zip",
+      "sha256": "f11ec6b35bcec06f52b1c0ecb483baa855d7508b2c88b550ee9f1a0d77da414a",
+      "bytes": 476043
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261114.zip",
+      "sha256": "bc0171e2fc139248d79f0c186e225baa6948c66768997dab35701d76cd8ef439",
+      "bytes": 512587
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261115.zip",
+      "sha256": "5bdc51134e4089e95328aaf80f5de0a53385966c8c9c1973637772857d6100af",
+      "bytes": 495322
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261116.zip",
+      "sha256": "90e84b1805f3fc2763a4153fd30558b2e20cf02917548b0329b3b69f3d4e198f",
+      "bytes": 503993
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261117.zip",
+      "sha256": "110419def09b231560c14dd3c50c90b8bd7511d931a5c6c8303e09dfce454443",
+      "bytes": 523548
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261118.zip",
+      "sha256": "c9786565d90861b64c1b8842ea7b2eb61af3cbeef219387c9b6625065fd3a582",
+      "bytes": 518935
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261119.zip",
+      "sha256": "f32d3b4df5b7af200f5d659be2751fcb05370c2d3b99856b8f59eeac85050149",
+      "bytes": 515187
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261120.zip",
+      "sha256": "8b11abbc26c37aac50d1421a69560ff7d8e6136e01706fd79509315af06a179a",
+      "bytes": 525563
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261121.zip",
+      "sha256": "38415d197e4a811f132586e8af62ae796d7281823ae656a63fad1e9af0f44642",
+      "bytes": 513928
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261122.zip",
+      "sha256": "7caf8aa563bbef439cb1b8ab63953a9966f9270f17805b7ebfacfcd2f564a49f",
+      "bytes": 513314
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261123.zip",
+      "sha256": "4517ec21645b092c129edd10d7fad7e8e4c67b49da276405953bf178dfd05858",
+      "bytes": 531192
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261124.zip",
+      "sha256": "92802fab1f1a672379c70a57338e9a80535e430214fff9dfd45fefce3e0b753e",
+      "bytes": 526756
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261125.zip",
+      "sha256": "5f977820a58116151d2ed471eacc1651b7923695d357840c9f20c4b44d36fa2d",
+      "bytes": 533937
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261126.zip",
+      "sha256": "ab16d6819c0b6b87f8f51a7aa32967198339b741c951773656d5fdf74db62fe2",
+      "bytes": 519515
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261127.zip",
+      "sha256": "d5c6b6bab3418768213cab637c6b9f86606603cf0a9ba4d4fb8a1833fa618cde",
+      "bytes": 529846
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261128.zip",
+      "sha256": "8b6350e4658f946a26ad64e61bb3c29be28dc94cf3322becc54965627709bbf9",
+      "bytes": 513502
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261129.zip",
+      "sha256": "6b483dc6150f686ed9c8adc8adc68912ae90dda4e373556dc2344985baee60a2",
+      "bytes": 489905
+    },
+    {
+      "url": "https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/ForecastPrices/PRSS/2026/PRSS20261130.zip",
+      "sha256": "687069b10f05f418872e9fa97e1997f140fd84f829324e23ad224a0d3b521073",
+      "bytes": 477590
+    }
+  ]
+}

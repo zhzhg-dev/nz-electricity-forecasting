@@ -4,6 +4,21 @@ How accurately can you forecast the Upper North Island's next electricity demand
 
 [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
+## Field studies · what survives outside the original replay?
+
+Select **Field studies** in the dashboard. The experiments below are retrospective and use different comparison groups. They do not replace the locked November result.
+
+| Question | Finding and decision |
+|---|---|
+| [Can the model handle winter?](docs/operations.md) | Across all 4,416 June–August targets per lead, 1 h blend MAE was **27.43 vs 33.56 MW** for the original tree. At high load the 24 h model underpredicted by **64.85 MW** on average. Winter 2027 scoring requires timestamped forecasts, not a reconstruction. |
+| [Does forecast weather help year-round?](docs/annual_weather.md) | On 17,519 matched targets, archived Auckland temperature reduced 6 h / 24 h MAE by **8.43% / 9.42%** versus the same model without weather. It did not consistently improve the existing blend. |
+| [Are bigger models better?](docs/deep_study.md) | The frozen blend beat both compact PatchTST and TFT in all eight matched comparisons. Six epochs and a single seed limit the conclusion. |
+| [What if demand arrives late?](docs/lag_study.md) | Hiding one reading drove November 6 h blend MAE from **30.46 to 130.01 MW**. The four-week same-slot median scored **35.51 MW**. The collector switches to that fallback when the last input is absent. |
+| [Can ML correct nodal prices?](docs/nodal_prices.md) | At three nodes across 52,497 matched forecasts, boosting nudged RMSE down from **54.41 to 54.20** but increased MAE from **14.87 to 15.03 NZD/MWh**. Retain official PRSS as a comparator. |
+| [Does better ranking mean earlier alerts?](docs/nodal_study.md) | A dynamic PRSS margin ranked spikes best (AP 0.810), but under the same rolling cap raw PRSS warned of **55/1,000** starts versus 34 for the margin. Neither result supports unattended warnings. |
+
+**[Run the API and collector](docs/operations.md)** · FastAPI with versioned offline fits, a Docker Compose profile for optional EMI polling, an append-only SQLite ledger and drift checks. The public dashboard uses static artifacts; it does not present the collector as a live feed.
+
 ## November 2026: a new month, scored after locking the models
 
 At one hour, a neural network correcting the four-week ramp, blended with the original boosted tree, reduced mean absolute error from **28.73 to 26.94 MW** across 1,438 matched forecasts. The network alone reached 27.19 MW. A rolling interval based on completed forecast errors raised coverage from **70.7% to 89.4%** but increased mean width from 80.13 to 121.07 MW. Rolling calibration on the tree alone reached 89.8% coverage at a wider 132.44 MW.
@@ -32,7 +47,7 @@ The comparison uses identical half-hours for the forecast and a four-week benchm
 
 **A useful failure case:** at one hour, across 604 high-load periods, the calibrated conditional band covered 82.8% versus 59.4% for a fixed-width interval. Across all matched periods its average width increased from 83.47 to 114.52 MW and its interval score worsened. Better peak coverage costs precision elsewhere. See the [machine-readable results](reports/demand_v2_metrics.csv) and the [method and limitations](docs/demand_v2.md).
 
-## Research studies
+## Earlier research studies
 
 | Question | Evidence in this repository |
 |---|---|

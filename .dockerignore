@@ -1,0 +1,7 @@
+*
+!requirements*.txt
+!src/
+!config/config.yaml
+!reports/monitor_reference.json
+!data/snapshots/uni_demand_2023_2025.csv*
+**/__pycache__/
