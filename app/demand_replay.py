@@ -6,6 +6,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from app.interface import BAND, INK, SLATE, TEAL, plot
+
 
 TZ = "Pacific/Auckland"
 METHODS = {
@@ -42,42 +44,46 @@ def daily_chart(rows: pd.DataFrame, selected: pd.Series, *, comparison=False) ->
     x = frame.index.tz_convert("UTC").tz_localize(None)
     local_labels = frame.index.tz_convert(TZ).strftime("%H:%M %Z")
     local = frame.index.tz_convert(TZ)
-    tick = (local.minute == 0) & (local.hour % 3 == 0)
+    tick = (local.minute == 0) & (local.hour % 4 == 0)
     fig = go.Figure()
     fig.add_scatter(x=x, y=frame["lower_mw"], mode="lines", line_width=0,
                     showlegend=False, hoverinfo="skip")
     fig.add_scatter(x=x, y=frame["upper_mw"], mode="lines", line_width=0,
-                    fill="tonexty", fillcolor="rgba(0,126,138,0.14)",
-                    name="90% target band", hoverinfo="skip")
+                    fill="tonexty", fillcolor=BAND, legendrank=4,
+                    name="90% interval", hoverinfo="skip")
     for column, label, color, dash in (
-        ("actual_mw", "Observed", "#133044", "solid"),
-        ("baseline_mw", "Original tree" if comparison else "Seasonal baseline", "#A6561D", "dot"),
-        ("prediction_mw", "Neural blend" if comparison else "Forecast median", "#006C76", "solid"),
+        ("actual_mw", "Observed", INK, "solid"),
+        ("baseline_mw", "Tree" if comparison else "Baseline", SLATE, "dot"),
+        ("prediction_mw", "Forecast", TEAL, "solid"),
     ):
         fig.add_scatter(
             x=x, y=frame[column], customdata=local_labels, name=label, mode="lines",
-            line=dict(color=color, dash=dash, width=2.5),
-            hovertemplate="%{customdata} · %{y:,.1f} MW<extra>%{fullData.name}</extra>",
+            legendrank={"prediction_mw": 1, "actual_mw": 2, "baseline_mw": 3}[column],
+            line=dict(color=color, dash=dash, width=1.6 if dash == "dot" else 2.3),
+            hovertemplate="%{customdata}   %{y:,.1f} MW<extra>%{fullData.name}</extra>",
         )
+    cursor = selected["target_start_utc"].tz_convert("UTC").tz_localize(None)
+    fig.add_vline(x=cursor, line_width=1, line_color="#8BA29E", line_dash="dash", layer="below")
     fig.add_scatter(
-        x=[selected["target_start_utc"].tz_convert("UTC").tz_localize(None)],
+        x=[cursor],
         y=[selected["prediction_mw"]], mode="markers", marker=dict(
-            size=10, color="#176b87", symbol="diamond", line=dict(width=1, color="white")
+            size=11, color=TEAL, symbol="circle", line=dict(width=2, color="white")
         ), name="Selected forecast", showlegend=False, hoverinfo="skip",
     )
     fig.update_layout(
-        height=355, margin=dict(l=0, r=15, t=8, b=12),
-        xaxis=dict(title="Target start in New Zealand", tickmode="array",
+        height=318, margin=dict(l=0, r=10, t=6, b=0),
+        xaxis=dict(tickmode="array",
                    tickvals=x[tick], ticktext=local[tick].strftime("%H:%M"), automargin=True),
-        yaxis_title="Average demand (MW)", hovermode="x",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font_size=12),
+        yaxis=dict(tickformat=",.0f", nticks=6, ticksuffix=" MW", showticksuffix="last"), hovermode="x",
+        legend=dict(orientation="h", yanchor="bottom", y=1.06, x=0, font_size=12, traceorder="normal"),
+        showlegend=True,
     )
     return fig
 
 
 def show_replay(root: Path) -> None:
-    st.header("Upper North Island demand")
-    st.caption("Historical half-hourly forecasts. Each issue uses load from completed market periods.")
+    st.title("Demand replay", anchor=False)
+    st.caption("Upper North Island. The original tree model uses only completed half-hours.")
     predictions, metrics = load_replay(root)
     period_col, horizon_col = st.columns(2)
     periods = predictions["split"].drop_duplicates().tolist()
@@ -119,10 +125,10 @@ def show_replay(root: Path) -> None:
     cols[3].metric("Seasonal baseline", f"{record['baseline_mw']:,.0f} MW")
     if record["baseline_fallback"]:
         st.caption("Missing history triggered the seasonal baseline's fallback for this period.")
-    st.plotly_chart(daily_chart(day_rows, record), use_container_width=True)
-    st.caption("Each point is a separate forecast issued at the selected lead time. The diamond marks the selected period.")
+    plot(daily_chart(day_rows, record))
+    st.caption("Each point is a separate forecast issued at the selected lead time. The marker indicates the selected period.")
 
-    st.subheader("Forecast performance")
+    st.header("Forecast accuracy", anchor=False)
     st.write(f"**{split}** · {horizon_label(horizon)} ahead · "
              f"{int(calibrated['observations']):,} scored periods of {int(calibrated['eligible']):,} eligible")
     cols = st.columns(3)

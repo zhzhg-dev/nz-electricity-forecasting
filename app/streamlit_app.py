@@ -21,13 +21,10 @@ from src.features.build_features import add_target_calendar  # noqa: E402
 from app.demand_replay import local_stamp, show_replay  # noqa: E402
 from app.forward_view import show_forward, show_price_audit  # noqa: E402
 from app.studies import show_studies  # noqa: E402
+from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot, shell  # noqa: E402
 
 
-st.set_page_config(page_title="NZ Electricity Intelligence", page_icon="⚡", layout="wide")
-st.markdown(
-    "<style>.block-container{padding-top:3.5rem;} div[data-testid='stMetricValue']{font-size:2rem;}</style>",
-    unsafe_allow_html=True,
-)
+st.set_page_config(page_title="NZ Electricity | Demand and prices", layout="wide")
 
 
 @st.cache_data
@@ -57,10 +54,7 @@ def local_sensitivity(row: pd.DataFrame, artifact: dict, top_features: list[str]
     return pd.DataFrame(effects).sort_values("effect_mw", key=lambda values: values.abs())
 
 
-st.title("New Zealand electricity forecasts")
-view = st.radio("Analysis", ["Forecast comparison", "Field studies", "Price alerts", "Regional model comparison",
-                             "Demand forecast replay", "Legacy models and price spikes"],
-                horizontal=True, label_visibility="collapsed")
+view = shell()
 if view == "Field studies":
     show_studies(ROOT)
     st.stop()
@@ -74,30 +68,43 @@ if view == "Demand forecast replay":
     show_replay(ROOT)
     st.stop()
 if view == "Regional model comparison":
-    st.header("Does pooling five regions improve a UNI forecast?")
-    st.write("The UNI-only neural network had the lowest error at every tested lead in both "
-             "development folds. Pooling improved the tree at the two longer leads, but not the network.")
+    st.title("Regional demand models", anchor=False)
+    st.caption("Upper North Island forecasts trained on one zone or on all five. "
+               "Both approaches use only local history at forecast time.")
     scores = pd.read_csv(ROOT / "reports/regional_study.csv")
     windows = sorted(scores.start_nz.unique())
-    start = st.selectbox("Development fold (NZ start date)", windows, index=len(windows) - 1)
+    start = st.selectbox("Evaluation period", windows, index=len(windows) - 1,
+                         format_func=lambda date: "Jul–Dec 2024" if date == "2024-07-01" else "Jan–Jun 2025")
     fold = scores.loc[scores.start_nz.eq(start)].copy()
     fold["Estimator"] = (fold.panel.map({"UNI": "UNI", "five_zones": "Five zones"}) + " · "
                          + fold.model.map({"mlp": "Neural network", "histgb": "Boosted trees"}))
     table = fold.pivot(index="horizon_hours", columns="Estimator", values="mae_mw")
+    chart = go.Figure()
+    for name, color in (("Neural network", TEAL), ("Boosted trees", SLATE)):
+        delta = table[f"Five zones · {name}"] - table[f"UNI · {name}"]
+        chart.add_bar(name=name, marker_color=color, y=delta, text=delta.map("{:+.2f}".format),
+                      x=["1 hour", "6 hours", "24 hours"], textposition="outside",
+                      textfont_size=12, cliponaxis=False,
+                      hovertemplate="%{text} MW<extra>%{fullData.name}</extra>")
+    chart.update_layout(height=312, bargap=.48, bargroupgap=.09, margin=dict(l=0, r=10, t=66, b=6),
+                        yaxis=dict(title="Change in MAE (MW)", zeroline=True),
+                        legend=dict(orientation="h", y=1.14, yanchor="bottom"))
+    plot(chart)
+    st.write("Below zero, training on five zones reduced error. "
+             "It helped the trees at 6 and 24 hours, but not the neural network.")
+    st.header("Error by training region", anchor=False)
     st.caption(f"MAE in MW (lower is better). All four estimators were evaluated at the same "
                f"{int(fold.uni_scored_origins.iloc[0]):,} UNI issue times per horizon.")
     st.dataframe(table.rename_axis("Lead (hours)").round(2), use_container_width=True)
-    st.write("The neural network predicts 1, 6 and 24 hours together. A pooled estimator sees other "
-             "regions during training; at issue time it still receives only the target zone’s history "
-             "and the calendar.")
-    st.caption("These are development comparisons, not the probabilistic replay or a 2026 test.")
+    st.caption("The local neural network had the lowest error at all three leads in both development "
+               "periods. These results are separate from the 2026 holdout.")
     st.stop()
 
 config = load_config()
 demand, spike, demo, metrics, importance = load_data()
 timezone = config["project"]["timezone"]
 
-st.header("Legacy market replay")
+st.title("Market archive", anchor=False)
 st.caption("Archived demand and price models use finalised market inputs at period start. "
            "Read their scores as retrospective comparisons.")
 
@@ -113,7 +120,7 @@ summary_cols[2].metric("1-hour demand MAE", f"{one_hour_metrics['mae']:.1f} MW")
 summary_cols[3].metric("Spike test PR-AUC", f"{spike_summary['test_metrics']['pr_auc']:.3f}")
 
 st.divider()
-st.subheader("Demand Forecast Explorer")
+st.header("Demand history", anchor=False)
 horizon_map = config["features"]["horizons"]
 horizon_label = st.selectbox("Forecast horizon", list(horizon_map), index=1)
 horizon = horizon_map[horizon_label]
@@ -142,17 +149,18 @@ forecast_figure.add_trace(
         x=window["target_timestamp_utc"],
         y=window["lower_mw"],
         fill="tonexty",
-        fillcolor="rgba(23,107,135,0.14)",
+        fillcolor=BAND,
         line=dict(width=0),
         name="90% interval",
     )
 )
-forecast_figure.add_trace(go.Scatter(x=window["target_timestamp_utc"], y=window["target_demand_mw"], name="Actual", line=dict(color="#263238")))
-forecast_figure.add_trace(go.Scatter(x=window["target_timestamp_utc"], y=window["prediction_mw"], name="Forecast", line=dict(color="#176B87")))
+forecast_figure.add_trace(go.Scatter(x=window["target_timestamp_utc"], y=window["target_demand_mw"], name="Actual", line=dict(color=INK)))
+forecast_figure.add_trace(go.Scatter(x=window["target_timestamp_utc"], y=window["prediction_mw"], name="Forecast", line=dict(color=TEAL)))
 forecast_figure.update_layout(height=410, yaxis_title="Demand (MW)", xaxis_title="UTC", margin=dict(l=10, r=10, t=20, b=10))
-st.plotly_chart(forecast_figure, use_container_width=True)
+forecast_figure.update_layout(legend=dict(orientation="h", y=1.06, yanchor="bottom"))
+plot(forecast_figure)
 
-st.subheader("Price Spike Risk")
+st.header("Price spike risk", anchor=False)
 origin_time = selected["target_timestamp_utc"] - pd.Timedelta(minutes=30 * horizon)
 spike_target = origin_time + pd.Timedelta(hours=1)
 st.caption(f"Legacy reference time {local_stamp(origin_time)}. "
@@ -176,12 +184,12 @@ else:
 st.markdown("[Official PRSS benchmark protocol](https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/prss_benchmark.md)")
 
 st.divider()
-st.subheader("Model Explanation")
+st.header("Model drivers", anchor=False)
 left, right = st.columns(2)
 top = importance[importance["horizon"] == horizon_label].nlargest(10, "importance").sort_values("importance")
-left.plotly_chart(
+plot(
     px.bar(top, x="importance", y="feature", orientation="h", labels={"importance": "Permutation importance (MAE increase)", "feature": "Feature"}),
-    use_container_width=True,
+    area=left,
 )
 artifact = load_artifact(horizon)
 origin_row = demo[demo["timestamp_utc"] == origin_time]
@@ -189,9 +197,9 @@ if not origin_row.empty:
     explained_row = add_target_calendar(origin_row.iloc[[0]], horizon, timezone)
     sensitivity = local_sensitivity(explained_row, artifact, top["feature"].tail(8).tolist())
     sensitivity["direction"] = np.where(sensitivity["effect_mw"] >= 0, "raises forecast", "lowers forecast")
-    right.plotly_chart(
-        px.bar(sensitivity, x="effect_mw", y="feature", color="direction", orientation="h", color_discrete_map={"raises forecast": "#E07A5F", "lowers forecast": "#176B87"}),
-        use_container_width=True,
+    plot(
+        px.bar(sensitivity, x="effect_mw", y="feature", color="direction", orientation="h", color_discrete_map={"raises forecast": OCHRE, "lowers forecast": TEAL}),
+        area=right,
     )
     right.caption("One-feature sensitivity relative to its training median.")
 else:
@@ -199,7 +207,7 @@ else:
                f"({local_stamp(demo['timestamp_utc'].min())} to {local_stamp(demo['timestamp_utc'].max())}).")
 
 st.divider()
-st.subheader("Historical Analysis")
+st.header("Market history", anchor=False)
 demo["local_time"] = demo["timestamp_utc"].dt.tz_convert(timezone)
 demo["hour"] = demo["local_time"].dt.hour + demo["local_time"].dt.minute / 60
 demo["weekday"] = demo["local_time"].dt.day_name()
@@ -213,10 +221,10 @@ elif chart_choice == "Price distribution":
 else:
     chart = px.scatter(demo.sample(min(3000, len(demo)), random_state=42), x="demand_mw", y="price_nzd_mwh", opacity=0.35, labels={"demand_mw": "Demand (MW)", "price_nzd_mwh": "Price (NZD/MWh)"})
 chart.update_layout(height=430, margin=dict(l=10, r=10, t=20, b=10))
-st.plotly_chart(chart, use_container_width=True)
+plot(chart)
 
 st.divider()
-st.subheader("Model Performance")
+st.header("Forecast accuracy", anchor=False)
 display = metrics[["horizon", "model", "mae", "rmse", "smape_pct", "improvement_vs_baseline_pct"]].copy()
 display.columns = ["Horizon", "Model", "MAE", "RMSE", "sMAPE (%)", "Improvement vs strongest baseline (%)"]
 st.dataframe(display.round(2), use_container_width=True, hide_index=True)

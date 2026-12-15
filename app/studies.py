@@ -6,15 +6,15 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.demand_replay import horizon_label
+from app.interface import TEAL, OCHRE, SLATE, plot
 
-TEAL, COPPER, STEEL = "#006C76", "#A6561D", "#516A89"
 DOCS = "https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/"
 
 
 def chart(fig, axis):
-    fig.update_layout(height=315, hovermode="x unified", margin=dict(l=2, r=12, t=10, b=0),
-                      yaxis_title=axis, legend=dict(orientation="h", y=1.04, yanchor="bottom", x=0))
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    fig.update_layout(height=330, hovermode="x unified", margin=dict(l=2, r=12, t=52, b=0),
+                      yaxis_title=axis, legend=dict(orientation="h", y=1.10, yanchor="bottom", x=0))
+    plot(fig)
 
 
 def table(frame, names):
@@ -24,12 +24,12 @@ def table(frame, names):
 
 def winter(path):
     scores = pd.read_csv(path / "winter_2026.csv")
-    st.subheader("How far below the winter peak?")
+    st.title("Winter demand", anchor=False)
     st.write("On 7 August 2026 at 07:30 NZST, demand reached **2,400 MW**. The day-ahead blend "
              "missed it by 294 MW. The one-hour forecast was within 26 MW.")
     fig = go.Figure()
-    for key, label, color in (("tree_mae", "Original tree", STEEL), ("blend_mae", "Blend", TEAL),
-                              ("high_mae", "Blend at high load", COPPER)):
+    for key, label, color in (("tree_mae", "Original tree", SLATE), ("blend_mae", "Blend", TEAL),
+                              ("high_mae", "Blend at high load", OCHRE)):
         fig.add_bar(x=scores.horizon_hours.map(horizon_label), y=scores[key], name=label,
                     marker_color=color, texttemplate="%{y:.1f}", textposition="outside",
                     hovertemplate="%{y:.2f} MW<extra>%{fullData.name}</extra>", cliponaxis=False)
@@ -46,7 +46,7 @@ def winter(path):
 
 
 def weather(path):
-    st.subheader("Does temperature improve the same model?")
+    st.title("Temperature and forecast accuracy", anchor=False)
     left, right = st.columns(2)
     h = left.selectbox("Lead (hours)", [6, 24])
     lag = right.selectbox("Assumed run delay (hours)", [8, 12])
@@ -60,7 +60,7 @@ def weather(path):
     months = part[(part.weather == "auckland") & part.period.str.match(r"^20\d\d-")]
     fig = go.Figure(go.Bar(x=pd.to_datetime(months.period).dt.strftime("%b"),
                            y=months.delta_vs_no_weather_mw,
-                           marker_color=[TEAL if d < 0 else COPPER for d in months.delta_vs_no_weather_mw],
+                           marker_color=[TEAL if d < 0 else OCHRE for d in months.delta_vs_no_weather_mw],
                            hovertemplate="%{y:+.2f} MW<extra></extra>"))
     chart(fig, "Change in MAE (MW)")
     st.caption("December 2025 – November 2026 · below zero favours weather. Monthly expanding fits. "
@@ -74,7 +74,7 @@ def weather(path):
 
 def nodes(path):
     data = json.loads((path / "nodal_study.json").read_text())
-    st.subheader("Which alerts came before a price spike?")
+    st.title("Price spikes by node", anchor=False)
     left, right = st.columns(2)
     node = left.selectbox("Pricing node", ["All nodes", *data["by_node"]])
     season = right.selectbox("NZ season", ["Full year", "summer", "autumn", "winter", "spring"])
@@ -85,19 +85,19 @@ def nodes(path):
     labels = {"official_prss": "Official PRSS", "prss_margin": "PRSS minus threshold",
               "logistic": "Logistic regression", "hist_gradient_boosting": "Boosted trees"}
     results = pd.DataFrame.from_dict(group["models"], orient="index").rename(index=labels)
-    st.write(f"**{group['paired']:,}** matched node periods out of {group['grid']:,} · "
+    st.write(f"**{group['paired']:,}** matched node periods out of {group['grid']:,}, with "
              f"**{group['known_onsets']:,}** observed event starts. Each method can send at most "
              "three alerts per node in a rolling week.")
     fig = go.Figure()
     for col, name, color in (("warned_onsets", "Starts warned", TEAL),
-                             ("false_alerts", "False alerts", COPPER)):
+                             ("false_alerts", "False alerts", OCHRE)):
         fig.add_bar(x=results.index, y=results[col], marker_color=color, name=name)
     chart(fig, "Count")
     table(results.rename_axis("model").reset_index(), {"model": "Ranking", "ap": "Average precision",
           "alerts": "Alerts", "hits": "Hits", "false_alerts": "False alerts", "warned_onsets": "Starts warned"})
     st.caption("December 2025 – November 2026 · 1 h ahead. A hit during an ongoing spike need not "
                "warn of its start. The price threshold tracks the 95th percentile of 28 days of matured prices.")
-    st.subheader("Price levels · full year")
+    st.header("Annual price forecasts", anchor=False)
     st.caption("One-hour forecasts in NZD/MWh for the selected node. This table spans all seasons.")
     prices = pd.read_csv(path / "nodal_prices.csv")
     selected = "overall" if node == "All nodes" else node
@@ -106,11 +106,11 @@ def nodes(path):
                                        "hgb_residual": "Boosted correction"})
     table(levels, {"slice": "Targets", "model": "Estimator", "n": "Matched",
                    "mae": "MAE", "rmse": "RMSE", "delta_mae": "MAE vs official"})
-    st.markdown(f"[Price forecast protocol ↗]({DOCS}nodal_prices.md)")
+    st.markdown(f"[Price forecast protocol]({DOCS}nodal_prices.md)")
 
 
 def deep(path):
-    st.subheader("Did the sequence models beat the blend?")
+    st.title("Sequence model comparison", anchor=False)
     data = pd.read_csv(path / "deep_study.csv")
     split = st.selectbox("Comparison", ["Nov 2026", "Jan–Oct 2026"])
     data = data[data.split == split]
@@ -118,8 +118,8 @@ def deep(path):
              "Both were trained for six epochs with a single seed; this tests these configurations only.")
     fig = go.Figure()
     for key, name, color, dash in (("blend_mae", "Blend", TEAL, "solid"),
-                                   ("patchtst_mae", "PatchTST", COPPER, "dash"),
-                                   ("tft_mae", "TFT", STEEL, "dot")):
+                                   ("patchtst_mae", "PatchTST", OCHRE, "dash"),
+                                   ("tft_mae", "TFT", SLATE, "dot")):
         fig.add_scatter(x=data.horizon_hours.map(horizon_label), y=data[key], mode="lines+markers",
                         line=dict(color=color, width=3, dash=dash), name=name)
     chart(fig, "Mean absolute error (MW)")
@@ -129,7 +129,7 @@ def deep(path):
 
 
 def delay(path):
-    st.subheader("What if the last meter reading is late?")
+    st.title("Delayed meter readings", anchor=False)
     h = st.selectbox("Forecast lead", [.5, 1., 6., 24.], index=2, format_func=horizon_label)
     data = pd.read_csv(path / "lag_study.csv")
     part = data[data.horizon_hours == h].sort_values("missing_slots")
@@ -137,13 +137,13 @@ def delay(path):
     st.write(f"With one missing reading the raw blend averaged **{missing.blend_mae:.2f} MW** absolute "
              f"error. Switching to the four-week seasonal median cut it to **{missing.served_mae:.2f} MW**.")
     fig = go.Figure()
-    for key, name, color in (("blend_mae", "Unprotected blend", COPPER),
+    for key, name, color in (("blend_mae", "Unprotected blend", OCHRE),
                              ("served_mae", "With fallback", TEAL)):
         fig.add_bar(x=(part.missing_slots * 30).astype(str) + " min", y=part[key], name=name, marker_color=color)
     chart(fig, "Mean absolute error (MW)")
     st.caption("November 2026 stress test · simulated time missing from the tail of each input. "
                "The collector refuses more than seven missing trailing slots.")
-    st.subheader("Historical drift checks")
+    st.header("Historical drift", anchor=False)
     drift = pd.read_csv(path / "drift.csv")
     table(drift[drift.horizon_hours == h], {"month": "NZ month", "mae_mw": "MAE (MW)",
           "bias_mw": "Bias (MW)", "psi": "Load PSI", "mae_ratio": "Error ratio", "status": "Review"})
@@ -155,8 +155,16 @@ def show_studies(root):
     panels = {"Winter peak": (winter, "operations"), "Archived weather": (weather, "annual_weather"),
               "Three price nodes": (nodes, "nodal_study"), "Deep learning": (deep, "deep_study"),
               "Delay & drift": (delay, "lag_study")}
-    selected = st.selectbox("Study", list(panels))
+    if "study" not in st.session_state:
+        query = st.query_params.get("study", "")
+        st.session_state.study = next((name for name, (_, slug) in panels.items()
+                                       if slug == query), "Winter peak")
+
+    def sync_study():
+        st.query_params.from_dict({"view": "studies", "study": panels[st.session_state.study][1]})
+
+    selected = st.selectbox("Study", list(panels), key="study", on_change=sync_study)
     draw, file = panels[selected]
     draw(root / "reports")
-    st.markdown(f"[Study method and limitations ↗]({DOCS}{file}.md) · "
-                f"[Run the forecast API ↗]({DOCS}operations.md)")
+    st.markdown(f"[Study method and limitations]({DOCS}{file}.md)"
+                + (f"  /  [Forecast API]({DOCS}operations.md)" if file != "operations" else ""))
