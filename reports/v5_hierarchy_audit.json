@@ -1,0 +1,16 @@
+{
+  "zone_sum_minus_nz": {
+    "n": 16032,
+    "changed": 7264,
+    "bias_mw": -0.002245508982035389,
+    "mae_mw": 0.9393712574850329,
+    "max_abs_mw": 4.0
+  },
+  "uni_minus_earlier_vintage": {
+    "n": 16032,
+    "changed": 137,
+    "bias_mw": 0.008108782435129032,
+    "mae_mw": 0.01709081836327416,
+    "max_abs_mw": 2.0
+  }
+}

@@ -17,7 +17,7 @@ def test_shareable_studies_and_navigation():
     assert app.selectbox[0].value == "Archived weather"
     app.selectbox[0].set_value("Deep learning").run()
     assert app.query_params["study"] == ["deep_study"]
-    app.radio[0].set_value("Price alerts").run()
+    app.radio[1].set_value("Price alerts").run()
     assert not app.exception
     assert app.query_params["view"] == ["prices"] and "study" not in app.query_params
 

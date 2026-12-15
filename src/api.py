@@ -3,14 +3,14 @@ from contextlib import closing
 from typing import Annotated, Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat
 
 from src.ingestion.vintages import DATABASE, connect, utc
 from src.models.monitor import live
 from src.models.registry import HISTORY, SLOT, current, predict
 
-app = FastAPI(title="NZ electricity · UNI demand", version="2.0.0")
+app = FastAPI(title="NZ Electricity · UNI outlook", version="3.0.0")
 
 
 class History(BaseModel):
@@ -26,7 +26,7 @@ class History(BaseModel):
 class DelayedHistory(History):
     values_mw: list[Annotated[FiniteFloat, Field(ge=0, strict=True)] | None] = Field(
         min_length=HISTORY, max_length=HISTORY,
-        description="Oldest first; use null for missing slots (≤12 total, ≤7 consecutive at tail).")
+        description="Oldest first; use null for missing slots. Limits vary by endpoint.")
 
 
 def active():
@@ -47,11 +47,12 @@ def model():
     return {"version": key, "history_slots": HISTORY, "slot_minutes": 30, **meta}
 
 
-def parse(body):
+def parse(body, *, calendar_zone="UTC"):
     issue, start = utc(body.issue_utc), utc(body.history_start_utc)
+    year = issue.tz_convert(calendar_zone).year
     if (issue != issue.floor(SLOT) or issue - start != HISTORY * SLOT
-            or issue.year < 2026 or issue.year > 2100):
-        raise HTTPException(422, "Use aligned history ending exactly at issue (2026–2100 UTC)")
+            or year < 2026 or year > 2100):
+        raise HTTPException(422, f"Use aligned history ending exactly at issue (2026–2100 {calendar_zone})")
     grid = pd.date_range(start, periods=HISTORY, freq=SLOT)
     return issue, pd.Series(body.values_mw, index=grid, dtype=float)
 
@@ -75,7 +76,7 @@ def monitor():
 
 @app.post("/v2/forecast")
 def candidate_forecast(body: DelayedHistory):
-    """Read-only shadow inference. Does not issue or save a forecast."""
+    """Read-only shadow inference. At most 12 gaps total, including at most 7 trailing gaps."""
     from src.v4.model import predict_candidate, THRESHOLD
     from src.v4.release import load_candidate
 
@@ -101,3 +102,51 @@ def shadow_monitor():
         return {"status": "collector not started", "groups": []}
     with closing(connect()) as db:
         return shadow_report(db, pd.Timestamp.now(tz="UTC"))
+
+
+class ProfileRequest(DelayedHistory):
+    cutoff_utc: AwareDatetime = Field(description="Observed decision time, within the issue slot.")
+
+
+@app.post("/v3/outlook")
+def profile(body: ProfileRequest):
+    """49 half-hour starts 0..24 h. Not recorded. Mask the open interval with null.
+
+    Up to 6 interior gaps and 12 trailing gaps; 8–12 trailing gaps require review.
+    """
+    from src.v5.service import advisory
+    _, loads = parse(body, calendar_zone="Pacific/Auckland")
+    try:
+        result = advisory(loads, utc(body.cutoff_utc))
+    except ValueError as exc:
+        if str(exc) in {"invalid_history", "invalid_timestamps", "invalid_grid", "unfinished_reading"}:
+            raise HTTPException(422, "Use aligned UTC history and mask all unfinished periods") from exc
+        if str(exc) == "no_readings":
+            raise HTTPException(422, "No readings") from exc
+        raise HTTPException(503, "Profile unavailable") from exc
+    except (OSError, KeyError) as exc:
+        raise HTTPException(503, "Unverified profile") from exc
+    return result
+
+
+@app.get("/v3/latest")
+def pilot_outlook():
+    """Return the last unexpired advisory only; no backfill or archive substitution."""
+    from src.v5.service import DATABASE as PILOT, read_pilot, latest, now
+    if PILOT.is_file():
+        with closing(read_pilot(PILOT)) as db:
+            result = latest(db, now())
+            if result:
+                return result
+    raise HTTPException(503, "No unexpired pilot outlook")
+
+
+@app.get("/v3/readiness")
+def readiness(days: Annotated[int, Query(ge=1, le=365)] = 30):
+    """Business-level readiness. /health separately tracks V1 model liveness."""
+    from src.v5.service import DATABASE as PILOT, read_pilot, status, now
+    if not PILOT.is_file():
+        return {"state":"not_started", "release":"hold", "scheduled":0,
+                "alerts":["Pilot offline. No real-time forecast."]}
+    with closing(read_pilot(PILOT)) as db:
+        return status(db, now(), days)

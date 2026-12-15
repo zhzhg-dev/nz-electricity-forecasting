@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_replay_and_legacy_price_score_share_correct_reference_time():
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=45).run()
     assert not app.exception
-    assert app.radio[0].value == "Forecast comparison"
-    app.radio[0].set_value("Demand forecast replay").run()
+    assert app.radio[0].value == "Outlook"
+    app.radio[0].set_value("Research").run()
+    assert app.radio[1].value == "Forecast comparison"
+    app.radio[1].set_value("Demand forecast replay").run()
     assert not app.exception
     assert app.selectbox[0].value == "2026"
     assert {m.label: m.value for m in app.metric}["Model MAE"] == "27.85 MW"
@@ -23,7 +25,7 @@ def test_replay_and_legacy_price_score_share_correct_reference_time():
     assert not app.exception
     assert "Baseline MAE" in {metric.label for metric in app.metric}
 
-    app.radio[0].set_value("Legacy models and price spikes").run()
+    app.radio[1].set_value("Legacy models and price spikes").run()
     app.selectbox[0].set_value("24 hours").run()
     assert not app.exception
     demand = pd.read_csv(ROOT / "data/processed/demand_predictions.csv", parse_dates=["target_timestamp_utc"])
@@ -43,7 +45,8 @@ def test_replay_and_legacy_price_score_share_correct_reference_time():
 
 def test_regional_comparison_reads_both_real_folds():
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=45).run()
-    app.radio[0].set_value("Regional model comparison").run()
+    app.radio[0].set_value("Research").run()
+    app.radio[1].set_value("Regional model comparison").run()
     assert not app.exception
     assert app.dataframe[0].value.loc[6, "UNI · Neural network"] == 30.49
     app.selectbox[0].set_value("2024-07-01").run()
@@ -53,6 +56,7 @@ def test_regional_comparison_reads_both_real_folds():
 
 def test_forward_holdout_and_equal_budget_view():
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=45).run()
+    app.radio[0].set_value("Research").run()
     assert not app.exception
     assert app.selectbox[0].value == "Nov 2026"
     assert app.dataframe[0].value["MAE (MW)"].tolist() == [28.73, 28.73, 26.94]
@@ -62,8 +66,8 @@ def test_forward_holdout_and_equal_budget_view():
     app.selectbox[0].set_value("Jan–Oct 2026").run()
     assert not app.exception
     assert app.dataframe[0].value["MAE (MW)"].tolist() == [43.93, 43.93, 38.51]
-    app.radio[0].set_value("Price alerts").run()
+    app.radio[1].set_value("Price alerts").run()
     assert not app.exception
     assert app.dataframe[0].value["Early warnings"].tolist() == [1, 1, 6]
-    app.radio[1].set_value(2).run()
+    app.radio[2].set_value(2).run()
     assert app.dataframe[0].value["Early warnings"].tolist() == [0, 0, 0]

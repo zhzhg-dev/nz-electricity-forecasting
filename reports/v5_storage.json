@@ -1,0 +1,24 @@
+{
+  "source_sha256": "536565dc48e6357e4579d79d67c1b8bd5914a933618823bf4be823491211876a",
+  "start_nz": "2025-12-01",
+  "stop_exclusive_nz": "2026-12-01",
+  "nodes": [
+    "OTA2201",
+    "HAY2201",
+    "BEN2201"
+  ],
+  "inputs": "PRSS at T-60 minutes; D+7 historical profile",
+  "assumed_prss_lag_minutes": 10,
+  "usable_mwh": 2.0,
+  "power_mw": 1.0,
+  "step_mwh": 0.025,
+  "efficiency_each_way": 0.95,
+  "wear_nzd_per_mwh_exported": 10.0,
+  "profile_slots": 1344,
+  "risk_abs_error_quantile": 0.75,
+  "bootstrap_seed": 5109,
+  "draws": 2000,
+  "block_days": 7,
+  "mode": "historical_simulation",
+  "ledger_sha256": "4f1715f2a06259e8a6d50f73f9a6233905a262d509a128d311eb7df61128a436"
+}

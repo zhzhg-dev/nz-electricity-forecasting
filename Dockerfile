@@ -4,6 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_
 COPY requirements*.txt ./
 RUN python -m pip install --no-cache-dir -r requirements-api.txt
 COPY src ./src
+COPY models/v5_*.npz models/v5_*.json ./models/
 COPY config/config.yaml ./config/
 COPY data/snapshots/uni_demand_2023_2025.csv* ./data/snapshots/
 COPY reports/monitor_reference.json ./reports/

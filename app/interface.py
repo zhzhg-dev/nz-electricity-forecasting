@@ -13,7 +13,10 @@ BAND = "rgba(22, 147, 127, 0.13)"
 GRID = "#E8EDED"
 FONT = '"Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif'
 
-# The underlying labels are stable across releases and accessible in AppTest.
+AREAS = {"Outlook": "outlook", "Network": "network", "Weather": "weather",
+         "Storage": "storage", "Service": "service", "Research": "research"}
+
+# Older research URLs retain their original meanings.
 SECTIONS = {
     "Forecast comparison": ("Demand", "demand"),
     "Field studies": ("Field studies", "studies"),
@@ -44,17 +47,28 @@ def shell():
     st.html('<a class="skip-link" href="#analysis">Skip to analysis</a>')
     views = list(SECTIONS)
     url_view = st.query_params.get("view", "")
-    requested = next((i for i, (_, key) in enumerate(SECTIONS.values()) if key == url_view), 0)
-    if "section" not in st.session_state:
-        st.session_state.section = views[requested]
+    requested = next((k for k, (_, slug) in SECTIONS.items() if slug == url_view), None)
+    if "area" not in st.session_state:
+        st.session_state.area = next((k for k, slug in AREAS.items() if slug == url_view),
+                                     "Research" if requested else "Outlook")
+
+    def switch():
+        st.query_params.from_dict({"view": AREAS[st.session_state.area]})
+
     with st.container(key="masthead"):
         brand, navigation = st.columns([1, 3], vertical_alignment="center")
         brand.html(WORDMARK)
-        view = navigation.radio("Analysis", views, key="section", horizontal=True,
-                                label_visibility="collapsed", format_func=lambda v: SECTIONS[v][0],
-                                on_change=navigate)
+        area = navigation.radio("Workspace", list(AREAS), key="area", horizontal=True,
+                                label_visibility="collapsed", on_change=switch)
     st.html('<div id="analysis" tabindex="-1"></div>')
-    return view
+    if area != "Research":
+        return area
+    if "section" not in st.session_state:
+        st.session_state.section = requested or views[0]
+    with st.container(key="library"):
+        return st.radio("Research library", views, key="section", horizontal=True,
+                        label_visibility="collapsed", format_func=lambda v: SECTIONS[v][0],
+                        on_change=navigate)
 
 
 def polish(fig: go.Figure) -> go.Figure:

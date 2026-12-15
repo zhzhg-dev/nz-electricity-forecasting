@@ -1,0 +1,10 @@
+{
+  "region": "UNI",
+  "train_rows": 184315,
+  "calibration_rows": 93922,
+  "catboost": "1.2.8",
+  "calibration_end_exclusive_nz": "2025-12-24",
+  "seed": 51215,
+  "source_sha256": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+  "sha256": "1764a761e888ea108b4b0eec569270d625bcc685e1d24c232fab255891603f5d"
+}

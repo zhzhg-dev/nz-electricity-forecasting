@@ -1,0 +1,11 @@
+{
+  "source": {
+    "source_url": "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C?DateFrom=20260101&DateTo=20261130&RegionType=NZ&TimeScale=TP&Show=Gwh&_rsdr=&_si=v%7C0",
+    "downloaded_at_utc": "2026-12-15T06:36:10.238813+00:00",
+    "sha256": "c42b0e954ed75de018771804291acdcddf3d5e9d6a17f57709c6737a7da88bd1",
+    "bytes": 1141358
+  },
+  "unit": "MW",
+  "region": "NZ",
+  "sha256": "8df27a0fc1d3232381e548a8349036e64f3968f7f9f3f574f8c37d69703f5988"
+}

@@ -1,4 +1,4 @@
-"""Interactive historical demonstration for saved model outputs."""
+"""Decision support desk with explicitly separated archived studies and on-demand data."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from app import studies, v4_view  # noqa: E402
 from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot, shell  # noqa: E402
 
 
-st.set_page_config(page_title="NZ Electricity | Demand and prices", layout="wide")
+st.set_page_config(page_title="NZ Electricity | Outlook and risk", layout="wide")
 
 
 @st.cache_data
@@ -80,6 +80,12 @@ def show_studies(root):
 
 
 view = shell()
+if view in ("Outlook", "Network", "Weather", "Storage", "Service"):
+    from app import desk, v5_network, v5_storage, v5_weather
+    page = {"Outlook": desk.show, "Network": v5_network.show, "Weather": v5_weather.show,
+            "Storage": v5_storage.show, "Service": desk.service}
+    page[view](ROOT)
+    st.stop()
 if view == "Field studies":
     show_studies(ROOT)
     st.stop()

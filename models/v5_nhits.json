@@ -1,0 +1,39 @@
+{
+  "format": "v5-nhits-12x2-96-23-f32",
+  "sha256": "589f812b260fc9ff5d90977f03d213cc89d3c6b27db0633cfd001e8d3bb9ae23",
+  "reference_sha256": "6164236d4994cec7574d61f7b390faa2239f3145974c175cf3fb13fdae874eae",
+  "seeds": [
+    42,
+    314,
+    2718
+  ],
+  "validation_epochs": [
+    7,
+    8,
+    8
+  ],
+  "lookback_slots": 336,
+  "leads_hours": [
+    0.5,
+    1.0,
+    6.0,
+    24.0
+  ],
+  "standardization": {
+    "past_center": 1500,
+    "past_scale": 400,
+    "residual_scale": 100
+  },
+  "validation_end_utc": "2025-06-30T12:00:00+00:00",
+  "fit_end_utc": "2024-12-31T11:00:00+00:00",
+  "v4_delays": [
+    0,
+    1,
+    5,
+    7
+  ],
+  "paired_predictions": 256008,
+  "mean_abs_difference_mw": 5.856371506315866e-06,
+  "max_abs_difference_mw": 9.196158816848765e-05,
+  "max_tolerance_mw": 0.005
+}

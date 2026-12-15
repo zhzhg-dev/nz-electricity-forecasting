@@ -1,10 +1,26 @@
 # New Zealand electricity forecasting
 
-How accurately can you forecast the Upper North Island's next electricity demand using only completed trading periods? This project answers that question at four horizons, shows where its uncertainty bands fail, and tests whether training across five NZ zones helps. A separate study asks whether machine learning adds anything to the system operator's price forecasts.
+A 24-hour demand outlook for New Zealand's Upper North Island. Inspect the most recent usable readings, the missing interval, expected peak and uncertainty before each half-hour boundary. Historical replay is the default. Choose **Latest EMI readings** for an on-demand preview, not a continuously issued forecast.
 
 [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
-## When the newest meter readings are missing
+## V5 · analyst pilot
+
+| Workspace | What to check |
+|---|---|
+| [Outlook](docs/v5_product.md) | 49 half-hour starts, seven quantiles and the probability of exceeding or reaching 1,836 MW. Toggle outcomes, compare [N-HiTS](docs/v5_nhits.md) at four leads and export a CSV. |
+| [Network](docs/v5_hierarchy.md) | Reconcile five zones to two islands and a derived total. A 416.70 MW aggregation gap disappears; MinT has no clear edge over simply adding the zones. |
+| [Weather](docs/v5_weather.md) | On 16,008 delayed six-hour targets, forecast temperature reduced the specialist's MAE from 41.46 to 38.80 MW. High-load bias remains −42.42 MW. Research only. |
+| [Storage](docs/v5_storage.md) | Simulate a 1 MW / 2 MWh battery at three alternative nodes. The official price forecast did not establish a margin advantage at Ōtāhuhu. |
+| [Service](docs/v5_product.md#run-the-pilot) | Separate on-time delivery, input freshness and D+7 outcome matching. **Release on hold.** No comparable [external UNI forecast](docs/v5_benchmark.md) supplied. |
+
+The profile trades point accuracy for a continuous forecast and delay handling.
+With a 150-minute gap, six-hour median MAE was **43.64 MW** versus **72.95 MW**
+for the fallback and **38.18 MW** for the neural point check. The 90% band
+covered 88.1% overall, but only 82.9% at high load. These are simulated delays
+on previously examined data. The pilot does not replace V1 or V4.
+
+## Research · V4 when the newest meter readings are missing
 
 At a six-hour lead, hiding the last 150 minutes of demand changes which model
 is useful. The table compares **16,008 identical targets** from January–November
@@ -28,7 +44,7 @@ No candidate automatically replaces the current rule.
 
 ## Field studies · what survives outside the original replay?
 
-Select **Field studies** in the dashboard. The experiments below are retrospective and use different comparison groups. They do not replace the locked November result.
+Select **Research → Field studies** in the dashboard. The experiments below are retrospective and use different comparison groups. They do not replace the locked November result.
 
 | Question | Finding and decision |
 |---|---|
@@ -39,7 +55,7 @@ Select **Field studies** in the dashboard. The experiments below are retrospecti
 | [Can ML correct nodal prices?](docs/nodal_prices.md) | At three nodes across 52,497 matched forecasts, boosting nudged RMSE down from **54.41 to 54.20** but increased MAE from **14.87 to 15.03 NZD/MWh**. Retain official PRSS as a comparator. |
 | [Does better ranking mean earlier alerts?](docs/nodal_study.md) | A dynamic PRSS margin ranked spikes best (AP 0.810), but under the same rolling cap raw PRSS warned of **55/1,000** starts versus 34 for the margin. Neither result supports unattended warnings. |
 
-**[Run the API and collector](docs/operations.md)** · FastAPI with versioned offline fits, a Docker Compose profile for optional EMI polling, an append-only SQLite ledger and drift checks. The public dashboard uses static artifacts; it does not present the collector as a live feed.
+**[Run the original API and collector](docs/operations.md)** · FastAPI with versioned offline fits, optional EMI polling, an append-only SQLite ledger and drift checks. V5 uses a separate pilot database.
 
 ## November 2026: a new month, scored after locking the models
 
@@ -107,4 +123,4 @@ python -m pytest -q             # tests, including leakage, vintage matching, DS
 
 The [pinned demand snapshot](data/snapshots/uni_demand_2023_2025.csv.manifest.json) records its EMI source, digest, time convention, 52,608 half-hours and 84 missing demand values. To regenerate from the [Electricity Authority's demand report](https://www.emi.ea.govt.nz/Wholesale/Dashboards/SCP4JA/W_GD_C), run `python -m src.ingestion.demand_snapshot`. See each study above for its own inputs and commands. The [v1 reproduction guide](BASELINE_V1.md#how-to-run) covers the original observational-weather and regional price pipeline.
 
-This is a historical research demonstration, not an operational dispatch or trading service.
+This is an analyst pilot and historical research workspace, not an operational dispatch or trading service.

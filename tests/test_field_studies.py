@@ -4,7 +4,8 @@ from src.config import PATHS
 
 def test_studies_runs_all_offline_views():
     app = AppTest.from_file(str(PATHS.root / "app/streamlit_app.py"), default_timeout=45).run()
-    app.radio[0].set_value("Field studies").run()
+    app.radio[0].set_value("Research").run()
+    app.radio[1].set_value("Field studies").run()
     assert "Winter peak" == app.selectbox[0].value
     for panel in app.selectbox[0].options:
         app.selectbox[0].set_value(panel).run()
@@ -26,6 +27,7 @@ def test_studies_runs_all_offline_views():
 
 def test_new_studies_open_at_public_links():
     app = AppTest.from_file(str(PATHS.root / "app/streamlit_app.py"), default_timeout=45).run()
+    app.radio[0].set_value("Research").run()
     for slug, name in [("v4", "Delay-aware forecasts"), ("v4_chronos", "Chronos-2"),
                        ("v4_events", "Peak warnings")]:
         assert any(f"?view=studies&study={slug})" in line.value for line in app.markdown)

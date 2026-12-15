@@ -1,5 +1,8 @@
 # Overlay for compose.yaml. Use a distinct project name (see PRODUCTION_MONITORING.md).
 services:
+  pilot:
+    image: nz-uni-shadow:local
+    pull_policy: never
   api:
     image: nz-uni-shadow:local
     build:

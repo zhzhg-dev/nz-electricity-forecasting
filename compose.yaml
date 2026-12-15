@@ -1,4 +1,18 @@
 services:
+  pilot:
+    image: nz-uni:local
+    depends_on: [api]
+    profiles: [pilot]
+    command: ["python", "-m", "src.v5.collector", "--loop"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","python","-m","src.v5.collector","--check"]
+      interval: 5m
+      timeout: 30s
+      retries: 1
+      start_period: 31m
+    volumes:
+      - observations:/opt/uni/data/interim/observations
   api:
     build: .
     image: nz-uni:local

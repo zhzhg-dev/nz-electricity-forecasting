@@ -1,0 +1,42 @@
+{
+  "base_train_n": 36207,
+  "base_last_target_end": "2025-05-24T11:30:00+00:00",
+  "params": {
+    "loss_function": "RMSE",
+    "depth": 7,
+    "iterations": 550,
+    "learning_rate": 0.065,
+    "random_seed": 5105,
+    "l2_leaf_reg": 4,
+    "thread_count": 3,
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "threshold_mw": 1836,
+  "alert_cutoff": 0.2,
+  "neighbors": 384,
+  "horizon_hours": 6.0,
+  "delay_slots": 5,
+  "calibration_days": 365,
+  "label_buffer_days": 7,
+  "issue_margin_minutes": 5.0,
+  "assumed_lag_hours": {
+    "no_weather": null,
+    "weather": 8,
+    "weather_slow": 12
+  },
+  "runtime": {
+    "numpy": "2.3.2",
+    "pandas": "2.3.1",
+    "scikit-learn": "1.7.1",
+    "catboost": "1.2.8"
+  },
+  "sha256": {
+    "v4_predictions.csv.gz": "38afef431cb2ff1484e956a7cac9c3c1b889193fff961b59845dcbcc30480155",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "v5_weather_predictions.csv.gz": "8c30e35e412af079297c4fa13e2ce9bf645b5cf295a7ddb272de15ba17719b6b"
+  }
+}

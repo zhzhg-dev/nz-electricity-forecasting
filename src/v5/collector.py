@@ -1,0 +1,94 @@
+"""Single-writer pilot. Run once by default. Use --loop for a supervised service."""
+import argparse
+from contextlib import closing
+import json
+import logging
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+
+import pandas as pd
+import requests
+
+from src.ingestion.emi import load_demand
+from src.ingestion.vintages import record
+from src.models.demand_v2 import SLOT, ZONE
+from src.v5.service import DATABASE, now, observe, open_pilot, read_pilot, status
+
+URL = "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C"
+
+
+def fetch():
+    date = now().tz_convert(ZONE).date()
+    start = date-pd.Timedelta(days=32)
+    params = dict(DateFrom=start.strftime("%Y%m%d"), DateTo=date.strftime("%Y%m%d"),
+                  RegionType="ZONE", TimeScale="TP", Show="Gwh", _rsdr="", _si="v|0")
+    with requests.get(URL, params=params, timeout=(4, 14), stream=True,
+                      headers={"User-Agent":"nz-electricity-forecasting/5.0"}) as resp:
+        resp.raise_for_status()
+        if "text/csv" not in resp.headers.get("content-type",""):
+            raise ValueError("invalid_content_type")
+        data = bytearray()
+        for chunk in resp.iter_content(65536):
+            data.extend(chunk)
+            if len(data) > 5_000_000:
+                raise ValueError("oversized_receipt")
+        source = resp.url
+    received = now()
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp)/"demand.csv"
+        path.write_bytes(data)
+        s = load_demand(path,"UNI",ZONE).set_index("timestamp_utc").demand_mw
+    if (s.empty or s.index.has_duplicates or not s.index.equals(s.index.floor(SLOT))
+            or not s.index.is_monotonic_increasing or (s.dropna() < 0).any()):
+        raise ValueError("invalid_EMI_series")
+    return s[s.index+SLOT <= received], received, bytes(data), source
+
+
+def ingest(db):
+    return record(db, *fetch())
+
+
+def next_start(stamp):
+    margin = pd.Timedelta(minutes=5)
+    return (stamp+margin).floor(SLOT)+SLOT-margin
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--loop", action="store_true")
+    action.add_argument("--status", action="store_true")
+    action.add_argument("--check", action="store_true", help="Exit nonzero on stale heartbeat")
+    args = parser.parse_args()
+    if args.status or args.check:
+        if not DATABASE.is_file():
+            raise SystemExit("No pilot database")
+        with closing(read_pilot()) as db:
+            result = status(db, now())
+        print(json.dumps(result, allow_nan=False))
+        if args.check and (result["state"] not in ("ready","delayed") or result["alerts"]):
+            raise SystemExit(1)
+        return
+    with closing(open_pilot()) as db:
+        while True:
+            if args.loop:
+                stamp = now()
+                start = next_start(stamp)
+                time.sleep(max(0., (start-stamp).total_seconds()))
+                if now().ceil(SLOT) != (start+pd.Timedelta(minutes=5)):
+                    logging.error("Missed scheduled boundary")
+                    continue
+            try:
+                result = observe(db, ingest)
+                print(json.dumps(result), flush=True)
+            except (OSError, ValueError, RuntimeError) as exc:
+                if not args.loop:
+                    raise
+                logging.error("No forecast: %s",type(exc).__name__)
+            if not args.loop:
+                return
+
+
+if __name__ == "__main__":
+    main()
