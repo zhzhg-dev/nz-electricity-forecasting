@@ -21,7 +21,8 @@ from src.features.build_features import add_target_calendar  # noqa: E402
 from app.demand_replay import local_stamp, show_replay  # noqa: E402
 from app.forward_view import show_forward, show_price_audit  # noqa: E402
 from app import studies, v4_view  # noqa: E402
-from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot, shell  # noqa: E402
+from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot  # noqa: E402
+from app.workspace import shell  # noqa: E402
 
 
 st.set_page_config(page_title="NZ Electricity | Outlook and risk", layout="wide")

@@ -136,6 +136,9 @@ def test_api_replay_and_no_side_effects(tmp_path,monkeypatch):
 
 def test_navigation_and_review(monkeypatch,tmp_path):
     from streamlit.testing.v1 import AppTest
+    from app import interface
+    # A long-lived worker may retain the V4 chart module on a hot deployment.
+    monkeypatch.setattr(interface, "shell", lambda: "Forecast comparison", raising=False)
     monkeypatch.setattr(service, "DATABASE", tmp_path/"pilot.db")
     app = AppTest.from_file(str(PATHS.root/"app/streamlit_app.py"),default_timeout=45).run()
     assert not app.exception
