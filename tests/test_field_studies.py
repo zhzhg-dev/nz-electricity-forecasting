@@ -22,3 +22,15 @@ def test_studies_runs_all_offline_views():
             app.selectbox[1].set_value("HAY2201").run()
             app.selectbox[2].set_value("winter").run()
             assert not app.exception
+
+
+def test_new_studies_open_at_public_links():
+    app = AppTest.from_file(str(PATHS.root / "app/streamlit_app.py"), default_timeout=45).run()
+    for slug, name in [("v4", "Delay-aware forecasts"), ("v4_chronos", "Chronos-2"),
+                       ("v4_events", "Peak warnings")]:
+        assert any(f"?view=studies&study={slug})" in line.value for line in app.markdown)
+        linked = AppTest.from_file(str(PATHS.root / "app/streamlit_app.py"), default_timeout=45)
+        linked.query_params.update(view="studies", study=slug)
+        linked.run()
+        assert not linked.exception and linked.selectbox[0].value == name
+        assert len(linked.get("plotly_chart")) == 1 and len(linked.dataframe) == 1

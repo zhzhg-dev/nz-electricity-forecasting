@@ -45,7 +45,7 @@ def delay(path):
         fig.add_scatter(x=scores.delay_slots*30, y=scores[series], mode="lines+markers",
                         line=dict(color=color, width=2.5, dash=dash), name=name,
                         hovertemplate="%{y:.2f} MW<extra></extra>")
-    fig.update_xaxes(dtick=30, ticksuffix=" min")
+    fig.update_xaxes(dtick=30, title="Delay (minutes)")
     render(fig, "Mean absolute error (MW)")
     st.caption("Simulated delay · the current rule switches from the blend at 0 min to a "
                "seasonal median for missing readings. No live traffic is shown.")

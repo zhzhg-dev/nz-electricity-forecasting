@@ -7,7 +7,6 @@ import streamlit as st
 
 from app.demand_replay import horizon_label
 from app.interface import TEAL, OCHRE, SLATE, plot
-from app import v4_view
 
 DOCS = "https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/"
 
@@ -150,26 +149,3 @@ def delay(path):
           "bias_mw": "Bias (MW)", "psi": "Load PSI", "mae_ratio": "Error ratio", "status": "Review"})
     st.caption("Original replay vs January–March 2026. Flags: load distribution index (PSI) ≥ 0.20 "
                "or MAE ≥ 1.25× reference. Seasonality alone can trigger a flag. No automatic retraining.")
-
-
-def show_studies(root):
-    panels = {"Winter peak": (winter, "operations"),
-              "Delay-aware forecasts": (v4_view.delay, "v4"),
-              "Chronos-2": (v4_view.sample, "v4_chronos"),
-              "Peak warnings": (v4_view.events, "v4_events"),
-              "Archived weather": (weather, "annual_weather"),
-              "Three price nodes": (nodes, "nodal_study"), "Deep learning": (deep, "deep_study"),
-              "Delay & drift": (delay, "lag_study")}
-    if "study" not in st.session_state:
-        query = st.query_params.get("study", "")
-        st.session_state.study = next((name for name, (_, slug) in panels.items()
-                                       if slug == query), "Winter peak")
-
-    def sync_study():
-        st.query_params.from_dict({"view": "studies", "study": panels[st.session_state.study][1]})
-
-    selected = st.selectbox("Study", list(panels), key="study", on_change=sync_study)
-    draw, file = panels[selected]
-    draw(root / "reports")
-    st.markdown(f"[Study method and limitations]({DOCS}{file}.md)"
-                + (f"  /  [Forecast API]({DOCS}operations.md)" if file != "operations" else ""))

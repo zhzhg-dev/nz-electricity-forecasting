@@ -20,7 +20,7 @@ from src.config import load_config  # noqa: E402
 from src.features.build_features import add_target_calendar  # noqa: E402
 from app.demand_replay import local_stamp, show_replay  # noqa: E402
 from app.forward_view import show_forward, show_price_audit  # noqa: E402
-from app.studies import show_studies  # noqa: E402
+from app import studies, v4_view  # noqa: E402
 from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot, shell  # noqa: E402
 
 
@@ -54,12 +54,41 @@ def local_sensitivity(row: pd.DataFrame, artifact: dict, top_features: list[str]
     return pd.DataFrame(effects).sort_values("effect_mw", key=lambda values: values.abs())
 
 
+def show_studies(root):
+    """Separate URL routing from the panel renderers and preserve shareable scenario links."""
+    panels = {"Winter peak": (studies.winter, "operations"),
+              "Delay-aware forecasts": (v4_view.delay, "v4"),
+              "Chronos-2": (v4_view.sample, "v4_chronos"),
+              "Peak warnings": (v4_view.events, "v4_events"),
+              "Archived weather": (studies.weather, "annual_weather"),
+              "Three price nodes": (studies.nodes, "nodal_study"),
+              "Deep learning": (studies.deep, "deep_study"),
+              "Delay & drift": (studies.delay, "lag_study")}
+    if "study" not in st.session_state:
+        query = st.query_params.get("study", "")
+        st.session_state.study = next((name for name, (_, slug) in panels.items()
+                                       if slug == query), "Winter peak")
+
+    def sync_study():
+        st.query_params.from_dict({"view": "studies", "study": panels[st.session_state.study][1]})
+
+    selected = st.selectbox("Study", list(panels), key="study", on_change=sync_study)
+    draw, file = panels[selected]
+    draw(root / "reports")
+    st.markdown(f"[Study method and limitations]({studies.DOCS}{file}.md)"
+                + (f"  /  [Forecast API]({studies.DOCS}operations.md)" if file != "operations" else ""))
+
+
 view = shell()
 if view == "Field studies":
     show_studies(ROOT)
     st.stop()
 if view == "Forecast comparison":
     show_forward(ROOT)
+    public = "https://nz-electricity-forecasting.streamlit.app/"
+    st.markdown(f"[Delayed readings]({public}?view=studies&study=v4)  /  "
+                f"[Chronos-2 comparison]({public}?view=studies&study=v4_chronos)  /  "
+                f"[Winter warnings]({public}?view=studies&study=v4_events)")
     st.stop()
 if view == "Price alerts":
     show_price_audit(ROOT)
