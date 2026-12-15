@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NZ Electricity — Forecasting demand in the Upper North Island</title>
+  <meta name="description" content="Explore six-hour electricity forecasts, compare N-HiTS with a seasonal baseline and test high-load warnings on New Zealand data. An applied machine learning case study.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://zhzhg-dev.github.io/nz-electricity-forecasting/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhzhg-dev.github.io/nz-electricity-forecasting/">
+  <meta property="og:title" content="NZ Electricity | Demand forecasting">
+  <meta property="og:description" content="Can you catch the evening peak with two and a half hours of missing readings? Replay a New Zealand winter day.">
+  <meta property="og:image" content="https://zhzhg-dev.github.io/nz-electricity-forecasting/harbour.png">
+  <meta property="og:image:alt" content="Illustrated transmission towers above Auckland's harbour at sunrise.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="replay.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h2m3 0h2m-7 3h2"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.25.7-3.95-1.39-3.95-1.39-.52-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.8 2.74 1.29 3.41.99.11-.76.41-1.28.75-1.58-2.61-.29-5.35-1.3-5.35-5.78 0-1.28.46-2.33 1.2-3.15-.11-.29-.51-1.48.12-3.1 0 0 .99-.32 3.22 1.2a11.1 11.1 0 0 1 5.87 0c2.24-1.52 3.22-1.2 3.22-1.2.64 1.62.24 2.81.12 3.1.75.82 1.2 1.87 1.2 3.15 0 4.49-2.75 5.48-5.36 5.77.42.37.8 1.08.8 2.18v3.22c0 .31.2.68.8.56A11.7 11.7 0 0 0 12 .6Z"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#forecast">Skip to the forecast</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">NZ Electricity</a>
+      <nav aria-label="Case study">
+        <a href="#forecast">Forecast</a><a href="#results">Results</a><a href="#method">Method</a>
+      </nav>
+      <a class="code" href="https://github.com/zhzhg-dev/nz-electricity-forecasting"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap">
+        <h1 id="title">Electricity demand<br>forecasting</h1>
+        <p>Six-hour forecasts for New Zealand’s Upper North Island, tested with two and a half hours of missing readings.</p>
+        <div class="actions">
+          <a class="primary" href="https://nz-electricity-forecasting.streamlit.app/?view=outlook">Open dashboard <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="#results">View results <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap replay" aria-labelledby="forecast" id="forecast-block">
+      <div class="split">
+        <h2 id="forecast">Forecast replay</h2>
+        <div class="dates" data-interactive hidden>
+          <button id="prev" aria-label="Previous example"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+          <label><svg aria-hidden="true"><use href="#calendar"/></svg>
+            <select aria-label="Winter day in New Zealand" id="day"></select>
+          </label>
+          <button id="next" aria-label="Next example"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+        </div>
+      </div>
+      <p id="load">The interactive chart needs JavaScript and the <a href="replay.json">replay data</a>. The study results are below.</p>
+      <div data-interactive hidden>
+        <div class="split legend">
+          <div><span class="key actual">Actual demand</span><span class="key prediction">N-HiTS forecast</span></div>
+          <label class="switch"><input type="checkbox" id="compare"><span>Seasonal baseline</span></label>
+        </div>
+        <figure>
+          <div id="plot">
+            <svg aria-hidden="true" id="graph"></svg>
+            <input type="range" min="0" max="47" value="34" aria-label="Inspect a half-hour in New Zealand standard time" id="cursor">
+            <div class="tooltip" id="tip" hidden></div>
+          </div>
+          <figcaption>
+            <span id="day-caption" aria-live="polite"></span>
+            <span>Half-hourly demand in MW. Times in NZST.</span>
+          </figcaption>
+        </figure>
+        <details class="values">
+          <summary>View all 48 readings</summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Data table for selected day">
+            <table><caption id="day-title"></caption>
+              <thead><tr><th>NZST</th><th>Actual</th><th>N-HiTS</th><th>Seasonal</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="evidence">
+      <div class="wrap">
+        <h2 id="results">Results</h2>
+        <p class="lead">What changes when the last five half-hours of demand are missing? Each model faced the same 16,008 targets from January to November 2026, with a six-hour lead.</p>
+        <dl class="metrics">
+          <div><dt>Lower mean absolute error</dt><dd>47.7%</dd><dd>N-HiTS vs seasonal baseline<br>72.95 to 38.18 MW</dd></div>
+          <div><dt>Peak starts detected</dt><dd>85.8%</dd><dd>Dynamic blend at 20% risk<br>121 of 141 high-load events</dd></div>
+          <div><dt>Lower price-weighted error</dt><dd>9.35%</dd><dd>Weather model vs the same model<br>without temperature</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="wrap story" id="warnings" aria-labelledby="warning-heading">
+      <div>
+        <h2 id="warning-heading">Would you have caught the evening peak?</h2>
+        <p>On 3 June, the noon forecast put the chance of high demand at <strong>18.2%</strong> for 6 pm. Actual demand reached exactly 1,836 MW, the point at which a high-load event begins.</p>
+        <p>The default 20% rule missed it. Lower the threshold to 10% to see what the extra warning would cost in false alarms across all eleven months.</p>
+        <a class="textlink" href="https://nz-electricity-forecasting.streamlit.app/?view=warnings">Explore warning history <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div class="experiment" data-interactive hidden>
+        <fieldset>
+          <legend>Warn when the probability reaches</legend>
+          <div class="options">
+            <label><input type="radio" name="threshold" value="10"><span>10%</span></label>
+            <label><input type="radio" name="threshold" value="20" checked><span>20%</span></label>
+            <label><input type="radio" name="threshold" value="30"><span>30%</span></label>
+            <label><input type="radio" name="threshold" value="50"><span>50%</span></label>
+          </div>
+        </fieldset>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="decision"></p>
+          <dl class="counts">
+            <div><dt>Peak starts detected</dt><dd id="caught"></dd></div>
+            <div><dt>False alarms <small>(half-hours)</small></dt><dd id="false"></dd></div>
+            <div><dt>Missed high load <small>(half-hours)</small></dt><dd id="missed"></dd></div>
+          </dl>
+          <p id="comparison"></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap story economics" aria-labelledby="price-heading">
+      <div>
+        <h2 id="price-heading">When does an error matter most?</h2>
+        <p>The same 20 MW miss carries more weight when electricity is expensive. I matched each forecast error to the final Ōtāhuhu price for that half-hour, using a hypothetical 1% share of regional demand.</p>
+        <a class="textlink" href="https://nz-electricity-forecasting.streamlit.app/?view=exposure">Explore price exposure <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div class="bars">
+        <h3>Price-weighted absolute error</h3>
+        <div>Without temperature <strong>NZ$242,766</strong></div>
+        <div>With temperature <strong>NZ$220,071</strong></div>
+        <p>The difference was approximately <strong>NZ$22,696</strong> in this simulation. It measures exposure to forecast errors, not a customer’s savings or a trading return.</p>
+      </div>
+    </section>
+    <section class="method">
+      <div class="wrap story">
+        <div>
+          <h2 id="method">Behind the forecast</h2>
+          <p>I built this project to test how a forecast holds up when the demand feed runs late. The public examples replay archived data. A separate local trial checks whether forecasts can arrive on time.</p>
+          <a class="textlink" href="https://github.com/zhzhg-dev/nz-electricity-forecasting">View source on GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div class="notes">
+          <details open>
+            <summary>Data and timing</summary>
+            <p>Public Electricity Authority data supply regional demand and final nodal prices. Each point on the chart is a new six-hour forecast. Each run hides the latest 150 minutes of readings. The weather study assumes an eight-hour delay before forecasts become available.</p>
+            <a href="https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/v5_weather.md">Weather data and assumptions</a>
+          </details>
+          <details>
+            <summary>Model selection</summary>
+            <p>N-HiTS gave the lowest mean absolute error in the delayed replay. For peak warnings I combined CatBoost, the V5 load profile and a weather specialist. The mix updated daily from 60 days of errors, with a seven-day wait before using an outcome.</p>
+            <p>At 20%, the mix and weather specialist caught the same 121 starts. The mix produced three more false alarms, so I kept the existing pilot unchanged.</p>
+            <a href="https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/v6_mix.md">Model comparison and uncertainty</a>
+          </details>
+          <details>
+            <summary>What the numbers can tell us</summary>
+            <p>These are historical comparisons on previously studied periods. I resampled paired differences in seven-day blocks to keep neighbouring days together. The price-weighted reduction ranged from NZ$9,557 to NZ$42,082 in the 95% bootstrap interval.</p>
+            <p>Final prices enter only after forecasting. The calculation multiplies the absolute MW error by half an hour, a 1% load share and the absolute final price. It excludes contracts, hedges and actual customer behaviour.</p>
+            <a href="https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/v6_exposure.md">Price matching and sensitivity checks</a>
+          </details>
+          <details>
+            <summary>Deployment and limits</summary>
+            <p>The Streamlit dashboard is separate from a FastAPI service that runs in Docker. GitHub Actions checks the code, model runs and container. The local 30-day trial records missed deadlines and withholds forecasts if demand readings are more than six hours stale.</p>
+            <p>The trial does not backfill missed forecasts. No live accuracy claim, winter release or comparison with a utility’s production forecast follows from this replay.</p>
+            <a href="https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/v6.md">Read the trial protocol</a>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Grant Zhang <span class="divider">/</span> NZ Electricity</span>
+    <a href="#top">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a>
+  </footer>
+</body>
+</html>

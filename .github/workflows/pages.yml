@@ -1,0 +1,51 @@
+name: Portfolio site
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'showcase/**'
+      - 'scripts/build_showcase.py'
+      - '.github/workflows/pages.yml'
+      - 'reports/v6_*.csv*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check the historical sample and JavaScript
+        run: |
+          python3 scripts/build_showcase.py --check
+          node --check showcase/replay.js
+      - name: Copy the public assets only
+        run: |
+          mkdir public
+          cp showcase/{index.html,style.css,replay.js,replay.json,mark.svg,harbour.png,manrope.woff2,Manrope-OFL.txt} public/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the case study
+        id: publish
+        uses: actions/deploy-pages@v4
