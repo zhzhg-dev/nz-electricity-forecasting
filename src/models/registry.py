@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+from functools import lru_cache
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -75,7 +76,7 @@ def predict(bundle, loads: pd.Series, *, delayed=False):
     return result
 
 
-def publish(bundle, directory=REGISTRY):
+def publish(bundle, directory=REGISTRY, *, activate_now=True):
     directory.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=directory) as temp:
         stage = Path(temp) / "stage"
@@ -90,7 +91,8 @@ def publish(bundle, directory=REGISTRY):
         (stage / "manifest.json").write_bytes(raw)
         if not (directory / key).exists():
             stage.rename(directory / key)
-        activate(key, directory)
+        if activate_now:
+            activate(key, directory)
     return key
 
 
@@ -108,6 +110,16 @@ def load(directory=REGISTRY, key=None):
     return key, manifest, joblib.load(io.BytesIO(blob))
 
 
+@lru_cache(maxsize=2)
+def _cached(directory, key):
+    return load(directory, key)
+
+
+def current(directory=REGISTRY):
+    """Re-read the atomic pointer, cache only verified immutable versions."""
+    return _cached(directory, (directory / "active").read_text().strip())
+
+
 def activate(key, directory=REGISTRY):
     load(directory, key)
     with TemporaryDirectory(dir=directory) as temp:
@@ -118,9 +130,11 @@ def activate(key, directory=REGISTRY):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--activate", help="Roll back to an existing verified local version")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--activate", help="Roll back to an existing verified local version")
+    action.add_argument("--stage", action="store_true", help="Build without changing the pointer")
     options = parser.parse_args()
     if options.activate:
         activate(options.activate)
     else:
-        print(publish(fit()))
+        print(publish(fit(), activate_now=not options.stage))

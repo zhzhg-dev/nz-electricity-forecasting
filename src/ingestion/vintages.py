@@ -25,14 +25,29 @@ def connect(path=DATABASE):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=20)
     db.executescript("""
+        PRAGMA foreign_keys=ON;
+        PRAGMA recursive_triggers=ON;
         CREATE TABLE IF NOT EXISTS bodies (hash TEXT PRIMARY KEY, compressed BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS receipts (seen INTEGER PRIMARY KEY, hash TEXT, url TEXT);
         CREATE TABLE IF NOT EXISTS events (slot INTEGER, seen INTEGER, mw REAL,
                                             PRIMARY KEY(slot, seen));
         CREATE TABLE IF NOT EXISTS issued_v1 (issue INTEGER PRIMARY KEY, created INTEGER,
                                             latest INTEGER, version TEXT, predictions TEXT);
+        CREATE TABLE IF NOT EXISTS shadow_runs (
+            issue INTEGER PRIMARY KEY REFERENCES issued_v1(issue),
+            finished INTEGER NOT NULL, version TEXT, input_sha256 TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('ok','failed','late')),
+            failure TEXT, predictions TEXT,
+            CHECK((status='ok' AND finished<=issue AND version IS NOT NULL
+                   AND predictions IS NOT NULL AND failure IS NULL)
+               OR (status!='ok' AND predictions IS NULL AND failure IS NOT NULL))
+        );
+        CREATE TABLE IF NOT EXISTS shadow_failures (
+            issue INTEGER NOT NULL, observed INTEGER NOT NULL, stage TEXT NOT NULL,
+            error_type TEXT NOT NULL, PRIMARY KEY(issue, observed, stage)
+        );
     """)
-    for table in ("bodies", "receipts", "events", "issued_v1"):
+    for table in ("bodies", "receipts", "events", "issued_v1", "shadow_runs", "shadow_failures"):
         for op in ("UPDATE", "DELETE"):
             db.execute(f"""CREATE TRIGGER IF NOT EXISTS block_{op}_{table} BEFORE {op} ON {table}
                          BEGIN SELECT RAISE(ABORT, 'Append only'); END""")
@@ -102,23 +117,55 @@ def poll(db, days=35):
         return record(db, values, receipt["downloaded_at_utc"], path.read_bytes(), receipt["source_url"])
 
 
+def collect_once(db, serving=None, *, shadow=False, clock=None):
+    """Pin the scheduled slot *before* I/O. A slow response cannot move the goalpost."""
+    if serving is None:
+        if shadow:
+            raise ValueError("Shadow collection requires issuance")
+        return poll(db)
+    from src.operations import issue_next, now
+    clock = clock or now
+    scheduled = utc(clock()).ceil(SLOT)
+    stage = "poll"
+    try:
+        result = poll(db)
+        stage = "registry"
+        key, _, bundle = serving()
+        stage = "issue"
+        result["forecast"] = issue_next(db, key, bundle, clock=clock, scheduled=scheduled,
+                                        shadow=shadow)
+        return result
+    except Exception as exc:
+        if shadow:
+            observed = utc(clock())
+            if observed > scheduled:
+                stage = "late_" + stage
+            # Do not persist exception messages: they can include local paths or credentials.
+            with db:
+                db.execute("INSERT OR IGNORE INTO shadow_failures VALUES (?,?,?,?)",
+                           (scheduled.value, observed.value, stage, type(exc).__name__))
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--loop", action="store_true", help="Repeat at :25 and :55 UTC")
     parser.add_argument("--issue", action="store_true", help="Also record the next boundary forecast")
+    parser.add_argument("--shadow", action="store_true",
+                        help="After serving, record a separate challenger (requires --issue)")
     args = parser.parse_args()
+    if args.shadow and not args.issue:
+        parser.error("--shadow requires --issue")
+    serving = None
     if args.issue:
-        from src.operations import issue_next
-        from src.models.registry import load
-        key, _, bundle = load()
+        from src.models.registry import current
+        serving = current
     with closing(connect()) as db:
         while True:
             try:
-                result = poll(db)
-                if args.issue:
-                    result["forecast"] = issue_next(db, key, bundle)
+                result = collect_once(db, serving, shadow=args.shadow)
                 print(json.dumps(result), flush=True)
-            except (requests.RequestException, ValueError) as error:
+            except (requests.RequestException, ValueError, OSError, RuntimeError) as error:
                 if not args.loop:
                     raise
                 logging.warning("Poll/forecast skipped: %s", error)

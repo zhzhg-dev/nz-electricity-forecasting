@@ -4,6 +4,28 @@ How accurately can you forecast the Upper North Island's next electricity demand
 
 [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
+## When the newest meter readings are missing
+
+At a six-hour lead, hiding the last 150 minutes of demand changes which model
+is useful. The table compares **16,008 identical targets** from January–November
+2026. Values are mean absolute error in MW; lower is better.
+
+| Available history | Current rule | CatBoost median | Gated mix | N-HiTS | PatchTST |
+|---|---:|---:|---:|---:|---:|
+| Latest period present | 37.79 | 40.56 | 39.75 | 36.79 | 37.92 |
+| Latest five periods hidden | 72.95 | 42.67 | 41.85 | 38.18 | 39.56 |
+
+The current rule switches from a neural/tree blend to a seasonal median.
+The multi-rate network was the best delayed point forecast in this comparison.
+The separate **shadow** API returns seven CatBoost quantiles and a high-load
+probability. Its 90% interval covered 90.1% of delayed targets but only 77.8%
+at high demand. These are retrospective simulations, not live improvements.
+No candidate automatically replaces the current rule.
+
+[Explore delayed forecasts](https://nz-electricity-forecasting.streamlit.app/?view=studies&study=v4) ·
+[Methods and reproduction](docs/v4.md) · [Chronos-2 and weather](docs/v4_chronos.md) ·
+[Warning thresholds](docs/v4_events.md) · [Prospective tracking](docs/PRODUCTION_MONITORING.md)
+
 ## Field studies · what survives outside the original replay?
 
 Select **Field studies** in the dashboard. The experiments below are retrospective and use different comparison groups. They do not replace the locked November result.

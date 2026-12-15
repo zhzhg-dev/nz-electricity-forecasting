@@ -1,0 +1,58 @@
+{
+  "version": "8e9e9f69b8905e4337e479e031e7d7c76cfc58396882673d33cada8dd208eb90",
+  "training": {
+    "calibration_until": "2026-01-01",
+    "fit_seconds": 157.84630069999912,
+    "params": {
+      "depth": 7,
+      "l2_leaf_reg": 3.2472221561251624,
+      "learning_rate": 0.17769394416767506,
+      "random_strength": 0.3542939412303513
+    },
+    "pilot_sha256": "52925b224cce5c37b1e62888f166354aed76400fee33dba9c7ce56e9aae610a1",
+    "pilot_trials": 60,
+    "quantiles": "0.05,0.1,0.25,0.5,0.75,0.9,0.95",
+    "samples": [
+      123831,
+      28972,
+      29300,
+      5885
+    ],
+    "seed": 7642,
+    "threshold": 1836,
+    "train_until": "2025-01-01"
+  },
+  "runtime": {
+    "catboost": "1.2.8",
+    "holidays": "0.77",
+    "joblib": "1.5.2",
+    "numpy": "2.3.2",
+    "pandas": "2.3.1",
+    "scikit-learn": "1.7.1",
+    "scipy": "1.18.0"
+  },
+  "offsets": {
+    "1": 23.190124297606417,
+    "2": 23.721799286251326,
+    "12": 29.3226970584235,
+    "48": 36.330870931107256
+  },
+  "reference_sha256": "8996003e0e32868b3a7e35abdffd36845e5ea4fc34ef215579a85f17025c10a0",
+  "rows": 512016,
+  "cases_sha256": "38afef431cb2ff1484e956a7cac9c3c1b889193fff961b59845dcbcc30480155",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "platform": "Windows",
+  "python": "3.12.14",
+  "stack": {
+    "cat": 0.6722709559243524,
+    "net": 0.32772904407564774,
+    "ramp": 3.675014027865612e-17,
+    "seasonal": 0.0
+  },
+  "performance": {
+    "verified_deserialization_seconds": 0.0484403000009479,
+    "warm_requests": 50,
+    "warm_median_ms": 46.72895000112476,
+    "warm_p95_ms": 48.758474998794554
+  }
+}

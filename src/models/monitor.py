@@ -100,8 +100,12 @@ def live(db, when):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["live", "winter-2027", "replay"], default="replay")
+    parser.add_argument("--mode", choices=["live", "shadow", "winter-2027", "replay"], default="replay")
+    parser.add_argument("--as-of", help="Shadow cutoff with explicit timezone (defaults to now)")
+    parser.add_argument("--days", type=int, help="Shadow issue window, 1–366 UTC days (default 30)")
     args = parser.parse_args()
+    if args.mode != "shadow" and (args.as_of is not None or args.days is not None):
+        parser.error("--as-of and --days require --mode shadow")
     if args.mode == "replay":
         run()
     else:
@@ -109,5 +113,12 @@ if __name__ == "__main__":
             now = pd.Timestamp.now(tz="UTC")
             if args.mode == "live":
                 print(json.dumps(live(db, now), indent=2))
+            elif args.mode == "shadow":
+                from src.shadow import shadow_report
+                cutoff = utc(args.as_of) if args.as_of is not None else now
+                if cutoff > now:
+                    parser.error("--as-of cannot be in the future")
+                report = shadow_report(db, cutoff, 30 if args.days is None else args.days)
+                print(json.dumps(report, indent=2, allow_nan=False))
             else:
                 print(score_winter(db, now).to_csv(index=False))

@@ -1,0 +1,3 @@
+# Optional CPU challengers. No changes to serving dependencies.
+-r requirements-deep.txt
+optuna==4.5.0

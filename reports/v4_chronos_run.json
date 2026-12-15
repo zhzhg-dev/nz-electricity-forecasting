@@ -1,0 +1,181 @@
+{
+  "model": "amazon/chronos-2",
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "weights_sha256": {
+    "config.json": "ef1143bfdc9c0376d9a056eefca46cb4b1ec3d0ffacd541ff56feb40fb708031",
+    "model.safetensors": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"
+  },
+  "python": "3.12.14",
+  "device": "cpu",
+  "threads": 6,
+  "single_request": {
+    "first_ms": 277.246,
+    "warm_ms": [
+      179.66,
+      217.664,
+      242.005,
+      329.346,
+      637.867,
+      301.949,
+      358.301,
+      202.607,
+      200.791,
+      276.91
+    ]
+  },
+  "quantiles": {
+    "lower_mw": 0.05,
+    "p10": 0.1,
+    "p25": 0.25,
+    "chronos_mw": 0.5,
+    "p75": 0.75,
+    "p90": 0.9,
+    "upper_mw": 0.95
+  },
+  "batch_size": 32,
+  "load_seconds": 0.457,
+  "timings": [
+    {
+      "variant": "demand",
+      "context_days": 28,
+      "delay_slots": 0,
+      "inference_seconds": 16.798,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 28,
+      "delay_slots": 1,
+      "inference_seconds": 15.472,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 28,
+      "delay_slots": 5,
+      "inference_seconds": 13.953,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 28,
+      "delay_slots": 7,
+      "inference_seconds": 13.803,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 7,
+      "delay_slots": 0,
+      "inference_seconds": 4.208,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 56,
+      "delay_slots": 0,
+      "inference_seconds": 25.263,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 14,
+      "delay_slots": 0,
+      "inference_seconds": 7.274,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 14,
+      "delay_slots": 1,
+      "inference_seconds": 7.086,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 14,
+      "delay_slots": 5,
+      "inference_seconds": 7.277,
+      "crossings": 0
+    },
+    {
+      "variant": "demand",
+      "context_days": 14,
+      "delay_slots": 7,
+      "inference_seconds": 7.237,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar",
+      "context_days": 14,
+      "delay_slots": 0,
+      "inference_seconds": 21.797,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar",
+      "context_days": 14,
+      "delay_slots": 1,
+      "inference_seconds": 22.224,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar",
+      "context_days": 14,
+      "delay_slots": 5,
+      "inference_seconds": 21.954,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar",
+      "context_days": 14,
+      "delay_slots": 7,
+      "inference_seconds": 22.64,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar_weather",
+      "context_days": 14,
+      "delay_slots": 0,
+      "inference_seconds": 28.703,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar_weather",
+      "context_days": 14,
+      "delay_slots": 1,
+      "inference_seconds": 28.221,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar_weather",
+      "context_days": 14,
+      "delay_slots": 5,
+      "inference_seconds": 28.085,
+      "crossings": 0
+    },
+    {
+      "variant": "calendar_weather",
+      "context_days": 14,
+      "delay_slots": 7,
+      "inference_seconds": 28.583,
+      "crossings": 0
+    }
+  ],
+  "versions": {
+    "torch": "2.10.0",
+    "chronos-forecasting": "2.2.2",
+    "transformers": "4.57.6",
+    "numpy": "2.3.2",
+    "pandas": "2.3.1",
+    "holidays": "0.77"
+  },
+  "sha256": {
+    "forward_predictions.csv.gz": "8996003e0e32868b3a7e35abdffd36845e5ea4fc34ef215579a85f17025c10a0",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "v4_chronos_predictions.csv.gz": "a08ffec441191a5b92cf1097f1f67739641760f366b075d07ad4f827f3b94263"
+  }
+}

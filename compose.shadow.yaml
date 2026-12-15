@@ -1,0 +1,31 @@
+# Overlay for compose.yaml. Use a distinct project name (see PRODUCTION_MONITORING.md).
+services:
+  api:
+    image: nz-uni-shadow:local
+    build:
+      context: .
+      dockerfile: Dockerfile.shadow
+    volumes:
+      - shadow_registry:/opt/uni/data/interim/shadow_registry:ro
+  collector:
+    image: nz-uni-shadow:local
+    pull_policy: never
+    command: ["python", "-m", "src.ingestion.vintages", "--loop", "--issue", "--shadow"]
+    volumes:
+      - shadow_registry:/opt/uni/data/interim/shadow_registry:ro
+  shadow-trainer:
+    image: nz-uni-shadow:local
+    pull_policy: never
+    profiles: [training]
+    command: ["python", "-m", "src.v4.train", "--trials", "60"]
+    network_mode: none
+    read_only: true
+    tmpfs: ["/tmp"]
+    healthcheck:
+      disable: true
+    volumes:
+      - shadow_registry:/opt/uni/data/interim/shadow_registry
+      - shadow_reports:/opt/uni/reports
+volumes:
+  shadow_registry:
+  shadow_reports:

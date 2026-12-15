@@ -1,0 +1,4 @@
+-r requirements-api.txt
+catboost==1.2.8
+optuna==4.5.0
+mlflow-skinny==3.6.0

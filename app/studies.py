@@ -7,6 +7,7 @@ import streamlit as st
 
 from app.demand_replay import horizon_label
 from app.interface import TEAL, OCHRE, SLATE, plot
+from app import v4_view
 
 DOCS = "https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/"
 
@@ -152,7 +153,11 @@ def delay(path):
 
 
 def show_studies(root):
-    panels = {"Winter peak": (winter, "operations"), "Archived weather": (weather, "annual_weather"),
+    panels = {"Winter peak": (winter, "operations"),
+              "Delay-aware forecasts": (v4_view.delay, "v4"),
+              "Chronos-2": (v4_view.sample, "v4_chronos"),
+              "Peak warnings": (v4_view.events, "v4_events"),
+              "Archived weather": (weather, "annual_weather"),
               "Three price nodes": (nodes, "nodal_study"), "Deep learning": (deep, "deep_study"),
               "Delay & drift": (delay, "lag_study")}
     if "study" not in st.session_state:

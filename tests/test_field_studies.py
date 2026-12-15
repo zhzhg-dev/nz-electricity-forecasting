@@ -10,6 +10,10 @@ def test_studies_runs_all_offline_views():
         app.selectbox[0].set_value(panel).run()
         assert not app.exception and len(app.get("plotly_chart")) == 1
         assert len(app.dataframe[0].value) >= 3
+        if panel in ("Delay-aware forecasts", "Chronos-2", "Peak warnings"):
+            app.selectbox[1].set_value(24).run()
+            app.selectbox[2].set_value("Nov 2026" if panel == "Delay-aware forecasts" else 0).run()
+            assert not app.exception and len(app.get("plotly_chart")) == 1
         if panel == "Archived weather":
             app.selectbox[1].set_value(24).run()
             app.selectbox[2].set_value(12).run()

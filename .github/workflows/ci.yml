@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -r requirements-api.txt
+      - run: python -m pip install -r requirements-v4.txt
       - run: python -m pytest -q
       - name: Refit the forward study offline and reconcile all reported periods
         run: |
@@ -67,6 +67,32 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install -r requirements-deep.txt
-      - run: python -m pytest -q tests/test_deep_study.py
+      - run: python -m pip install -r requirements-v4-deep.txt
+      - run: python -m pytest -q tests/test_deep_study.py tests/test_v4_deep*.py
       - run: python -m src.models.deep_study
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_FILE: compose.yaml:compose.shadow.yaml
+      COMPOSE_PROJECT_NAME: nz-uni-shadow
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: docker compose build api
+      - name: Build an isolated test candidate with a short search, then verify and activate
+        shell: bash
+        run: |
+          docker compose run --rm shadow-trainer python -m src.v4.train --trials 2 | tee /tmp/training.log
+          candidate_id=$(awk '/^Staged shadow: [a-f0-9]+$/ {print $3}' /tmp/training.log)
+          docker compose run --rm shadow-trainer python -m src.v4.release --activate "$candidate_id"
+      - run: docker compose up -d --no-build --wait --wait-timeout 120 api
+      - name: Exercise the optional service without starting a real collector
+        run: |
+          docker compose exec -T api python -m src.v4.probe
+          curl --fail http://127.0.0.1:8000/v2/shadow
+      - if: failure()
+        run: docker compose logs api
+      - if: always()
+        run: docker compose down
