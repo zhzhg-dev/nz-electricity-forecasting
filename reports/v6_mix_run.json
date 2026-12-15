@@ -1,0 +1,30 @@
+{
+  "experts": [
+    "weather",
+    "v4",
+    "profile"
+  ],
+  "eta": 2.0,
+  "shrink": 0.1,
+  "days": 60,
+  "label_buffer_days": 7,
+  "issue_margin_minutes": 5,
+  "threshold_mw": 1836.0,
+  "cutoff": 0.2,
+  "delay_slots": 5,
+  "horizon_hours": 6,
+  "bootstrap": {
+    "seed": 20261214,
+    "days": 7,
+    "draws": 2000
+  },
+  "runtime": {
+    "pandas": "2.3.1",
+    "numpy": "2.3.2"
+  },
+  "sha256": {
+    "v5_weather_predictions.csv.gz": "8c30e35e412af079297c4fa13e2ce9bf645b5cf295a7ddb272de15ba17719b6b",
+    "v5_primary.csv.gz": "2f03bfcfc645bd5c49247557642c759e15411e6edd77c99bb792ab5b1cdf12da",
+    "v6_mix_predictions.csv.gz": "c03339d2997acaa836d70a583cf56f81c1404a1c2d83793b5f87ebb95c8eb76b"
+  }
+}

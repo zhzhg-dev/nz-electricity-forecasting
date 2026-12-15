@@ -73,10 +73,12 @@ def advisory(loads, cutoff):
     return result
 
 
-def observe(db, fetch, clock=now):
+def observe(db, fetch, clock=now, *, expected_issue=None):
     """One boundary, at most one issuance. Failed attempts remain visible on retry."""
     started = utc(clock())
     issue = started.ceil(SLOT)
+    if expected_issue is not None and (issue != utc(expected_issue) or started >= issue):
+        return dict(issue_utc=utc(expected_issue).isoformat(), status="missed", reason="woke_late")
     key = issue.value
 
     def note(state, reason, finished):
@@ -210,9 +212,16 @@ def score(db, mature):
         f = pd.DataFrame(rows)
         high = f.actual >= PEAK
         hit = f.actual.between(f.p05, f.p95)
+        warning = f.risk >= .20
+        fp, fn = int((warning & ~high).sum()), int((~warning & high).sum())
+        seasonal = f.seasonal_mw >= PEAK
         summaries.append(dict(version=version, tail_slots=tail, n=len(f),
                               median_mae_mw=float((f.actual-f.p50).abs().mean()),
                               seasonal_mae_mw=float((f.actual-f.seasonal_mw).abs().mean()),
+                              brier=float(((f.risk-high.astype(float))**2).mean()),
+                              warning_threshold=.20, false_periods=fp, missed_periods=fn,
+                              warning_loss_4_to_1=fp+4*fn,
+                              seasonal_loss_4_to_1=int((seasonal & ~high).sum()+4*(~seasonal & high).sum()),
                               coverage=float(hit.mean()), high_n=int(high.sum()),
                               high_coverage=float(hit[high].mean()) if high.any() else None))
     return dict(paired=paired, paired_fraction=paired/len(mature), by_version=summaries)

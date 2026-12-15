@@ -4,6 +4,18 @@ A 24-hour demand outlook for New Zealand's Upper North Island. Inspect the most 
 
 [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
+## V6 · do better forecasts change decisions?
+
+| Question | Evidence from 16,008 matched half-hours, Jan–Nov 2026 |
+|---|---|
+| [Which peaks were missed?](https://nz-electricity-forecasting.streamlit.app/?view=warnings) | At six hours with a 150-minute data gap, the dynamic probability blend and weather specialist both caught **121/141** event starts. One fewer missed half-hour cost three extra false alerts. [Evaluation](docs/v6_mix.md) |
+| [Do errors coincide with high prices?](https://nz-electricity-forecasting.streamlit.app/?view=exposure) | Forecast temperature reduced gross price-weighted mismatch by **9.35%** against the no-weather specialist. A synthetic 1% load share at Ōtāhuhu, not realised savings. [Assumptions](docs/v6_exposure.md) |
+
+These are historical replays, not live results. The separate [30-day prospective
+trial](docs/v6.md) fixes its calendar and model hashes before the first issue,
+keeps outages in the denominator and waits seven days after target end before
+scoring. The public app has no access to the private trial ledger.
+
 ## Run locally, move the ledger later
 
 The same CPU inference code runs on a laptop and a single Linux VM. No hosted

@@ -22,7 +22,7 @@ from app.demand_replay import local_stamp, show_replay  # noqa: E402
 from app.forward_view import show_forward, show_price_audit  # noqa: E402
 from app import studies, v4_view  # noqa: E402
 from app.interface import BAND, INK, OCHRE, SLATE, TEAL, plot  # noqa: E402
-from app.workspace import shell  # noqa: E402
+from app.navigation import shell  # noqa: E402
 
 
 st.set_page_config(page_title="NZ Electricity | Outlook and risk", layout="wide")
@@ -81,10 +81,18 @@ def show_studies(root):
 
 
 view = shell()
+if view in ("Warnings", "Exposure"):
+    from app.decisions import show
+    show(ROOT, view)
+    st.stop()
 if view in ("Outlook", "Network", "Weather", "Storage", "Service"):
     from app import desk, v5_network, v5_storage, v5_weather
     page = {"Outlook": desk.show, "Network": v5_network.show, "Weather": v5_weather.show,
             "Storage": v5_storage.show, "Service": desk.service}
+    if view == "Service":
+        from app.decisions import local_trial
+        if local_trial():
+            st.stop()
     page[view](ROOT)
     st.stop()
 if view == "Field studies":

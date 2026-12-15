@@ -1,0 +1,19 @@
+{
+  "node": "OTA2201",
+  "share": 0.01,
+  "period_minutes": 30,
+  "horizon_hours": 6,
+  "tail_slots": 5,
+  "mode": "retrospective_absolute_mismatch",
+  "primary": "weather minus dry",
+  "top_price_periods": 161,
+  "block_days": 7,
+  "resamples": 2000,
+  "seed": 20261214,
+  "sha256": {
+    "nodal_replay.csv.gz": "536565dc48e6357e4579d79d67c1b8bd5914a933618823bf4be823491211876a",
+    "v5_primary.csv.gz": "2f03bfcfc645bd5c49247557642c759e15411e6edd77c99bb792ab5b1cdf12da",
+    "v5_weather_predictions.csv.gz": "8c30e35e412af079297c4fa13e2ce9bf645b5cf295a7ddb272de15ba17719b6b",
+    "v6_exposure_predictions.csv.gz": "0d03f75eb850cd979b9c47c90380996cc0fba22a5afea52e75dcffcd4d8b26f8"
+  }
+}

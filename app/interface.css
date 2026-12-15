@@ -55,7 +55,7 @@
   background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32' fill='none'%3E%3Cpath stroke='%23007568' stroke-width='2.75' stroke-linecap='round' d='M2 19 Q7 19 11 11 T20 3 M3 25 Q11 25 16 14 T29 3 M11 29 Q19 29 24 18 T37 7 M20 29 Q25 29 29 21 T38 13'/%3E%3C/svg%3E");
 }
 .st-key-masthead :is([data-testid="stElementContainer"],[data-testid="stRadio"]) {width:100%;}
-.st-key-masthead [role="radiogroup"] {gap: clamp(1.1rem, 2.4vw, 2.3rem); justify-content:flex-end; margin:0;}
+.st-key-masthead [role="radiogroup"] {gap: clamp(.75rem, 1.75vw, 2rem); justify-content:flex-end; margin:0;}
 .st-key-masthead [role="radiogroup"] label {
   position:relative; display:flex; align-items:center; min-height: 3.8rem;
   cursor:pointer; margin:0; padding:0; white-space:nowrap; border-bottom:2px solid transparent;
@@ -157,7 +157,7 @@
 }
 @media (max-width: 535px) {
   .st-key-masthead [role="radiogroup"] {
-    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 .4rem; padding:0;
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0 .2rem; padding:0;
   }
   .st-key-masthead [role="radiogroup"] label {min-height:2.6rem; justify-content:center;}
   .st-key-masthead [role="radiogroup"] label p {font-size:.8rem;}

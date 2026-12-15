@@ -1,0 +1,271 @@
+"""V6 decision replays. The cloud UI reads fixed results, not training packages."""
+import json
+from pathlib import Path
+import sqlite3
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from app.interface import INK, OCHRE, SLATE, TEAL, plot
+
+DOCS = "https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/"
+NAMES = {"weather":"With weather", "dynamic":"Dynamic mix", "equal":"Equal mix",
+         "profile":"V5 profile", "v4":"V4 CatBoost", "dry":"Without weather",
+         "nhits":"N-HiTS", "seasonal":"Seasonal"}
+PERIODS = ["Jan–Nov 2026","Winter 2026"]
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def read(path: Path, modified: int):
+    frame = pd.read_csv(path, float_precision="round_trip")
+    stamp = pd.to_datetime(frame.target_start_utc, utc=True).dt.tz_convert("Pacific/Auckland")
+    frame["day"] = stamp.dt.date
+    frame["clock"] = stamp.dt.strftime("%H:%M %Z")
+    return frame
+
+
+def layout(fig, units):
+    fig.update_layout(height=325, margin=dict(l=0,r=14,t=68,b=0), hovermode="x unified",
+                      legend=dict(orientation="h",x=0,y=1.04,yanchor="bottom"),
+                      yaxis_title=units)
+    return fig
+
+
+def slice_period(f, period):
+    if period == PERIODS[1]:
+        return f[f.day.map(lambda t: t.month in (6,7,8))].copy()
+    return f.copy()
+
+
+def warnings_table(f, cutoff):
+    rows = []
+    for model in ("weather","dynamic","equal","profile","v4"):
+        alert = f["risk_"+model] >= cutoff
+        missed = int((~alert & f.high).sum())
+        false = int((alert & ~f.high).sum())
+        rows.append({"Model":NAMES[model], "Starts caught":f"{(f.start & alert).sum()} / {f.start.sum()}",
+                     "False":false,"Missed":missed,"Alerts":int(alert.sum()),"4:1 loss":missed*4+false,
+                     "Brier": round(((f["risk_"+model]-f.high.astype(float))**2).mean(),6)})
+    return pd.DataFrame(rows)
+
+
+def warning_trace(day, cutoff):
+    fig = go.Figure()
+    for key, color, dash in [("weather",SLATE,"dash"),("dynamic",TEAL,"solid")]:
+        fig.add_scatter(x=day.clock, y=day["risk_"+key]*100, mode="lines", name=NAMES[key],
+                        line=dict(color=color,dash=dash,width=2.4), hovertemplate="%{y:.1f}%")
+    for caught, name, color, symbol in [(True,"Start caught",INK,"circle"),
+                                        (False,"Start missed",OCHRE,"x")]:
+        points = day[day.start & ((day.risk_dynamic>=cutoff)==caught)]
+        if not points.empty:
+            fig.add_scatter(x=points.clock, y=100*points.risk_dynamic, name=name, mode="markers",
+                            marker=dict(size=11,color=color,symbol=symbol), customdata=points.actual_mw,
+                            hovertemplate="%{customdata:,.0f} MW")
+    fig.add_hline(y=100*cutoff,line=dict(color=OCHRE,width=1.3,dash="dot"))
+    ticks = day.clock.iloc[::8]
+    fig.update_xaxes(type="category", tickvals=ticks,ticktext=ticks.str[:5])
+    fig.update_yaxes(range=[-3,104])
+    return layout(fig,"High-load probability (%)")
+
+
+def warning_panel(f, scores, controls):
+    days = list(f.day.unique())
+    default = f.loc[f.start & (f.risk_dynamic < .2), "day"].iloc[0]
+    day = controls[1].selectbox("Inspect day · NZ", days, index=days.index(default),
+                                format_func=lambda d:d.strftime("%d %b %Y"))
+    level = controls[2].selectbox("Warn at", [10,20,30,50], index=1,format_func=lambda n:f"{n}%")
+    cutoff = level/100
+    frame = f[f.day==day]
+    alert = frame.risk_dynamic >= cutoff
+    starts = int(frame.start.sum())
+    caught = f"{(alert & frame.start).sum()} / {starts}" if starts else "None"
+    weight = f"{frame.w_weather.min():.0%}"
+    if weight != f"{frame.w_weather.max():.0%}":
+        weight += f" – {frame.w_weather.max():.0%}"
+    with st.container(key="forecaststrip"):
+        left, right = st.columns([3.4,1], gap="large")
+        with left:
+            plot(warning_trace(frame,cutoff))
+            st.caption("Markers show the first half-hour at or above 1,836 MW. "
+                       "The dotted line is your warning threshold. Times are local.")
+        right.html(f"""<aside class="peak-note">
+            <span>Dynamic mix · {day:%d %b}</span>
+            <strong>{caught}</strong>
+            <span>{"High-load starts caught" if starts else "No high-load starts"}</span>
+            <dl><dt>False half-hour alerts</dt><dd>{(alert & ~frame.high).sum()}</dd>
+            <dt>Missed high periods</dt><dd>{(~alert & frame.high).sum()}</dd>
+            <dt>Weather weight</dt><dd>{weight}</dd>
+            </dl></aside>""")
+    st.header(f"{len(f):,} half-hours in this window", anchor=False)
+    diff = (f.risk_dynamic >= cutoff) != (f.risk_weather >= cutoff)
+    st.write(f"At {level}%, the dynamic mix and weather specialist differ on **{diff.sum():,}** "
+             f"half-hours, including **{(diff & f.start).sum()}** episode starts.")
+    st.dataframe(warnings_table(f,cutoff), use_container_width=True, hide_index=True)
+    m = scores.loc["dynamic"]
+    st.caption("Loss counts one unit per false warning and four per missed half-hour. "
+               "Brier measures probability error, independent of the threshold. Lower is better.")
+    st.write(f"Dynamic minus weather Brier: **{m.delta_brier:+.6f}** "
+             f"(paired 95% block interval {m.brier_lo:+.6f} to {m.brier_hi:+.6f}). "
+             "The replay does not justify replacing the weather reference.")
+    f["dynamic_alert"] = f.risk_dynamic >= cutoff
+    f["weather_alert"] = f.risk_weather >= cutoff
+    f["cutoff_probability"] = cutoff
+    with st.expander("Inspect changed decisions"):
+        columns = ["day","clock","actual_mw","risk_weather","risk_dynamic","start"]
+        st.dataframe(f.loc[diff,columns], hide_index=True,use_container_width=True)
+        st.caption("The dynamic mix updates daily from 60 days of scores with a 7-day label delay. "
+                   "The initial date on the chart illustrates a missed start at the fixed 20% rule. "
+                   "Threshold changes are exploratory.")
+    return f
+
+
+def exposure_trace(f, scale):
+    daily = f.groupby("day")[["weather_nzd","dry_nzd"]].sum()*scale
+    delta = (daily.weather_nzd-daily.dry_nzd).cumsum()
+    fig = go.Figure()
+    fig.add_scatter(x=daily.index, y=delta, name="Cumulative difference", mode="lines",
+                    line=dict(color=TEAL,width=2.5), fill="tozeroy",fillcolor="rgba(0,117,104,.08)",
+                    customdata=daily.to_numpy(),
+                    hovertemplate="Difference %{y:,.0f}<br>Weather %{customdata[0]:,.0f}"
+                                  "<br>Without %{customdata[1]:,.0f}<extra></extra>")
+    fig.add_hline(y=0,line=dict(color=SLATE,width=1))
+    fig.update_xaxes(nticks=7,tickformat="%d %b")
+    fig.update_yaxes(tickformat=",.0f")
+    fig.update_layout(showlegend=False)
+    return layout(fig,"Cumulative difference (NZ$)")
+
+
+def sensitivity(f, scale):
+    difference = (f.weather_nzd-f.dry_nzd)*scale
+    daily = difference.groupby(f.day).sum()
+    return dict(best=daily.idxmin(), without_day=daily.sum()-daily.min(),
+                without_extremes=difference[~f.top_1pct].sum(),
+                better=int((daily<0).sum()), days=len(daily))
+
+
+def exposure_panel(f, scores, controls):
+    share = controls[1].selectbox("Synthetic load share", [.1,.5,1.,2.,5.], index=2,
+                                  format_func=lambda n:f"{n:g}%")
+    ref = controls[2].selectbox("Inspect largest errors", ["weather","dry","nhits","profile","v4","seasonal"],
+                                format_func=NAMES.get)
+    wet, dry = scores.loc["weather"],scores.loc["dry"]
+    delta = wet.delta_vs_dry_nzd*share
+    st.caption("With weather minus without weather. Below zero means a smaller mismatch. "
+               "The price is known only after the forecast.")
+    with st.container(key="forecaststrip"):
+        left,right = st.columns([3.4,1],gap="large")
+        with left:
+            plot(exposure_trace(f,share))
+        right.html(f"""<aside class="peak-note">
+            <span>Change in gross exposure</span>
+            <strong>{delta/(dry.exposure_nzd*share):+.2%}</strong>
+            <span>NZ$ {delta:+,.0f}</span>
+            <dl><dt>With weather</dt><dd>NZ$ {wet.exposure_nzd*share:,.0f}</dd>
+            <dt>Without weather</dt><dd>NZ$ {dry.exposure_nzd*share:,.0f}</dd>
+            <dt>Matched half-hours</dt><dd>{int(wet.matched):,} / {int(wet.scheduled):,}</dd></dl>
+            </aside>""")
+    st.write(f"Paired 95% block interval for the difference: **NZD {wet.lo_nzd*share:+,.0f} "
+             f"to {wet.hi_nzd*share:+,.0f}**. This is not a bill, profit or realised savings.")
+    st.caption("Absolute MW error × 0.5 hours × load share × absolute Ōtāhuhu final price. "
+               "Changing the share scales the proxy; it does not simulate an actual customer.")
+    check = sensitivity(f,share)
+    with st.expander("Does the result depend on one day?"):
+        st.write(f"Weather reduced the proxy on {check['better']} of {check['days']} days. "
+                 f"Removing its strongest day ({check['best']:%d %b}) leaves a difference "
+                 f"of NZD {check['without_day']:+,.0f}. Separately, excluding all periods "
+                 "ranked in the top 1% by absolute price across January–November leaves "
+                 f"NZD {check['without_extremes']:+,.0f}. These are exploratory checks.")
+    compare = pd.DataFrame({"Model":[NAMES[k] for k in scores.index],
+                            "UNI MAE (MW)":scores.mae_mw.round(2),
+                            "Mismatch (MWh)":(scores.abs_mwh*share).round(1),
+                            "Gross exposure (NZ$)":(scores.exposure_nzd*share).round(),
+                            "NZ$ / MWh served":scores.nzd_per_mwh.round(3)})
+    st.dataframe(compare, use_container_width=True,hide_index=True)
+    st.header(f"Largest contributions: {NAMES[ref]}",anchor=False)
+    for k in scores.index:
+        f[k+"_nzd"] *= share
+    f["portfolio_share_pct"] = share
+    field = ref+"_nzd"
+    worst = f.nlargest(10,field)[["day","clock","actual_mw",ref+"_mw","price_nzd_mwh",field]]
+    st.dataframe(worst.rename(columns={"day":"NZ date","clock":"Start","actual_mw":"Actual (MW)",
+                 ref+"_mw":"Forecast (MW)","price_nzd_mwh":"NZ$ / MWh",field:"Exposure (NZ$)"}).round(2),
+                 use_container_width=True, hide_index=True)
+    return f
+
+
+def show(root, view):
+    warnings = view == "Warnings"
+    study = "v6_mix" if warnings else "v6_exposure"
+    st.title("High-load warnings" if warnings else "Price-weighted forecast error", anchor=False)
+    st.caption("Historical UNI replay · Six hours ahead · 150 minutes of unavailable readings · "
+               "Weather availability assumes an eight-hour release lag.")
+    path = root/"reports"/f"{study}_predictions.csv.gz"
+    if not path.exists() or not path.with_name(study+".csv").exists():
+        st.error("This replay is unavailable. Restore both the summary and period ledger.")
+        return
+    frame = read(path, path.stat().st_mtime_ns)
+    summary = pd.read_csv(path.with_name(study+".csv"))
+    controls = st.columns(3)
+    window = controls[0].selectbox("Evaluation window",PERIODS)
+    f = slice_period(frame,window)
+    scores = summary.loc[summary.period==window].set_index("model")
+    body = warning_panel if warnings else exposure_panel
+    data = body(f,scores,controls)
+    st.download_button("Download selected window",data.to_csv(index=False).encode("utf8"),
+                       f"UNI-{view.lower()}-{len(data)}.csv",mime="text/csv")
+    st.markdown(f"[Methods, release assumptions and limits]({DOCS}{study}.md)")
+
+
+def local_trial():
+    """Only expose the extra panel on the private operator's host."""
+    from src.v6 import trial
+    if not (trial.ROOT/"plan.json").is_file():
+        return
+    if st.toggle("View original V5 ledger",value=False):
+        return False
+    st.title("30-day field trial",anchor=False)
+    try:
+        result = trial.status(trial.ROOT)
+    except (OSError, ValueError, KeyError, sqlite3.Error):
+        st.error("Trial data unavailable. Verify the private state directory.")
+        return True
+
+    def local(key):
+        stamp = result.get(key)
+        if not stamp:
+            return "Not received"
+        return pd.Timestamp(stamp).tz_convert("Pacific/Auckland").strftime("%d %b %Y, %H:%M %Z")
+
+    d = result["delivery"]
+    active = "Collector active" if result["writer_active"] else "Collector inactive"
+    phase = {"field":"Issuance", "follow_up":"Outcome collection", "finished":"Ended"}[result["phase"]]
+    st.caption(f"{active} · {phase} · Private local ledger · Release on hold")
+    left,right = st.columns(2)
+    left.metric("Latest receipt",local("last_receipt_utc"))
+    right.metric("Last reading ended",local("last_reading_end_utc"))
+    age = result["reading_age_minutes"]
+    if age is not None:
+        note = f"At this check the last completed reading was {age:,.0f} minutes old."
+        if age > 360:
+            st.warning(note+" No new profile is possible without fresher readings.")
+        else:
+            st.caption(note+" Usability is assessed at each issue boundary.")
+    st.header(f"{d['scheduled']:,} of {result['planned']:,} boundaries due",anchor=False)
+    st.progress(d["scheduled"]/result["planned"])
+    st.write(f"**{d['eligible']:,}** eligible · **{d['review']:,}** in review · "
+             f"**{d['undelivered']:,}** undelivered · **{d['no_attempt']:,}** without an attempt")
+    if result.get("last_attempt"):
+        a = result["last_attempt"]
+        st.caption(f"Latest attempt: {a['state']} ({a['reason'].replace('_',' ')}).")
+    st.caption(f"First issue {local('first_issue_utc')}. Last issue {local('last_issue_utc')}. "
+               f"Final label lock {local('lock_utc')}. No forecasts are backfilled.")
+    st.header("Six-hour verification",anchor=False)
+    st.write(f"{result['paired']} paired out of {result['matured']} mature six-hour outcomes. "
+             "Only outcomes received by seven days after target end are used.")
+    if result.get("by_version"):
+        st.dataframe(pd.DataFrame(result["by_version"]),hide_index=True,use_container_width=True)
+    st.button("Refresh status")
+    st.download_button("Download trial status",json.dumps(result,indent=2),
+                       "trial-status.json",mime="application/json")
+    return True

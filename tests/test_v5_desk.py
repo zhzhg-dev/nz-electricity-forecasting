@@ -84,6 +84,12 @@ def test_issuance_immutable_and_matured_score(s,tmp_path):
         record(db, truth, lock, b"truth", "fixture")
         first = service.status(db,lock)
         assert first["matured"] == first["paired"] == 1
+        metric = first["by_version"][0]
+        forecast = service.latest(db, ISSUE)["forecasts"][12]
+        high = int(truth.iloc[0] >= profile.PEAK)
+        assert metric["brier"] == pytest.approx((forecast["risk"]-high)**2)
+        for warn, key in [(forecast["risk"] >= .2,"warning"),(forecast["seasonal_mw"] >= profile.PEAK,"seasonal")]:
+            assert metric[key+"_loss_4_to_1"] == (0 if warn == high else 4 if high else 1)
         record(db, truth+100, lock+SLOT, b"revised", "fixture")
         later = service.status(db,lock+SLOT)
         assert later["by_version"] == first["by_version"]

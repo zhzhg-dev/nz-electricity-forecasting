@@ -3,7 +3,8 @@ from pathlib import Path
 
 import streamlit as st
 
-AREAS = {"Outlook": "outlook", "Network": "network", "Weather": "weather",
+AREAS = {"Outlook": "outlook", "Warnings": "warnings", "Exposure": "exposure",
+         "Network": "network", "Weather": "weather",
          "Storage": "storage", "Service": "service", "Research": "research"}
 
 # Older research URLs retain their original meanings.

@@ -22,7 +22,7 @@ def _longest(flags):
     return max((sum(group) for flag, group in groupby(flags) if flag), default=0)
 
 
-def audit(db: sqlite3.Connection, when: pd.Timestamp, days: int = 7) -> dict:
+def audit(db: sqlite3.Connection, when: pd.Timestamp, days: int = 7, *, since=None) -> dict:
     """One outcome per due UTC boundary, not per retry. All rates are fractions.
 
     The last observed attempt explains a non-delivery; an issued row takes
@@ -34,7 +34,13 @@ def audit(db: sqlite3.Connection, when: pd.Timestamp, days: int = 7) -> dict:
     when = utc(when)
     end = when.floor(SLOT)
     size = pd.Timedelta(days=days) // SLOT
-    first = db.execute("SELECT min(issue) FROM attempts WHERE finished<=?", (when.value,)).fetchone()[0]
+    if since is not None:
+        # A prospectively locked plan includes early outages before the first receipt.
+        if utc(since).floor(SLOT) != utc(since):
+            raise ValueError("Unaligned first scheduled boundary")
+        first = utc(since).value
+    else:
+        first = db.execute("SELECT min(issue) FROM attempts WHERE finished<=?", (when.value,)).fetchone()[0]
     start = end + SLOT if first is None else max(pd.Timestamp(first, tz="UTC"), end-(size-1)*SLOT)
     grid = pd.date_range(start, end, freq=SLOT)
     due = len(grid)
