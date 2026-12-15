@@ -13,6 +13,7 @@ import requests
 from src.ingestion.emi import load_demand
 from src.ingestion.vintages import record
 from src.models.demand_v2 import SLOT, ZONE
+from src.runtime.state import writer
 from src.v5.service import DATABASE, now, observe, open_pilot, read_pilot, status
 
 URL = "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C"
@@ -54,6 +55,40 @@ def next_start(stamp):
     return (stamp+margin).floor(SLOT)+SLOT-margin
 
 
+def schedule(days):
+    start = next_start(now())
+    end = start+pd.Timedelta(days=days) if days is not None else None
+    while end is None or start < end:
+        stamp = now()
+        if stamp < start:
+            time.sleep((start-stamp).total_seconds())
+            continue
+        if stamp >= start.ceil(SLOT):
+            # Woke from suspend. Skip expired slots, but keep the current valid
+            # five-minute issuance window, even if we woke exactly at :25/:55.
+            logging.error("Missed scheduled boundary %s", start.ceil(SLOT))
+            start = stamp.floor(SLOT) + SLOT - pd.Timedelta(minutes=5)
+            continue
+        yield start
+        start += SLOT
+    time.sleep(max(0., ((end-SLOT).ceil(SLOT)-now()).total_seconds()))
+
+
+def collect(*, loop=False, days=None):
+    """At most one scheduler per local database. Never backfill missed boundaries."""
+    if days is not None and (not loop or not 1 <= days <= 365):
+        raise ValueError("Use 1–365 days with scheduled collection")
+    with writer(DATABASE), closing(open_pilot(DATABASE)) as db:
+        for _ in schedule(days) if loop else (None,):
+            try:
+                result = observe(db, ingest)
+                print(json.dumps(result), flush=True)
+            except (OSError, ValueError, RuntimeError) as exc:
+                if not loop:
+                    raise
+                logging.error("No forecast: %s",type(exc).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser()
     action = parser.add_mutually_exclusive_group()
@@ -70,24 +105,7 @@ def main():
         if args.check and (result["state"] not in ("ready","delayed") or result["alerts"]):
             raise SystemExit(1)
         return
-    with closing(open_pilot()) as db:
-        while True:
-            if args.loop:
-                stamp = now()
-                start = next_start(stamp)
-                time.sleep(max(0., (start-stamp).total_seconds()))
-                if now().ceil(SLOT) != (start+pd.Timedelta(minutes=5)):
-                    logging.error("Missed scheduled boundary")
-                    continue
-            try:
-                result = observe(db, ingest)
-                print(json.dumps(result), flush=True)
-            except (OSError, ValueError, RuntimeError) as exc:
-                if not args.loop:
-                    raise
-                logging.error("No forecast: %s",type(exc).__name__)
-            if not args.loop:
-                return
+    collect(loop=args.loop)
 
 
 if __name__ == "__main__":

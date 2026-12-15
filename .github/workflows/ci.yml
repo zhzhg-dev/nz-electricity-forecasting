@@ -51,6 +51,9 @@ jobs:
           python -m pip install -r requirements.txt
           python -m src.smoke
           python -m src.v5.smoke
+          docker compose exec -T api python -m src.runtime doctor
+          docker compose exec -T api python -m src.runtime rehearse --demo
+          curl --fail http://127.0.0.1:8000/v3/availability
           curl --fail http://127.0.0.1:8000/v3/readiness
           curl --fail http://127.0.0.1:8000/v1/monitor
       - if: failure()

@@ -5,6 +5,13 @@ __pycache__/
 .coverage
 .DS_Store
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+*.pilot.zip
+pilot-backups/
 data/raw/*
 data/interim/*
 !data/raw/.gitkeep

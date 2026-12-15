@@ -1,5 +1,6 @@
 """Read-only point forecasts. No training, network downloads or user-provided model paths."""
 from contextlib import closing
+import sqlite3
 from typing import Annotated, Literal
 
 import pandas as pd
@@ -150,3 +151,18 @@ def readiness(days: Annotated[int, Query(ge=1, le=365)] = 30):
                 "alerts":["Pilot offline. No real-time forecast."]}
     with closing(read_pilot(PILOT)) as db:
         return status(db, now(), days)
+
+
+@app.get("/v3/availability")
+def availability(days: Annotated[int, Query(ge=1, le=365)] = 7):
+    """Read-only availability triage. Missing attempts alone do not identify a host outage."""
+    from src.runtime.audit import audit
+    from src.v5 import service
+    if not service.DATABASE.is_file():
+        return dict(state="not_started", scheduled=0, days=days, next_action="start_local_trial")
+    try:
+        with closing(service.read_pilot()) as db:
+            db.execute("BEGIN")
+            return audit(db, service.now(), days)
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "Pilot ledger unavailable") from exc

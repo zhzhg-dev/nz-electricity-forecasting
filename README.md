@@ -4,6 +4,23 @@ A 24-hour demand outlook for New Zealand's Upper North Island. Inspect the most 
 
 [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
+## Run locally, move the ledger later
+
+The same CPU inference code runs on a laptop and a single Linux VM. No hosted
+database, GPU, account or paid service is needed for an offline rehearsal.
+From a Python 3.12 virtual environment:
+
+```sh
+python -m pip install -r requirements-api.txt
+python -m src.runtime doctor
+python -m src.runtime rehearse --demo
+```
+
+For an **opt-in** trial, set `NZ_PILOT_DIR` to a fresh absolute local directory.
+`python -m src.runtime run --days 7` polls EMI in the foreground; `python -m src.runtime audit`
+separates missing attempts, failed runs, delayed inputs and usable issues. The public
+desk is independent of this private ledger. [Architecture, migration and rollback / 中文操作手册](docs/free-first.md).
+
 ## V5 · analyst pilot
 
 | Workspace | What to check |

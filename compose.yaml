@@ -3,7 +3,7 @@ services:
     image: nz-uni:local
     depends_on: [api]
     profiles: [pilot]
-    command: ["python", "-m", "src.v5.collector", "--loop"]
+    command: ["python", "-m", "src.runtime", "run"]
     restart: unless-stopped
     healthcheck:
       test: ["CMD","python","-m","src.v5.collector","--check"]
@@ -16,7 +16,7 @@ services:
   api:
     build: .
     image: nz-uni:local
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${NZ_API_PORT:-8000}:8000"]
     volumes:
       - observations:/opt/uni/data/interim/observations
   collector:

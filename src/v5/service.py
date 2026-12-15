@@ -6,13 +6,13 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from src.config import PATHS
+from src.runtime.state import database
 from src.ingestion.vintages import as_of, connect, utc
 from src.models.demand_v2 import SLOT
 from src.shadow import input_digest, LABEL_AGE
 from src.v5.profile import forecast, request_window, PEAK
 
-DATABASE = PATHS.interim/"observations"/"pilot.sqlite3"
+DATABASE = database()
 ALLOWED = ("ready", "delayed")
 
 
@@ -20,7 +20,8 @@ def now():
     return pd.Timestamp(datetime.now(timezone.utc))
 
 
-def open_pilot(path=DATABASE):
+def open_pilot(path=None):
+    path = DATABASE if path is None else path
     db = connect(path)
     db.executescript("""
         CREATE TABLE IF NOT EXISTS outlook(
@@ -37,7 +38,8 @@ def open_pilot(path=DATABASE):
     return db
 
 
-def read_pilot(path=DATABASE):
+def read_pilot(path=None):
+    path = DATABASE if path is None else path
     return sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True, timeout=5)
 
 
