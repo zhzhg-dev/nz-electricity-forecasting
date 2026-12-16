@@ -35,18 +35,24 @@ def _schema(db):
         "SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL")}
 
 
+def validate_ledger(db):
+    """Verify the existing schema, including immutable triggers, without repairing it."""
+    with closing(open_pilot(Path(":memory:"))) as pristine:
+        expected = _schema(pristine)
+    if _schema(db) != expected:
+        raise ValueError("Not a compatible V5 pilot ledger")
+    if (db.execute("PRAGMA integrity_check").fetchone() != ("ok",)
+            or db.execute("PRAGMA foreign_key_check").fetchone()):
+        raise ValueError("Pilot integrity check failed")
+    return expected
+
+
 def _describe(image, digest):
     def stamp(value):
         return None if value is None else pd.Timestamp(value, tz="UTC").isoformat()
 
-    with closing(open_pilot(image.parent/"expected.sqlite3")) as pristine:
-        expected = _schema(pristine)
     with closing(read_pilot(image)) as db:
-        if _schema(db) != expected:
-            raise ValueError("Not a compatible V5 pilot ledger")
-        if (db.execute("PRAGMA integrity_check").fetchone() != ("ok",)
-                or db.execute("PRAGMA foreign_key_check").fetchone()):
-            raise ValueError("Pilot integrity check failed")
+        expected = validate_ledger(db)
         counts = {name: db.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
                   for name, (kind, _) in expected.items() if kind == "table"}
         issue = db.execute("SELECT max(issue) FROM outlook").fetchone()[0]

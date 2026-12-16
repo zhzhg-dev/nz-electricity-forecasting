@@ -22,6 +22,9 @@ These are historical replays, not live results. The separate [30-day prospective
 trial](docs/v6.md) fixes its calendar and model hashes before the first issue,
 keeps outages in the denominator and waits seven days after target end before
 scoring. The public app has no access to the private trial ledger.
+For a local Windows trial, [enable free login recovery](docs/v6.md#windows-recovery).
+The worker resumes the existing calendar, retries transient EMI failures
+inside the same five-minute window and keeps missed slots in the audit.
 
 ## Run locally, move the ledger later
 

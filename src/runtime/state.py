@@ -7,6 +7,10 @@ import sqlite3
 from src.config import PATHS
 
 
+class WriterBusy(RuntimeError):
+    """Another process owns this ledger's local writer lock."""
+
+
 def database():
     configured = os.environ.get("NZ_PILOT_DIR")
     if configured is None:
@@ -30,6 +34,6 @@ def writer(path):
             guard.execute("BEGIN IMMEDIATE")
         except sqlite3.OperationalError as exc:
             if exc.sqlite_errorcode == sqlite3.SQLITE_BUSY:
-                raise RuntimeError("Pilot writer already running for this directory") from exc
+                raise WriterBusy("Pilot writer already running for this directory") from exc
             raise
         yield

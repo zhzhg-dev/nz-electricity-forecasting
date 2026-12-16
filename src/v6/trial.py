@@ -1,4 +1,4 @@
-"""Bounded, restartable V5 field trial. No OS scheduler, remote writes or automatic promotion."""
+"""Bounded V5 field trial. No remote writes or automatic promotion."""
 import argparse
 from contextlib import closing
 from dataclasses import dataclass
@@ -14,7 +14,8 @@ from src.config import PATHS
 from src.ingestion.vintages import as_of, utc
 from src.models.demand_v2 import SLOT
 from src.runtime.audit import audit
-from src.runtime.state import writer
+from src.runtime.state import WriterBusy, writer
+from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
 
@@ -22,6 +23,10 @@ ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interi
 SLOTS = 30*48
 LOCK = 13*SLOT + service.LABEL_AGE
 MARGIN = pd.Timedelta(minutes=5)
+BACKOFF = (15, 45)
+TRANSIENT = {"ReadTimeout", "ConnectTimeout", "Timeout", "ConnectionError",
+             "ChunkedEncodingError", "TemporaryReportError"}
+RETRY_REASONS = {"source:"+name for name in TRANSIENT}
 
 
 @dataclass(frozen=True)
@@ -110,47 +115,135 @@ def windows(plan, clock, wait, stopped):
         due += SLOT
 
 
-def collect(root, db, plan, new):
-    stopped = (root/"STOP").exists
-    if new and plan.first-service.now() > MARGIN+pd.Timedelta(minutes=1):
-        # Probe the source once at startup. No forecast is issued or credited.
+def attempt_window(root, db, plan, due, stopped):
+    """Only transient source failures can consume another try in this window."""
+    field = due <= plan.last
+    start, tries = due-MARGIN, 0
+    again = start
+    if field:
+        # Attempts survive crashes. Never re-evaluate a completed or blocked issue.
+        rows = db.execute("SELECT state,reason,finished FROM attempts WHERE issue=? "
+                          "ORDER BY id DESC LIMIT 3", (due.value,)).fetchall()
+        tries = len(rows)
+        if tries:
+            if tries > len(BACKOFF) or any(
+                state != "failed" or reason not in RETRY_REASONS
+                for state, reason, _ in rows
+            ):
+                return
+            again = pd.Timestamp(rows[0][2], tz="UTC")+pd.Timedelta(seconds=BACKOFF[tries-1])
+    elif db.execute("SELECT 1 FROM receipts WHERE seen>=? AND seen<? LIMIT 1",
+                    (start.value, due.value)).fetchone():
+        return
+
+    def receive(connection):
+        remaining = (due-service.now()).total_seconds()
+        return collector.ingest(connection, read_timeout=max(1, min(45, remaining-5)),
+                                alternate=tries == 1)
+
+    while not stopped():
+        stamp = service.now()
+        if not start <= stamp < due or again >= due:
+            return
+        if stamp < again:
+            time.sleep(min(5., (again-stamp).total_seconds()))
+            continue
         try:
-            result = collector.ingest(db)
+            if field:
+                result = service.observe(db, receive, clock=service.now,
+                                         expected_issue=due)
+                emit(root, "issue_attempt", attempt=tries+1, **result)
+            else:
+                info = receive(db)
+                emit(root, "follow_up", last_end_utc=info["last_end_utc"])
+            return
+        except (OSError, ValueError, RuntimeError) as exc:
+            error = type(exc).__name__
+            emit(root, "failed", due_utc=due.isoformat(), attempt=tries+1, error=error)
+            if error not in TRANSIENT or tries >= len(BACKOFF):
+                return
+            if field and db.execute("SELECT reason FROM attempts WHERE issue=? ORDER BY id DESC LIMIT 1",
+                                    (due.value,)).fetchone() != ("source:"+error,):
+                return
+            again = service.now()+pd.Timedelta(seconds=BACKOFF[tries])
+            tries += 1
+
+
+def collect(root, db, plan, probe):
+    stopped = (root/"STOP").exists
+    stamp = service.now()
+    due = max(plan.first, stamp.floor(SLOT)+SLOT)
+    if probe and not stopped() and due-stamp > MARGIN+pd.Timedelta(minutes=1):
+        # Startup/recovery check, outside issuance windows. No forecast credit.
+        try:
+            result = collector.ingest(db, read_timeout=45)
             emit(root, "source_probe", last_end_utc=result["last_end_utc"],
                  delay_minutes=result["delay_minutes"])
         except (OSError, ValueError, RuntimeError) as exc:
             emit(root, "probe_failed", error=type(exc).__name__)
     for due in windows(plan, service.now, time.sleep, stopped):
-        try:
-            if due <= plan.last:
-                result = service.observe(db, collector.ingest, clock=service.now,
-                                         expected_issue=due)
-                emit(root, "issue_attempt", **result)
-            else:
-                info = collector.ingest(db)
-                emit(root, "follow_up", last_end_utc=info["last_end_utc"])
-        except (OSError, ValueError, RuntimeError) as exc:
-            emit(root, "failed", due_utc=due.isoformat(), error=type(exc).__name__)
+        attempt_window(root, db, plan, due, stopped)
     emit(root, "stopped" if stopped() else "finished")
 
 
-def run(root, new):
+def run(root, new, *, automatic=False, arm=False):
     db_path = root/"pilot.sqlite3"
     with writer(db_path):
         if new:
             plan = initialise(root, service.now())
         else:
             plan = load_plan(root)
+            if automatic and ((root/"STOP").exists() or service.now() >= plan.finish):
+                return
             if not db_path.is_file():
                 raise FileNotFoundError("Missing trial ledger; restore before resuming")
             if (plan.version,plan.point_version) != (profile.load()[0],weight_version()):
                 raise ValueError("Restore the original model versions before resuming")
             if service.now() >= plan.finish:
                 raise ValueError("This trial has ended")
-            (root/"STOP").unlink(missing_ok=True)
-        with closing(service.open_pilot(db_path)) as db:
-            emit(root, "started" if new else "resumed", pid=os.getpid(), **plan.fields())
-            collect(root, db, plan, new)
+        # rw allows SQLite to recover its journal but never creates a new file.
+        connection = (service.open_pilot(db_path) if new else
+                      sqlite3.connect(db_path.resolve().as_uri()+"?mode=rw", uri=True, timeout=20))
+        with closing(connection) as db:
+            if not new:
+                db.executescript("PRAGMA foreign_keys=ON; PRAGMA recursive_triggers=ON;")
+                validate_ledger(db)
+                if not automatic:
+                    (root/"STOP").unlink(missing_ok=True)
+            if arm:
+                emit(root, "armed")
+                return
+            event = "auto_resumed" if automatic else "started" if new else "resumed"
+            emit(root, event, pid=os.getpid(), **plan.fields())
+            seen = service.receipt(db)
+            probe = not seen or seen[0] < (service.now()-SLOT).value
+            collect(root, db, plan, probe)
+
+
+def supervise(root):
+    """Scheduler entry: never initialise a missing trial or override a pause."""
+    if not (root/"plan.json").is_file():
+        raise FileNotFoundError("Missing trial plan")
+    try:
+        run(root, False, automatic=True)
+    except WriterBusy:
+        return
+    except Exception as exc:
+        emit(root, "worker_failed", error=type(exc).__name__)
+        raise
+
+
+def lock_active(path):
+    if not path.is_file():
+        return False
+    with closing(sqlite3.connect(path, timeout=0)) as db:
+        try:
+            db.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as exc:
+            if exc.sqlite_errorcode != sqlite3.SQLITE_BUSY:
+                raise
+            return True
+        return False
 
 
 def status(root):
@@ -159,31 +252,33 @@ def status(root):
     plan = load_plan(root)
     data = report(root, plan, service.now())
     # Read the writer's OS-backed lock, not a PID that might have been reused.
-    with closing(sqlite3.connect(root/"pilot.writer.sqlite3", timeout=0)) as db:
-        try:
-            db.execute("BEGIN IMMEDIATE")
-        except sqlite3.OperationalError as exc:
-            if exc.sqlite_errorcode != sqlite3.SQLITE_BUSY:
-                raise
-            data["writer_active"] = True
-        else:
-            data["writer_active"] = False
+    data["writer_active"] = lock_active(root/"pilot.writer.sqlite3")
+    data["watchdog_active"] = lock_active(root/"watchdog.writer.sqlite3")
     data["stop_requested"] = (root/"STOP").exists()
+    stamp = utc(data["as_of_utc"])
+    due = max(plan.first, stamp.floor(SLOT)+SLOT)
+    data["current_or_next_window_utc"] = (due-MARGIN).isoformat() if due <= plan.finish else None
+    receipt = data["last_receipt_utc"]
+    data["receipt_overdue"] = not receipt or stamp-utc(receipt) > SLOT+MARGIN
     return data
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["start","status","stop","resume"])
-    action = parser.parse_args().action
+    parser.add_argument("action", choices=["start","status","stop","resume","supervise","arm"])
+    parser.add_argument("--root", type=Path, default=ROOT, help="Explicit local trial folder")
+    args = parser.parse_args()
+    action, root = args.action, args.root.resolve()
     if action == "status":
-        print(json.dumps(status(ROOT), indent=2, allow_nan=False))
+        print(json.dumps(status(root), indent=2, allow_nan=False))
     elif action == "stop":
-        load_plan(ROOT)
-        (ROOT/"STOP").touch()
+        load_plan(root)
+        (root/"STOP").touch()
         print("Stop requested. No data removed. Check status after the current fetch.")
+    elif action == "supervise":
+        supervise(root)
     else:
-        run(ROOT, new=action == "start")
+        run(root, new=action == "start", arm=action == "arm")
 
 
 if __name__ == "__main__":

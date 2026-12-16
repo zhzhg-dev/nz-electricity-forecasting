@@ -17,15 +17,22 @@ from src.runtime.state import writer
 from src.v5.service import DATABASE, now, observe, open_pilot, read_pilot, status
 
 URL = "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C"
+ALL_URL = "https://www.emi.ea.govt.nz/All/Download/DataReport/CSV/W_GD_C"
 
 
-def fetch():
+class TemporaryReportError(requests.HTTPError):
+    """Distinguish retryable upstream failures in the append-only attempt log."""
+
+
+def fetch(*, read_timeout=14, alternate=False):
     date = now().tz_convert(ZONE).date()
     start = date-pd.Timedelta(days=32)
     params = dict(DateFrom=start.strftime("%Y%m%d"), DateTo=date.strftime("%Y%m%d"),
                   RegionType="ZONE", TimeScale="TP", Show="Gwh", _rsdr="", _si="v|0")
-    with requests.get(URL, params=params, timeout=(4, 14), stream=True,
+    with requests.get(ALL_URL if alternate else URL, params=params, timeout=(4, read_timeout), stream=True,
                       headers={"User-Agent":"nz-electricity-forecasting/5.0"}) as resp:
+        if resp.status_code in (502, 503, 504) and "Retry-After" not in resp.headers:
+            raise TemporaryReportError(response=resp)
         resp.raise_for_status()
         if "text/csv" not in resp.headers.get("content-type",""):
             raise ValueError("invalid_content_type")
@@ -41,13 +48,14 @@ def fetch():
         path.write_bytes(data)
         s = load_demand(path,"UNI",ZONE).set_index("timestamp_utc").demand_mw
     if (s.empty or s.index.has_duplicates or not s.index.equals(s.index.floor(SLOT))
-            or not s.index.is_monotonic_increasing or (s.dropna() < 0).any()):
+            or not s.index.is_monotonic_increasing or (s.dropna() < 0).any()
+            or not (s.index.to_series().diff() == SLOT).any()):
         raise ValueError("invalid_EMI_series")
     return s[s.index+SLOT <= received], received, bytes(data), source
 
 
-def ingest(db):
-    return record(db, *fetch())
+def ingest(db, *, read_timeout=14, alternate=False):
+    return record(db, *fetch(read_timeout=read_timeout, alternate=alternate))
 
 
 def next_start(stamp):

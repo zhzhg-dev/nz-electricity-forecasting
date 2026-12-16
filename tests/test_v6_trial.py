@@ -68,7 +68,9 @@ def test_full_lifecycle_resume_does_not_issue_during_label_collection(tmp_path,m
     monkeypatch.setattr(trial.service,"now",lambda:stamp[0])
     calls = []
 
-    def ingest(db):
+    def ingest(db, *, read_timeout, alternate=False):
+        assert not alternate
+        assert 0 < read_timeout <= 45
         calls.append(stamp[0])
         idx = pd.date_range(end=stamp[0].floor(SLOT)-SLOT, periods=1345, freq=SLOT)
         return record(db, pd.Series(1500., index=idx), stamp[0], b"fixture","test")
