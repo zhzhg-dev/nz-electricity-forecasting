@@ -6,6 +6,7 @@
   <title>NZ Electricity — Forecasting demand in the Upper North Island</title>
   <meta name="description" content="Explore six-hour electricity forecasts, compare N-HiTS with a seasonal baseline and test high-load warnings on New Zealand data. An applied machine learning case study.">
   <meta name="theme-color" content="#ffffff">
+  <meta name="author" content="Grant Zhang">
   <link rel="canonical" href="https://zhzhg-dev.github.io/nz-electricity-forecasting/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zhzhg-dev.github.io/nz-electricity-forecasting/">
@@ -15,6 +16,7 @@
   <meta property="og:image:alt" content="Illustrated transmission towers above Auckland's harbour at sunrise.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="harbour.png" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
   <script defer src="replay.js"></script>
 </head>
@@ -23,7 +25,7 @@
     <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
-    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h2m3 0h2m-7 3h2"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="m9 15 6-6m-5 9-1.6 1.6a4.25 4.25 0 0 1-6-6l4-4a4.25 4.25 0 0 1 5-.75M14 6l1.6-1.6a4.25 4.25 0 0 1 6 6l-4 4a4.25 4.25 0 0 1-5 .75"/></symbol>
     <symbol id="github" viewBox="0 0 24 24">
       <path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.25.7-3.95-1.39-3.95-1.39-.52-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.8 2.74 1.29 3.41.99.11-.76.41-1.28.75-1.58-2.61-.29-5.35-1.3-5.35-5.78 0-1.28.46-2.33 1.2-3.15-.11-.29-.51-1.48.12-3.1 0 0 .99-.32 3.22 1.2a11.1 11.1 0 0 1 5.87 0c2.24-1.52 3.22-1.2 3.22-1.2.64 1.62.24 2.81.12 3.1.75.82 1.2 1.87 1.2 3.15 0 4.49-2.75 5.48-5.36 5.77.42.37.8 1.08.8 2.18v3.22c0 .31.2.68.8.56A11.7 11.7 0 0 0 12 .6Z"/>
     </symbol>
@@ -31,9 +33,9 @@
   <a class="skip" href="#forecast">Skip to the forecast</a>
   <header>
     <div class="wrap mast">
-      <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">NZ Electricity</a>
+      <a class="brand" href="#top" translate="no"><img src="mark.svg" width="36" height="36" alt="">NZ Electricity</a>
       <nav aria-label="Case study">
-        <a href="#forecast">Forecast</a><a href="#results">Results</a><a href="#method">Method</a>
+        <a href="#forecast">Forecast</a><a href="#results">Results</a><a href="#warnings">Warnings</a><a href="#method">Method</a>
       </nav>
       <a class="code" href="https://github.com/zhzhg-dev/nz-electricity-forecasting"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
     </div>
@@ -42,46 +44,72 @@
     <section class="hero" aria-labelledby="title">
       <div class="wrap">
         <h1 id="title">Electricity demand<br>forecasting</h1>
-        <p>Six-hour forecasts for New Zealand’s Upper North Island, tested with two and a half hours of missing readings.</p>
+        <p>In New Zealand’s Upper North Island, <span translate="no">N-HiTS</span> cut six-hour forecast error by <strong>47.7%</strong> against a seasonal baseline in historical testing.</p>
         <div class="actions">
-          <a class="primary" href="https://nz-electricity-forecasting.streamlit.app/?view=outlook">Open dashboard <svg aria-hidden="true"><use href="#out"/></svg></a>
-          <a href="#results">View results <svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="primary" href="#forecast">Explore forecast <svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a href="https://nz-electricity-forecasting.streamlit.app/?view=outlook">Open dashboard <svg aria-hidden="true"><use href="#out"/></svg></a>
         </div>
       </div>
     </section>
     <section class="wrap replay" aria-labelledby="forecast" id="forecast-block">
       <div class="split">
         <h2 id="forecast">Forecast replay</h2>
-        <div class="dates" data-interactive hidden>
-          <button id="prev" aria-label="Previous example"><svg aria-hidden="true"><use href="#chev"/></svg></button>
-          <label><svg aria-hidden="true"><use href="#calendar"/></svg>
-            <select aria-label="Winter day in New Zealand" id="day"></select>
-          </label>
-          <button id="next" aria-label="Next example"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+        <div class="tools" data-interactive hidden>
+          <div class="dates">
+            <button id="prev" aria-label="Previous day"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+            <input type="date" aria-label="Forecast day in New Zealand" id="day" name="day" autocomplete="off" required>
+            <button id="next" aria-label="Next day"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+          </div>
+          <button class="share" id="share" aria-label="Copy replay link"><svg aria-hidden="true"><use href="#chain"/></svg><span>Copy link</span></button>
         </div>
       </div>
-      <p id="load">The interactive chart needs JavaScript and the <a href="replay.json">replay data</a>. The study results are below.</p>
+      <p id="load" role="status">Loading historical forecasts… <a href="replay.json">Sample data</a></p>
+      <noscript>Enable JavaScript to replay demand, or <a href="#results">read the results</a>.</noscript>
+      <p id="notice" role="status"></p>
+      <input id="copy-manually" aria-label="Copy this replay link" readonly hidden>
+      <p id="date-error" role="status"></p>
+      <p id="limited" role="status" hidden></p>
       <div data-interactive hidden>
-        <div class="split legend">
-          <div><span class="key actual">Actual demand</span><span class="key prediction">N-HiTS forecast</span></div>
-          <label class="switch"><input type="checkbox" id="compare"><span>Seasonal baseline</span></label>
-        </div>
         <figure>
-          <div id="plot">
-            <svg aria-hidden="true" id="graph"></svg>
-            <input type="range" min="0" max="47" value="34" aria-label="Inspect a half-hour in New Zealand standard time" id="cursor">
-            <div class="tooltip" id="tip" hidden></div>
+          <div class="explorer">
+            <div class="plot-area">
+              <div class="split legend">
+                <div><span class="key actual">Actual</span><span class="key prediction">N-HiTS</span></div>
+                <label class="switch"><input type="checkbox" name="baseline" id="compare" autocomplete="off" checked><span>Seasonal baseline</span></label>
+              </div>
+              <div id="plot">
+                <svg aria-hidden="true" id="graph"></svg>
+                <input type="range" name="reading" autocomplete="off" min="0" max="47" value="16" aria-label="Inspect a half-hour in New Zealand time" id="cursor">
+              </div>
+            </div>
+            <div class="inspector">
+              <div class="time"><span id="clock"></span><button id="peak">Go to peak</button></div>
+              <dl>
+                <div><dt class="key actual">Actual</dt><dd id="actual"></dd></div>
+                <div><dt class="key prediction">N-HiTS</dt><dd id="prediction"></dd></div>
+                <div id="seasonal-row"><dt class="key seasonal">Seasonal</dt><dd id="seasonal"></dd></div>
+              </dl>
+              <p id="difference"></p>
+              <span id="risk"></span>
+              <a href="#warnings" id="signal"></a>
+            </div>
           </div>
           <figcaption>
             <span id="day-caption" aria-live="polite"></span>
-            <span>Half-hourly demand in MW. Times in NZST.</span>
+            <span id="window-note"></span>
           </figcaption>
         </figure>
-        <details class="values">
-          <summary>View all 48 readings</summary>
+        <div class="examples" aria-label="Featured days" role="group">
+          <span>Try a day</span>
+          <button data-date="2026-06-03">3 Jun · Missed peak</button>
+          <button data-date="2026-07-01">1 Jul · Twin peaks</button>
+          <button data-date="2026-08-06">6 Aug · Winter surge</button>
+        </div>
+        <details class="values" id="values">
+          <summary id="readings">View readings</summary>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Data table for selected day">
             <table><caption id="day-title"></caption>
-              <thead><tr><th>NZST</th><th>Actual</th><th>N-HiTS</th><th>Seasonal</th></tr></thead>
+              <thead><tr><th>NZ time</th><th>Actual</th><th>N-HiTS</th><th>Seasonal</th></tr></thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
@@ -91,7 +119,7 @@
     <section class="evidence">
       <div class="wrap">
         <h2 id="results">Results</h2>
-        <p class="lead">What changes when the last five half-hours of demand are missing? Each model faced the same 16,008 targets from January to November 2026, with a six-hour lead.</p>
+        <p class="lead">The test withheld the latest 2½ hours of demand. All models predicted the same 16,008 half-hours from January to November 2026, six hours ahead. Each result answers a different question.</p>
         <dl class="metrics">
           <div><dt>Lower mean absolute error</dt><dd>47.7%</dd><dd>N-HiTS vs seasonal baseline<br>72.95 to 38.18 MW</dd></div>
           <div><dt>Peak starts detected</dt><dd>85.8%</dd><dd>Dynamic blend at 20% risk<br>121 of 141 high-load events</dd></div>
@@ -104,7 +132,9 @@
         <h2 id="warning-heading">Would you have caught the evening peak?</h2>
         <p>On 3 June, the noon forecast put the chance of high demand at <strong>18.2%</strong> for 6 pm. Actual demand reached exactly 1,836 MW, the point at which a high-load event begins.</p>
         <p>The default 20% rule missed it. Lower the threshold to 10% to see what the extra warning would cost in false alarms across all eleven months.</p>
-        <a class="textlink" href="https://nz-electricity-forecasting.streamlit.app/?view=warnings">Explore warning history <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <p>The warning comes from a separate probability model. The N-HiTS curve estimates demand in MW.</p>
+        <a class="textlink" id="june" href="#forecast" data-interactive hidden>Replay 3 June at 18:00 <svg aria-hidden="true"><use href="#chev"/></svg></a>
+        <a class="textlink" href="https://nz-electricity-forecasting.streamlit.app/?view=warnings">All warnings <svg aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="experiment" data-interactive hidden>
         <fieldset>

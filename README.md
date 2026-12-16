@@ -4,11 +4,12 @@ A 24-hour demand outlook for New Zealand's Upper North Island. Inspect the most 
 
 [Interactive case study](https://zhzhg-dev.github.io/nz-electricity-forecasting/) · [Streamlit dashboard](https://nz-electricity-forecasting.streamlit.app/) · [Automated tests](https://github.com/zhzhg-dev/nz-electricity-forecasting/actions/workflows/ci.yml) · [Forward study](docs/forward_results.md) · [Original v1 study](BASELINE_V1.md)
 
-**Try the [3 June warning](https://zhzhg-dev.github.io/nz-electricity-forecasting/#warnings).**
+**Replay [3 June at 18:00](https://zhzhg-dev.github.io/nz-electricity-forecasting/?day=2026-06-03&slot=36#forecast).**
 The noon model assigned an 18.2% chance to the 6 pm peak. Switch from
 20% to 10% to see the extra peaks caught and the false alarms incurred
-on the same historical sample. The [case study](docs/showcase.md) needs
-neither a running model nor access to the private trial.
+on the same historical sample. Explore 334 NZ dates, pin a half-hour
+and share that view. The [case study and offline export](docs/showcase.md)
+need neither a running model nor access to the private trial.
 
 ## V6 · do better forecasts change decisions?
 

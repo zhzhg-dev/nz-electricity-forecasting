@@ -5,6 +5,8 @@ on:
     paths:
       - 'showcase/**'
       - 'scripts/build_showcase.py'
+      - 'scripts/export_showcase.py'
+      - 'tests/showcase.test.cjs'
       - '.github/workflows/pages.yml'
       - 'reports/v6_*.csv*'
   workflow_dispatch:
@@ -28,10 +30,11 @@ jobs:
         run: |
           python3 scripts/build_showcase.py --check
           node --check showcase/replay.js
+          node --test tests/showcase.test.cjs
       - name: Copy the public assets only
         run: |
           mkdir public
-          cp showcase/{index.html,style.css,replay.js,replay.json,mark.svg,harbour.png,manrope.woff2,Manrope-OFL.txt} public/
+          cp showcase/{index.html,style.css,replay.js,replay.json,archive.json,mark.svg,harbour.png,manrope.woff2,Manrope-OFL.txt} public/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

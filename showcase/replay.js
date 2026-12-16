@@ -1,179 +1,341 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const number = n => n.toLocaleString('en-NZ', { maximumFractionDigits: 0 });
-const clock = i => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00');
-const dateLabel = date => new Intl.DateTimeFormat('en-GB', {
+const number = (n, precision = 0) => n.toLocaleString('en-NZ', {
+  maximumFractionDigits: precision, minimumFractionDigits: precision
+});
+const mw = value => number(value, Number.isInteger(value) ? 0 : 1) + '\u00a0MW';
+const roundedMW = n => Math.round(n*10)/10;
+const localDay = new Intl.DateTimeFormat('en-NZ', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
-}).format(new Date(date + 'T00:00:00Z'));
+});
+const dateLabel = day => localDay.format(new Date(day + 'T00:00Z'));
+const time = m => String(Math.floor(m / 60)).padStart(2, '0') + (m % 60 ? ':30' : ':00');
+const stamp = row => time(row[0]) + (row[1] === 13 ? ' NZDT' : ' NZST');
+const defaultDay = '2026-07-01';
+const colours = ['#185ace', '#bf581b', '#657c91'];
 
-function loadChart({days}) {
-  const graph = $('graph'), cursor = $('cursor'), dates = $('day'), baseline = $('compare');
-  const ns = 'http://www.w3.org/2000/svg';
-  function tag(name, attributes, parent = graph) {
-    const el = document.createElementNS(ns, name);
-    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+function readState(url, days, thresholds) {
+  const p = url.searchParams;
+  const day = Object.hasOwn(days, p.get('day')) ? p.get('day') : defaultDay;
+  const slot = p.get('slot');
+  const threshold = p.get('threshold');
+  return {
+    day,
+    slot: /^\d{1,2}$/.test(slot) && Number(slot) < days[day].length ? Number(slot) : null,
+    compare: p.get('baseline') !== '0',
+    threshold: Object.hasOwn(thresholds, threshold) ? threshold : '20'
+  };
+}
+
+function viewURL(url, state, anchor) {
+  url.search = '';
+  if (state.day !== defaultDay) url.searchParams.set('day', state.day);
+  if (state.slot !== null) url.searchParams.set('slot', state.slot);
+  if (!state.compare) url.searchParams.set('baseline', '0');
+  if (state.threshold !== '20') url.searchParams.set('threshold', state.threshold);
+  if (anchor) url.hash = anchor;
+  return url;
+}
+
+// The three winter examples are independently available if the larger archive fails.
+function sampleDays(days) {
+  return Object.fromEntries(days.map(d => [d.date, d.actual.map((mw, i) =>
+    [i * 30, 12, mw, d.nhits[i], d.seasonal[i], d.risk[i], Number(d.starts.includes(i))]
+  )]));
+}
+
+function describeDay(rows) {
+  const peak = rows.reduce((best, row, i) => row[2] > rows[best][2] ? i : best, 0);
+  const mae = column => rows.reduce((total,r) => total + Math.abs(r[2]-r[column]), 0) / rows.length;
+  const change = rows[0][1] !== rows.at(-1)[1];
+  const period = rows.length < 46 ? 'Partial day from ' + stamp(rows[0]) :
+    change ? 'Clock change: ' + rows.length + ' half-hours' : '48 half-hours';
+  return { peak, short: period, modelError: mae(3), baseError: mae(4) };
+}
+
+// SVG paths use one step per UTC interval. Local labels skip or repeat at DST changes.
+function plotDay(graph, rows, compare, bounds) {
+  const {width, height} = bounds;
+  const compact = width < 490;
+  const left = compact ? 41 : 50, right = width-(compact ? 17 : 22);
+  const top = 16, bottom = height-29;
+  const step = compact ? 400 : 250;
+  const values = rows.flatMap(r => r.slice(2, 5));
+  const min = Math.floor((Math.min(...values)-15)/step)*step;
+  const max = Math.ceil((Math.max(...values)+15)/step)*step;
+  const x = i => left+(right-left)*i/(rows.length-1);
+  const y = value => bottom-(value-min)/(max-min)*(bottom-top);
+  const fragment = document.createDocumentFragment();
+  function tag(name, attrs, parent = fragment) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
     parent.append(el);
     return el;
   }
-
-  let day, left, right, bottom, x, y, marker, width;
-  const colours = { actual: '#185ace', nhits: '#ca601f', seasonal: '#566880' };
-
-  function inspect() {
-    const i = Number(cursor.value);
-    const point = x(i);
-    marker.replaceChildren();
-    tag('line', {x1:point,x2:point,y1:12,y2:bottom,stroke:'#8096ac','stroke-dasharray':'4 4'},marker);
-    const tip = $('tip');
-    const time = clock(i) + ' NZST';
-    const labels = {actual:'Actual',nhits:'N-HiTS', seasonal:'Seasonal'};
-    const title = document.createElement('strong');
-    title.textContent = time;
-    tip.replaceChildren(title);
-    const descriptions = [time];
-    for (const name of Object.keys(labels)) {
-      if (name === 'seasonal' && !baseline.checked) continue;
-      tag('circle',{cx:point,cy:y(day[name][i]),r:4.6,stroke:'white','stroke-width':2,fill:colours[name]},marker);
-      const row = document.createElement('div');
-      const value = document.createElement('b');
-      value.textContent = number(day[name][i]) + ' MW';
-      row.append(labels[name], value);
-      tip.append(row);
-      descriptions.push(labels[name] + ' ' + value.textContent);
+  for (let n = min; n <= max; n += step) {
+    tag('line',{x1:left,x2:right,y1:y(n),y2:y(n),stroke:'#dfe7ef','stroke-dasharray':'4 4'});
+    tag('text',{x:left-9,y:y(n)+4,'text-anchor':'end'}).textContent = number(n);
+  }
+  const stride = width < 310 ? 480 : compact ? 360 : width < 650 ? 240 : 180;
+  const last = rows.length-1;
+  rows.forEach(([minutes],i) => {
+    if (!i || i === last || (!(minutes%stride) && x(i)-left>41 && right-x(i)>41)) {
+      tag('text',{x:x(i),y:bottom+22,'text-anchor':'middle'}).textContent = time(minutes);
     }
-    const error = number(Math.abs(day.nhits[i] - day.actual[i])) + ' MW';
-    const err = document.createElement('div');
-    err.append('N-HiTS error', error);
-    tip.append(err);
-    descriptions.push('Absolute error ' + error);
-    cursor.setAttribute('aria-valuetext', descriptions.join(', '));
-    tip.hidden = false;
-    const w = tip.offsetWidth;
-    const pos = point + w + 14 <= width ? point + 14 : point - w - 14;
-    tip.style.left = Math.max(0, pos) + 'px';
+  });
+  const shade = tag('linearGradient',{id:'fill',x1:0,y1:0,x2:0,y2:1},tag('defs',{}));
+  for (const [offset,opacity] of [['0%',.12],['100%',.01]]) {
+    tag('stop',{offset,'stop-color':colours[0],'stop-opacity':opacity},shade);
   }
-  function closeTip() {
-    $('tip').hidden = true;
-    marker?.replaceChildren();
+  const columns = compare ? [0,1,2] : [0,1];
+  for (const c of columns) {
+    const d = 'M' + rows.map((r,i)=>x(i)+','+y(r[c+2])).join(' L');
+    if (!c) tag('path',{d:d+' V'+bottom+' H'+left+'Z',fill:'url(#fill)'});
+    tag('path',{d,stroke:colours[c],fill:'none','stroke-linejoin':'round',
+      'stroke-width':(c ? 2.15 : 2.85)*(compact ? .8 : 1),
+      'stroke-dasharray':['none','7 4','2 4'][c]});
   }
+  const marker = tag('g',{});
+  tag('line',{x1:0,x2:0,y1:top,y2:bottom,stroke:'#7b94ac','stroke-dasharray':'4 3'},marker);
+  const dots = columns.map(c=>tag('circle',{cx:0,r:4.6,stroke:'white','stroke-width':2,fill:colours[c]},marker));
+  graph.replaceChildren(fragment);
+  return {
+    slot: px => Math.max(0,Math.min(last, Math.round((px-left)/(right-left)*last))),
+    mark(i) {
+      marker.setAttribute('transform','translate('+x(i)+' 0)');
+      dots.forEach((dot,c)=>dot.setAttribute('cy', y(rows[i][c+2])));
+    }
+  };
+}
 
+function warningReport(replay, value) {
+  const june = replay.days.find(d => d.date === '2026-06-03');
+  const risk = june.risk[june.starts[0]];
+  const hit = risk*100 >= Number(value);
+  const result = replay.thresholds[value];
+  $('decision').classList.toggle('hit', hit);
+  $('decision').textContent = '3 June, 18:00 — ' + (hit ? 'peak detected' : 'peak missed');
+  $('caught').textContent = result.caught + ' of ' + result.total;
+  $('missed').textContent = result.missed;
+  $('false').textContent = result.false;
+  const extra = result.caught - replay.thresholds[20].caught;
+  const alarms = result.false - replay.thresholds[20].false;
+  $('comparison').textContent = !extra ? 'January–November 2026, dynamic blend. Try 10% to catch the June peak.'
+    : 'Compared with 20%: ' + Math.abs(extra) + (extra>0?' more':' fewer') + ' peak starts detected and '
+       + Math.abs(alarms) + (alarms>0?' more':' fewer') + ' false alarms.';
+}
+
+function mount(replay, days, limited, portable) {
+  const calendar = Object.keys(days).sort();
+  const dates = $('day'), cursor = $('cursor'), graph = $('graph'), compare = $('compare');
+  const controls = document.querySelectorAll('input[name="threshold"]');
+  const examples = document.querySelectorAll('button[data-date]');
+  let state = readState(new URL(location.href),days,replay.thresholds);
+  let rows, stats, chart, bounds, shown;
+  let messageTimer;
+
+  function sync() {
+    $('copy-manually').hidden = true;
+    $('notice').textContent = '';
+    if (portable) return;
+    const url = viewURL(new URL(location.href),state);
+    // Respect restricted embeds; the chart still works without history writes.
+    if (url.href !== location.href) {
+      try { history.replaceState(null,'',url); } catch { /* Local preview */ }
+    }
+  }
+  function inspect(i) {
+    if (i === shown) return;
+    shown = i;
+    cursor.value = String(i);
+    chart?.mark(i);
+    const r = rows[i], error = roundedMW(roundedMW(r[3])-r[2]);
+    const target = stamp(r);
+    $('clock').textContent = target;
+    $('actual').textContent = mw(r[2]);
+    $('prediction').textContent = mw(roundedMW(r[3]));
+    $('seasonal').textContent = mw(roundedMW(r[4]));
+    const miss = error === 0 ? 'within 0.1 MW' : mw(Math.abs(error)) + (error<0?' below':' above') + ' actual';
+    $('difference').textContent = 'N-HiTS: ' + miss + '.';
+    const description = [target, 'Actual '+mw(r[2]), 'N-HiTS '+mw(roundedMW(r[3])), miss];
+    if (state.compare) description.push('Seasonal '+mw(roundedMW(r[4])));
+    const probability = r[5]*100;
+    const alarm = r[5] >= Number(state.threshold)/100;
+    let percent = number(probability,1)+'%';
+    if (probability>0 && probability<0.1) percent = '<0.1%';
+    if (probability<100 && probability>99.9) percent = '>99.9%';
+    if (!alarm && percent===state.threshold+'.0%') percent = '<'+state.threshold+'%';
+    $('risk').textContent = 'High-load risk: '+percent;
+    $('signal').textContent = (alarm ? 'Warning' : 'No warning')+' at '+state.threshold+'%';
+    description.push($('risk').textContent,$('signal').textContent);
+    cursor.setAttribute('aria-valuetext',description.join(', '));
+  }
   function draw() {
-    closeTip();
-    graph.replaceChildren();
-    width = graph.clientWidth;
-    if (!width) return;
-    const compact = width < 510;
-    left = compact ? 42 : 53;
-    right = width - (compact ? 17 : 22);
-    bottom = graph.clientHeight - 29;
-    const series = baseline.checked ? ['actual','nhits','seasonal'] : ['actual','nhits'];
-    const values = series.flatMap(name => day[name]);
-    const step = compact ? 400 : 250;
-    const min = Math.floor((Math.min(...values)-20) / step) * step;
-    const max = Math.ceil((Math.max(...values)+20) / step) * step;
-    x = i => left + (right-left) * i / 47;
-    y = n => bottom - (n-min) / (max-min) * (bottom-15);
-    for (let n = min; n <= max; n += step) {
-      tag('line',{x1:left,x2:right,y1:y(n),y2:y(n),stroke:'#dfe7ef','stroke-dasharray':n===min?'none':'4 4'});
-      tag('text',{x:left-10,y:y(n)+4,'text-anchor':'end'}).textContent = number(n);
-    }
-    const ticks = compact ? [0,12,24,36,47] : [0,6,12,18,24,30,36,42,47];
-    for (const i of ticks) {
-      tag('text',{x:x(i),y:bottom+23,'text-anchor':'middle'}).textContent = clock(i);
-    }
-    const shade = tag('linearGradient',{id:'fill',x1:0,y1:0,x2:0,y2:1},tag('defs',{}));
-    tag('stop',{offset:'0%','stop-color':colours.actual,'stop-opacity':.118},shade);
-    tag('stop',{offset:'100%','stop-color':colours.actual,'stop-opacity':.012},shade);
-    for (const name of series) {
-      const d = 'M' + day[name].map((mw,i) => x(i) + ',' + y(mw)).join(' L');
-      if (name === 'actual') tag('path',{d:d+' V'+bottom+' H'+left+'Z',fill:'url(#fill)'});
-      tag('path',{d,stroke:colours[name],fill:'none','stroke-linejoin':'round',
-        'stroke-width':(name==='actual'?2.9:2.35)*(compact ? .8 : 1),
-        'stroke-dasharray':name==='actual'?'none':name==='nhits'?'7 4':'2 4'});
-    }
-    marker = tag('g',{});
-    if (document.activeElement === cursor && cursor.matches(':focus-visible')) inspect();
+    if (!bounds || !bounds.width) return;
+    chart = plotDay(graph, rows, state.compare, bounds);
+    chart.mark(shown);
   }
-
-  function choose(index) {
-    dates.selectedIndex = (index + days.length) % days.length;
-    day = days[dates.selectedIndex];
-    const peak = Math.max(...day.actual), at = day.actual.indexOf(peak);
-    $('day-caption').textContent = 'Peak demand: ' + number(peak) + ' MW at ' + clock(at) + '.';
-    $('day-title').textContent = dateLabel(day.date) + ' — all readings in MW';
-    cursor.value = at;
-    cursor.setAttribute('aria-valuetext', clock(at) + ' NZST, ' + number(peak) + ' MW');
-    $('rows').replaceChildren(...day.actual.map((mw,i) => {
+  function renderTable() {
+    $('day-title').textContent = dateLabel(state.day)+' — half-hourly demand (MW)';
+    $('readings').textContent = 'View all '+rows.length+' readings';
+    $('rows').replaceChildren(...rows.map(r => {
       const tr = document.createElement('tr');
-      for (const value of [clock(i), number(mw), number(day.nhits[i]), number(day.seasonal[i])]) {
-        const td = document.createElement(tr.children.length?'td':'th');
-        td.textContent = value;
-        tr.append(td);
+      for (const value of [stamp(r), number(r[2]), number(roundedMW(r[3]),1), number(roundedMW(r[4]),1)]) {
+        const cell = document.createElement(tr.children.length?'td':'th');
+        cell.textContent = value;
+        tr.append(cell);
       }
       return tr;
     }));
+    $('rows').closest('.table-wrap').scrollTop = 0;
+  }
+  function applyDay() {
+    rows = days[state.day];
+    dates.value = state.day;
+    $('date-error').textContent = '';
+    $('prev').disabled = state.day===calendar[0];
+    $('next').disabled = state.day===calendar.at(-1);
+    examples.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.date===state.day)));
+    stats = describeDay(rows);
+    compare.checked = state.compare;
+    $('seasonal-row').hidden = !state.compare;
+    cursor.max = rows.length-1;
+    $('day-caption').textContent = 'Mean absolute error: '+number(stats.modelError,1)+' MW for N-HiTS'
+      +(state.compare ? ' vs '+number(stats.baseError,1)+' MW for seasonal.' : '.');
+    $('window-note').textContent = dateLabel(state.day) + ' · ' + stats.short;
+    renderTable();
+    chart = null;
+    shown = null;
+    inspect(state.slot ?? stats.peak);
     draw();
   }
-  days.forEach(d => dates.add(new Option(dateLabel(d.date),d.date)));
-  dates.addEventListener('change',()=>choose(dates.selectedIndex));
-  $('prev').addEventListener('click',()=>choose(dates.selectedIndex-1));
-  $('next').addEventListener('click',()=>choose(dates.selectedIndex+1));
-  baseline.addEventListener('change',draw);
-  function pointAt(e) {
-    const px = e.clientX - graph.getBoundingClientRect().left;
-    cursor.value = Math.round((px-left)/(right-left)*47);
-    inspect();
+  function changeDay(day) {
+    state.day = day;
+    state.slot = null;
+    applyDay();
+    sync();
   }
-  cursor.addEventListener('pointerdown',pointAt);
-  cursor.addEventListener('pointermove',pointAt);
-  cursor.addEventListener('pointerleave',e=>{if (e.pointerType!=='touch') closeTip();});
-  cursor.addEventListener('pointercancel',closeTip);
-  cursor.addEventListener('input',inspect);
-  cursor.addEventListener('focus',inspect);
-  cursor.addEventListener('blur',closeTip);
-  cursor.addEventListener('keydown',e=>{if (e.key==='Escape') closeTip();});
-  document.addEventListener('pointerdown',e=>{if(e.target!==cursor) closeTip();});
-  choose(1);
-  new ResizeObserver(draw).observe(graph);
+  function commit(i) {
+    state.slot = i;
+    inspect(i ?? stats.peak);
+    sync();
+  }
+  function step(offset) {
+    const day = calendar[calendar.indexOf(state.day)+offset];
+    if (day) changeDay(day);
+  }
+  dates.min = calendar[0];
+  dates.max = calendar.at(-1);
+  dates.addEventListener('change',()=>{
+    if (Object.hasOwn(days,dates.value)) changeDay(dates.value);
+    else {
+      dates.value = state.day;
+      $('date-error').textContent = limited ? 'Choose one of the three example dates below.'
+        : 'Choose a day from 1 January to 30 November 2026.';
+    }
+  });
+  $('prev').addEventListener('click',()=>step(-1));
+  $('next').addEventListener('click',()=>step(1));
+  examples.forEach(b=>b.addEventListener('click',()=>changeDay(b.dataset.date)));
+  $('peak').addEventListener('click',()=>commit(null));
+  compare.addEventListener('change',()=>{
+    state.compare = compare.checked;
+    applyDay();
+    sync();
+  });
+  // Hover previews a reading. Click, tap or use the keyboard to keep it in the URL.
+  let dragging = null;
+  function hover(event) {
+    if (!chart || (event.pointerType !== 'mouse' && dragging === null)) return;
+    inspect(chart.slot(event.offsetX));
+  }
+  cursor.addEventListener('pointerdown',e=>{
+    if (e.button!==0 || !e.isPrimary) return;
+    e.preventDefault();
+    cursor.focus({preventScroll:true});
+    dragging = e.pointerId;
+    cursor.setPointerCapture(e.pointerId);
+    hover(e);
+  });
+  cursor.addEventListener('pointermove',hover);
+  cursor.addEventListener('pointerup',e=>{
+    if (e.pointerId !== dragging) return;
+    hover(e);
+    dragging = null;
+    commit(shown);
+  });
+  cursor.addEventListener('pointercancel',()=>{dragging=null; inspect(state.slot ?? stats.peak);});
+  cursor.addEventListener('pointerleave',()=>{if(dragging===null) inspect(state.slot ?? stats.peak);});
+  cursor.addEventListener('input',()=>{if(dragging===null) commit(Number(cursor.value));});
+  cursor.addEventListener('keydown',e=>{if(e.key==='Escape') commit(null);});
+  controls.forEach(c=>c.addEventListener('change',()=>{
+    state.threshold = c.value;
+    warningReport(replay,c.value);
+    shown = null;
+    inspect(state.slot ?? stats.peak);
+    sync();
+  }));
+  $('june').addEventListener('click',()=>{
+    changeDay('2026-06-03');
+    commit(stats.peak);
+  });
+  $('share').hidden = portable;
+  $('share').addEventListener('click', async ()=>{
+    const url = viewURL(new URL(location.href),state,'forecast');
+    clearTimeout(messageTimer);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      $('notice').textContent = 'Replay link copied.';
+      messageTimer = setTimeout(()=>{$('notice').textContent='';},2500);
+    } catch {
+      const field = $('copy-manually');
+      field.value = url.href;
+      field.hidden = false;
+      $('notice').textContent = 'Select and copy the link below.';
+      field.focus();
+      field.select();
+    }
+  });
+  function restore() {
+    state = readState(new URL(location.href),days,replay.thresholds);
+    controls.forEach(c=>{c.checked = c.value===state.threshold;});
+    warningReport(replay,state.threshold);
+    applyDay();
+  }
+  if (!portable) window.addEventListener('popstate',restore);
+  restore();
+  new ResizeObserver(([entry])=>{
+    bounds = entry.contentRect;
+    draw();
+  }).observe(graph);
 }
 
-function loadWarnings({days,thresholds}) {
-  const controls = document.querySelectorAll('input[name="threshold"]');
-  const june = days.find(d => d.date === '2026-06-03');
-  const risk = june.risk[june.starts[0]];
-  function update(value) {
-    const result = thresholds[value];
-    const hit = risk*100 >= Number(value);
-    $('decision').classList.toggle('hit',hit);
-    $('decision').textContent = '3 June, 18:00 — ' + (hit ? 'peak detected' : 'peak missed');
-    $('caught').textContent = result.caught + ' of ' + result.total;
-    $('missed').textContent = result.missed;
-    $('false').textContent = result.false;
-    const extra = result.caught - thresholds[20].caught;
-    const alarms = result.false - thresholds[20].false;
-    $('comparison').textContent = !extra ? 'January–November 2026, dynamic blend. Try 10% to catch the June peak.'
-      : 'Compared with 20%: ' + Math.abs(extra) + (extra>0?' more':' fewer') + ' peak starts detected and '
-         + Math.abs(alarms) + (alarms>0?' more':' fewer') + ' false alarms.';
-  }
-  controls.forEach(control=>{
-    control.addEventListener('change',()=>update(control.value));
-    if (control.checked) update(control.value);
-  });
+async function request(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error('Replay unavailable');
+  return response.json();
 }
 
 async function init() {
   try {
-    const response = await fetch('replay.json');
-    if (!response.ok) throw Error('Replay unavailable');
-    const data = await response.json();
+    const offline = $('offline-data');
+    const embedded = offline ? JSON.parse(offline.textContent) : null;
+    const [replay,archive] = embedded ? [embedded.replay,embedded.archive] :
+      await Promise.all([request('replay.json'), request('archive.json').catch(()=>null)]);
+    const limited = !archive?.days?.[defaultDay];
+    const days = limited ? sampleDays(replay.days) : archive.days;
     document.querySelectorAll('[data-interactive]').forEach(el=>{el.hidden=false;});
-    loadChart(data);
-    loadWarnings(data);
+    if (limited) {
+      $('limited').hidden = false;
+      $('limited').textContent = 'Only three winter examples loaded. Refresh to try the full archive again.';
+    }
+    mount(replay,days,limited,Boolean(offline) || location.protocol === 'file:');
     $('load').hidden = true;
   } catch {
     document.querySelectorAll('[data-interactive]').forEach(el=>{el.hidden=true;});
-    $('load').firstChild.textContent = 'Could not load the interactive replay. Reload the page or download the ';
+    $('load').firstChild.textContent = 'Replay unavailable. Reload the page or download the ';
   }
 }
-init();
+if (typeof document !== 'undefined') init();
+else module.exports = {readState, viewURL, describeDay, sampleDays, stamp};

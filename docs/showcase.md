@@ -7,11 +7,12 @@ third-party fonts or API keys are needed to view the case study.
 
 ## A two-minute walkthrough
 
-1. Start on **1 July**. The morning peak reached 2,140 MW. Turn on
-   **Seasonal baseline**, then compare it with N-HiTS. Move the pointer,
-   tap a point, or focus the plot and use the arrow keys. An accessible
-   table includes every period. Each forecast has a six-hour lead.
-2. Switch to **3 June**. Demand reached 1,836 MW at 18:00 NZST.
+1. Start on **1 July**. The morning peak reached 2,140 MW. Compare
+   **Seasonal baseline** with N-HiTS. Hover for a preview, tap a point
+   or use the arrow keys to pin it. The inspector shows forecasts for
+   that half-hour. Mean absolute error below the chart covers the day.
+2. Switch to [3 June at 18:00](https://zhzhg-dev.github.io/nz-electricity-forecasting/?day=2026-06-03&slot=36#forecast).
+   Demand reached 1,836 MW.
    [Change the threshold](https://zhzhg-dev.github.io/nz-electricity-forecasting/#warnings)
    from 20% to 10%. This is a separate probability model, not a threshold
    on the N-HiTS point forecast. Over the full replay, detection increases
@@ -22,16 +23,36 @@ third-party fonts or API keys are needed to view the case study.
    The remaining difference is still NZ$17,819 in the synthetic 1% example.
    These are [historical proxies, not earnings](v6_exposure.md).
 
+## Explore beyond the three examples
+
+The date picker spans all 334 local dates. **Copy link** shares the day,
+zero-based half-hour index (defaults to the day's observed peak), baseline
+visibility and warning threshold. The warning panel always uses 3 June
+as its worked example. Its counts cover all 16,008 targets. The inspector
+shows the selected interval's dynamic risk for the same threshold.
+
+The public archive is ordered by elapsed time. A row contains local minute,
+UTC offset in hours, actual MW, N-HiTS MW, seasonal MW, dynamic probability
+and a high-load start flag. Forecasts are rounded to 0.01 MW for export.
+On 5 April there are 50 periods; on 27 September, 46. The two evaluation
+windows both omit the first six hours (1 January and 1 November). No
+values are inserted to force a regular daily shape.
+
 ## Reproduce and publish
 
 From the repository root with Python 3.12:
 
 ```sh
 python scripts/build_showcase.py --check
+node --test tests/showcase.test.cjs
+python scripts/export_showcase.py --output ../outputs/Forecast-demo.html
 python -m http.server 8784 --bind 127.0.0.1 --directory showcase
 ```
 
-Open http://127.0.0.1:8784/. To intentionally refresh the JSON after
+Open http://127.0.0.1:8784/ or double-click the offline export. Its data
+and artwork are embedded; links to GitHub and Streamlit still need internet.
+The generator uses Pacific/Auckland time zone data (on Windows, use the
+project environment or install tzdata). To intentionally refresh the JSON after
 changing the published studies, run `python scripts/build_showcase.py`
 without `--check`, reconcile the text and run `python -m pytest -q tests/test_showcase.py`.
 The only inputs are four published V6 summaries and prediction archives.
@@ -39,7 +60,7 @@ The example days are illustrative, not an independent evaluation set.
 The three metrics use different comparisons; see the [experiment record](v6.md).
 
 The [Pages workflow](../.github/workflows/pages.yml) checks the snapshot
-and uploads only the eight public files on relevant pushes to main.
+and uploads only the nine public files on relevant pushes to main.
 GitHub Pages uses GitHub Actions as its source. The harbour scene was
 drawn for this project. Manrope is bundled under the
 [SIL Open Font License](../showcase/Manrope-OFL.txt).
