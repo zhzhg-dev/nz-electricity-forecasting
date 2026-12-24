@@ -125,6 +125,32 @@ def test_grid_connection_check_is_not_training_data(tmp_path, monkeypatch):
     assert any("Connection check only" in item.value for item in app.markdown)
     assert any("0 of 96 verified pairs" in item.value for item in app.markdown)
     assert not any("Last comparison for" in item.value for item in app.markdown)
+    assert not any(b.label == "Download paired evidence" for b in app.get("download_button"))
+
+
+def test_operator_compares_common_slots_only_after_lock():
+    example = """
+from app.decisions import sensor_evidence_panel
+from src.v6.grid_evidence import _scores, POINTS
+import streamlit as st
+rows = [(1,dict(zip(POINTS,(15,10,7,12,5)))), (2,dict(zip(POINTS,(20,10,9,15,8))))]
+scored = st.checkbox("Locked", False)
+clock = dict(ready=False, trainable=0, train_days=0, pending=2, missing_label=0,
+             next_lock_utc='2026-12-31T11:00:00Z', earliest_ready_utc_from_existing=None)
+metrics = dict(pending=0 if scored else 2, missing_label=0, **_scores(rows if scored else []))
+evidence = dict(recorded=3, common=2, excluded={'no_current':1}, training=dict(current={'a:v':clock},direct={}),
+                by_version={'direct:x:closing:y':metrics})
+sensor_evidence_panel(dict(evidence=evidence, min_pairs=96, min_days=7))
+"""
+    app = AppTest.from_string(example, default_timeout=30).run()
+    assert not app.exception
+    assert len(app.dataframe) == 1
+    assert "01 Jan 2027, 00:00 NZDT" in app.dataframe[0].value["Next label lock"][0]
+    assert any("No matched score" in c.value for c in app.caption)
+    assert any(b.label == "Download paired evidence" for b in app.get("download_button"))
+    app.checkbox[0].check().run()
+    assert not app.exception
+    assert app.dataframe[1].value["Per slot"].tolist() == [-2., -7., -1.5]
 
 
 def test_private_closing_reading_is_distinct_from_sensor_correction():

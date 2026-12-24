@@ -63,6 +63,57 @@ before any reuse or redistribution. Tests use invented data.
    half-hours are correlated. The comparison is conditional on successful
    matches. It does not imply gains for missing windows or authorize promotion.
 
+## Same-window evidence
+
+On a configured private host, use **Service → When can the signal be tested?**
+or run `python -m src.v6.grid_signal evidence`. The report is read-only: no
+network calls, training, reconstructed forecasts or changes to the trial.
+The JSON download contains aggregate diagnostics, not raw load features.
+Keep it private. The connection probe and periods without an observation
+attempt are not candidates; see `status` for scheduled and missed windows.
+
+**Two clocks.** At a 12:00 issue, the closing target ends at 12:00, while
+the direct six-hour target ends at 18:30. Each label freezes seven days
+after its own end. A missing value or retraction at the lock excludes it;
+a late revision cannot fix it. Each version has its own pair and NZ date
+counts. The earliest training date is an optimistic bound based **only**
+on already recorded cases, assuming every pending label arrives. A blank
+bound means even these cases cannot meet both requirements. A lock is not
+a scheduled refit. The next qualifying receipt triggers the actual fit.
+
+**Fixed comparison.** Keep both original prospective evaluations. In
+addition, compare the two six-hour strategies only on their intersection:
+
+| Stored point for the same target | Without the grid signal | With the grid signal |
+|---|---|---|
+| Direct residual correction | Direct control | Direct sensor |
+| Correction [via the closing estimate](nowcast.md) | Transfer control | Transfer sensor |
+
+The fifth point is the original long-gap P50. Each strategy fits both
+arms on its own identical historical rows. Training sets may differ **between**
+strategies. Compare sensor MAE minus control MAE within each strategy.
+Transfer sensor minus direct sensor compares whole systems, not the effect
+of a single feature. Negative differences favour the first named estimate.
+All five points must have been saved before the same issue, with the same
+original P50, gap, target and locked UNI outcome. Do not require a realized
+closing label to score the future half-hour. Version combinations never pool.
+
+**Denominators and interpretation.** Each completed grid record is counted
+once. The first applicable exclusion is source failure, no long-gap match,
+failed direct fit, missing closing estimate, then warm-up. Common predictions
+are pending, missing at lock or paired. Report changes per slot and also
+average the within-date changes equally across NZ issue dates. Recompute
+the slot-weighted difference leaving out each whole date, reporting the
+range only with two or more dates. This is a sensitivity check, not a
+confidence interval. Adjacent slots are correlated; even adjacent dates
+may share conditions. No randomized treatment, significance test, early
+stopping, tuning on interim scores or automatic release. The comparison is
+descriptive and limited to common windows, not all demand periods.
+
+The [100-window offline rehearsal](../tests/test_v6_sensor_rehearsal.py)
+uses synthetic inputs and temporary databases. It exercises the actual
+prediction path and two lock times, not live model performance.
+
 ## Run on one host
 
 Use the existing trial root or set the same absolute `NZ_PILOT_DIR` for
@@ -73,6 +124,7 @@ once. No scheduled request is made unless enabled for this specific plan.
 .\.venv\Scripts\python.exe -m src.v6.grid_signal probe
 .\.venv\Scripts\python.exe -m src.v6.grid_signal enable
 .\.venv\Scripts\python.exe -m src.v6.grid_signal status
+.\.venv\Scripts\python.exe -m src.v6.grid_signal evidence
 .\.venv\Scripts\python.exe -m src.v6.grid_signal disable
 ```
 
@@ -89,4 +141,16 @@ primary backup ZIP. For a move, pause the trial, wait for both locks to
 clear and copy it with the matching plan and long-gap ledger. Never run
 two hosts for one plan or mix companion files from different trials.
 
-Offline tests: `python -m pytest -q tests/test_v6_transpower.py tests/test_v6_grid_model.py tests/test_v6_grid_signal.py`.
+If a direct fit fails, the receipt and any usable closing estimate survive;
+the failed direct fit contributes neither a direct training case nor a
+forecast. A stalled download cannot write after its deadline. With the
+trial watchdog active, a persisted failure and still-busy sensor thread
+allow a process restart before the next window. A standalone collector
+continues to prioritise EMI. A mismatched grid record or original long-gap
+match fails verification instead of silently joining different histories.
+
+Offline tests: `python -m pytest -q tests -k "v6_transpower or v6_grid or v6_sensor_rehearsal"`.
+
+Design reference: Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner,
+A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge
+for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).

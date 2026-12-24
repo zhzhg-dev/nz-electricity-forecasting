@@ -135,6 +135,11 @@ def fetch(clock):
     return parse(bytes(body), clock())
 
 
+def busy():
+    """A timed-out worker may still be blocked in DNS or streaming I/O."""
+    return _BUSY.locked()
+
+
 def bounded_fetch(clock):
     """Bound the collector's wait independently of DNS / streaming socket timeouts.
 

@@ -107,6 +107,10 @@ def test_only_mature_same_version_pairs_affect_fitting(db):
 
 def test_current_and_historical_chronology(db):
     with pytest.raises(ValueError, match="timing"):
+        grid.fit_pair(db, [], dict(sample(), observed_utc=(CURRENT-SLOT).isoformat()), CUTOFF)
+    with pytest.raises(ValueError, match="timing"):
+        grid.fit_pair(db, [], dict(sample(), received_utc=(CURRENT-pd.Timedelta(minutes=6)).isoformat()), CUTOFF)
+    with pytest.raises(ValueError, match="timing"):
         grid.fit_pair(db, [], sample(), CURRENT)
     with pytest.raises(ValueError, match="timing"):
         grid.fit_pair(db, [], dict(sample(), observed_utc=CUTOFF.isoformat()), CUTOFF)
@@ -119,3 +123,10 @@ def test_current_and_historical_chronology(db):
     for bad in ({"gz2_mean_mw": np.nan}, {"p50": -1}, {"tail_slots": 37}):
         with pytest.raises(ValueError, match="invalid_grid"):
             grid.fit_pair(db, [], dict(sample(), **bad), CUTOFF)
+
+
+def test_previous_algorithm_and_failed_direct_fit_cannot_supply_training_rows(db):
+    rows = cases(db)
+    rows[0].update(model_id="old")
+    rows[1].update(state="fit_failed")
+    assert grid.fit_pair(db, rows, sample(), CUTOFF)["train_n"] == 94

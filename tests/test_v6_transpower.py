@@ -168,6 +168,7 @@ def test_slow_sensor_does_not_block_collector_or_start_parallel_downloads(monkey
     try:
         with pytest.raises(TimeoutError, match="zone_wait"):
             tp.bounded_fetch(lambda: SEEN)
+        assert tp.busy()
         with pytest.raises(TimeoutError, match="zone_busy"):
             tp.bounded_fetch(lambda: SEEN)
     finally:
@@ -175,3 +176,4 @@ def test_slow_sensor_does_not_block_collector_or_start_parallel_downloads(monkey
         assert tp._BUSY.acquire(timeout=2)
         tp._BUSY.release()
     assert calls == [SEEN]
+    assert not tp.busy()

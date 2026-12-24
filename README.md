@@ -47,7 +47,10 @@ median. This is not a live accuracy claim.
 [Transpower signal check](docs/grid_signal.md) tests whether four recent
 Northland and Auckland load features improve the six-hour estimate. It
 compares two residual models on the same prospective, time-locked outcomes.
-Opt-in only; no live readings are distributed here.
+Opt-in only; no live readings are distributed here. On the private host,
+[`python -m src.v6.grid_signal evidence`](docs/grid_signal.md#same-window-evidence)
+shows what is still waiting for a label, whether each fit has enough data,
+and how the two six-hour strategies compare on identical issue times.
 
 [When does a live signal help?](https://nz-electricity-forecasting.streamlit.app/?view=service)
 At a nine-hour reading gap, the new closing half-hour estimate scored

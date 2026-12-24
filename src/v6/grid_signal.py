@@ -9,7 +9,7 @@ import pandas as pd
 from src.ingestion.vintages import utc
 from src.models.demand_v2 import SLOT, ZONE
 from src.v5 import service
-from src.v6 import gap_shadow, grid_model, now_live, now_score, transpower
+from src.v6 import gap_shadow, grid_evidence, grid_model, now_live, now_score, transpower
 
 FILE = "grid-signal.sqlite3"
 RESERVE = pd.Timedelta(seconds=25)
@@ -74,17 +74,53 @@ def _matched(root, plan, due, received):
                            (due.value, received.value)).fetchone()
     if row is None:
         return None
+    return _match_fields(plan, due, received, row)
+
+
+def _match_fields(plan, due, received, row):
+    from src.v6.trial import MARGIN
+
     item = json.loads(row[1])
     if (item["plan_sha256"] != gap_shadow.plan_id(plan) or utc(item["issue_utc"]) != due
             or utc(item["target_start_utc"]) != due+12*SLOT or item["mode"] != "shadow_only"
-            or not utc(item["received_utc"]).value <= row[0] < due.value):
+            or not (due-MARGIN).value <= utc(item["received_utc"]).value <= row[0] <= received.value < due.value):
         raise ValueError("invalid_grid_match")
     return {k: item[k] for k in ("version", "tail_slots", "p50", "input_sha256", "target_start_utc")}
 
 
 def _history(side, stamp):
-    return [json.loads(r[0]) for r in side.execute(
-        "SELECT payload FROM signals WHERE finished<=? ORDER BY issue", (stamp.value,))]
+    from src.v6.trial import MARGIN
+
+    rows = []
+    for issue, finished, raw in side.execute(
+            "SELECT issue,finished,payload FROM signals WHERE finished<=? ORDER BY issue", (stamp.value,)):
+        row = json.loads(raw)
+        if (grid_model._issue(row["issue_utc"]).value != issue
+                or utc(row["finished_utc"]).value != finished
+                or not issue-MARGIN.value <= finished < issue):
+            raise ValueError("invalid_grid_record_time")
+        rows.append(row)
+    return rows
+
+
+def verify_matches(root, plan, rows):
+    """Refuse cross-ledger drift, e.g. a partial restore of an older sidecar."""
+    matched = [r for r in rows if "version" in r]
+    if not matched:
+        return
+    if not (root/gap_shadow.FILE).is_file():
+        raise ValueError("missing_long_gap_match")
+    with closing(service.read_pilot(root/gap_shadow.FILE)) as side:
+        side.execute("BEGIN")
+        for row in matched:
+            issue = grid_model._issue(row["issue_utc"])
+            stored = side.execute("SELECT finished,payload FROM estimates WHERE issue=?",
+                                  (issue.value,)).fetchone()
+            if stored is None or not plan.first <= issue <= plan.last:
+                raise ValueError("missing_long_gap_match")
+            expected = _match_fields(plan, issue, utc(row["received_utc"]), stored)
+            if any(row.get(k) != v for k, v in expected.items()):
+                raise ValueError("changed_long_gap_match")
 
 
 def _active(side, plan, due, now):
@@ -127,7 +163,13 @@ def capture(root, db, plan, due, clock):
             prior = _history(side, start)
             if match is not None:
                 item.update(match)
-                item.update(grid_model.fit_pair(db, prior, item, received))
+                try:
+                    item.update(grid_model.fit_pair(db, prior, item, received))
+                except Exception as exc:
+                    # The receipt and the other arm are still useful. Failed
+                    # fits never become training examples for the direct model.
+                    item.update(state="fit_failed", model_id=grid_model.MODEL_ID,
+                                error=type(exc).__name__)
             # Preserve the original match even if an optional estimator is missing.
             if clock() < due-pd.Timedelta(seconds=5):
                 try:
@@ -180,6 +222,8 @@ def status(root, db, plan, stamp):
         if not changes:
             return {"mode": "off"}
         rows = _history(side, stamp)
+    verify_matches(root, plan, rows)
+    evidence = grid_evidence.summarize(db, rows, stamp)
     # Count an elapsed boundary if monitoring was on when its five-minute window opened.
     index, scheduled = 0, 0
     for due in pd.date_range(plan.first, min(stamp.floor(SLOT), plan.last), freq=SLOT):
@@ -199,7 +243,7 @@ def status(root, db, plan, stamp):
     except Exception as exc:
         current = dict(mode="unavailable", reason=type(exc).__name__)
     return dict(mode="shadow_only" if changes[-1][1] else "off",
-                nowcast=current,
+                nowcast=current, evidence=evidence,
                 scheduled=scheduled, missed=scheduled-elapsed,
                 windows=len(rows), accepted=len(valid), matched=len(matched),
                 failed=len(rows)-len(valid), by_version=scores,
@@ -212,18 +256,20 @@ def main():
     from src.v6 import trial
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["enable", "disable", "status", "probe"])
+    parser.add_argument("action", choices=["enable", "disable", "status", "probe", "evidence"])
     args = parser.parse_args()
     if args.action == "probe":
         result = transpower.bounded_fetch(service.now)
     else:
         root = trial.ROOT
         plan = trial.load_plan(root)
-        if args.action != "status":
+        if args.action in ("enable", "disable"):
             configure(root, plan, args.action == "enable", service.now)
         with closing(service.read_pilot(root/"pilot.sqlite3")) as db:
             db.execute("BEGIN")
             result = status(root, db, plan, service.now())
+            if args.action == "evidence":
+                result = result.get("evidence", {"mode": "off"})
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

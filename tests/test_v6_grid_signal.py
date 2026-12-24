@@ -90,6 +90,24 @@ def test_optional_current_interval_error_cannot_erase_grid_match(rig, monkeypatc
     assert rig.calls == 2
 
 
+def test_direct_failure_preserves_receipt_and_closing_estimate(rig, monkeypatch):
+    grid.configure(rig.root, rig.plan, True, rig.clock)
+
+    def fail(*args):
+        raise RuntimeError("not for the operator log")
+
+    monkeypatch.setattr(grid.grid_model, "fit_pair", fail)
+    run_once(rig, monkeypatch)
+    status = rig.status()
+    assert status["accepted"] == status["matched"] == 1
+    assert status["latest"]["state"] == "fit_failed"
+    assert status["latest"]["nowcast"]["state"] == "warming_up"
+    assert status["evidence"]["excluded"] == {"direct_failed": 1}
+    assert not status["evidence"]["training"]["direct"]
+    assert "not for the operator log" not in json.dumps(status)
+    assert rig.db.execute("SELECT state FROM attempts").fetchall() == [("blocked",)]
+
+
 def test_source_failure_logs_no_private_text_and_never_retries_primary(rig, monkeypatch):
     r = rig
     grid.configure(r.root, r.plan, True, r.clock)

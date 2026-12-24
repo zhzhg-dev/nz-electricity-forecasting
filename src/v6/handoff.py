@@ -84,9 +84,8 @@ def _check_data(root, names):
                 plans = set(side.execute("SELECT DISTINCT plan FROM switches"))
                 if plans != {(fingerprint,)}:
                     raise ValueError("Grid plan mismatch")
-                for issue, raw in side.execute("SELECT issue,payload FROM signals"):
-                    if trial.utc(json.loads(raw)["issue_utc"]).value != issue:
-                        raise ValueError("Grid issue mismatch")
+                rows = grid_signal._history(side, plan.last)
+                grid_signal.verify_matches(root, plan, rows)
 
 
 def _describe(root):

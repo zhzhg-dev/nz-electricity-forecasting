@@ -340,6 +340,76 @@ def current_panel(grid):
                      f"on {results['paired']} pairs across {results['dates']} NZ dates.")
 
 
+def sensor_evidence_panel(grid):
+    """Show the operator what can be scored, not just the last successful fit."""
+    result = grid.get("evidence")
+    if not result or not result["recorded"]:
+        return
+
+    def local(value):
+        if not value:
+            return "—"
+        return pd.Timestamp(value).tz_convert("Pacific/Auckland").strftime("%d %b %Y, %H:%M %Z")
+
+    st.subheader("When can the signal be tested?", anchor=False)
+    clocks = []
+    for route, title in (("current", "Closing half-hour"), ("direct", "Direct +6 h")):
+        groups = result["training"][route]
+        for key, r in groups.items():
+            name = title if len(groups) == 1 else f"{title} · {key.split(':')[0]} / {key.split(':')[1][:8]}"
+            clocks.append({"Target": name, "Locked pairs": r["trainable"], "NZ dates": r["train_days"],
+                           "Pending": r["pending"], "Missing": r["missing_label"],
+                           "Next label lock": local(r["next_lock_utc"])})
+            if r["ready"]:
+                st.write(f"{name} has enough training data. A new prediction still needs a valid receipt.")
+            elif r["earliest_ready_utc_from_existing"]:
+                st.write(f"{name} could meet both requirements on "
+                         f"**{local(r['earliest_ready_utc_from_existing'])}** if pending labels arrive.")
+    if clocks:
+        st.dataframe(pd.DataFrame(clocks), hide_index=True, use_container_width=True)
+        st.caption(f"Each fit needs {grid['min_pairs']} locked pairs across at least {grid['min_days']} "
+                   "NZ dates. A pending label cannot train a model. Passing both thresholds does not prove accuracy.")
+
+    st.subheader("Same-window comparison", anchor=False)
+    groups = result["by_version"]
+    paired = sum(g["paired"] for g in groups.values())
+    pending = sum(g["pending"] for g in groups.values())
+    missing = sum(g["missing_label"] for g in groups.values())
+    st.write(f"Both methods saved six-hour predictions in **{result['common']}** of "
+             f"**{result['recorded']}** recorded windows. **{paired}** scored, "
+             f"{pending} pending and {missing} without a locked reading.")
+    labels = {"warming_up": "still training", "no_long_gap": "no long-gap match",
+              "source_failed": "sensor failed", "direct_failed": "direct fit failed",
+              "no_current": "no closing estimate"}
+    if result["excluded"]:
+        st.caption("Excluded: "+", ".join(f"{n} {labels[k]}" for k, n in result["excluded"].items()))
+    if not paired:
+        st.caption("No matched score yet. Both routes must predict before the same deadline.")
+    for key, g in groups.items():
+        if not g["paired"]:
+            continue
+        model, gap, current, prior = key.split(":")
+        if len(groups) > 1:
+            st.caption(f"{model} / {gap[:8]} · {current} / {prior[:8]}")
+        mae = g["mae_mw"]
+        st.write(f"On {g['paired']} shared outcomes across {g['dates']} NZ dates, the original "
+                 f"long-gap forecast had **{mae['original']:.2f} MW** MAE.")
+        table = []
+        for name, title in (("direct_increment", "Direct"), ("transfer_increment", "Via closing estimate"),
+                            ("transfer_vs_direct", "Via closing vs direct, both with sensor")):
+            d = g["contrasts"][name]
+            span = (f"{d['omit_date_min_mw']:+.2f} to {d['omit_date_max_mw']:+.2f}"
+                    if g["dates"] > 1 else "—")
+            table.append({"Change in MAE (MW)": title, "Per slot": d["delta_mw"],
+                          "Per NZ date": d["equal_date_delta_mw"], "Omit one date": span})
+        st.dataframe(pd.DataFrame(table).round(2), hide_index=True, use_container_width=True)
+        st.caption("First two rows: with sensor minus without. Negative means lower error. "
+                   "Each NZ date has equal weight in the date column. The last column drops one "
+                   "date at a time; it is not a confidence interval.")
+    st.download_button("Download paired evidence", json.dumps(result, indent=2, allow_nan=False),
+                       "private-grid-evidence.json", mime="application/json", on_click="ignore")
+
+
 def grid_panel(grid):
     """An observation and an issued forecast are different records."""
     if grid["mode"] == "off":
@@ -360,7 +430,9 @@ def grid_panel(grid):
     st.caption(f"{grid['accepted']} accepted · {grid['failed']} failed · {grid['missed']} missed · "
                f"{grid['matched']} paired with the six-hour model. No effect on official delivery.")
     match = grid["last_match"]
-    if not match or match["state"] == "warming_up":
+    if match and match["state"] == "fit_failed":
+        st.warning("The direct model failed. Its input was saved separately and is not a forecast.")
+    elif not match or match["state"] == "warming_up":
         n = match["train_n"] if match else 0
         days = match["train_days"] if match else 0
         st.write(f"Training at last match: {n} of {grid['min_pairs']} verified pairs, "
@@ -376,6 +448,7 @@ def grid_panel(grid):
     st.caption("Northland and Auckland are separate inputs, not measured UNI demand. "
                "Only paired forecasts with locked outcomes enter the error comparison.")
     current_panel(grid)
+    sensor_evidence_panel(grid)
 
 
 def local_trial():

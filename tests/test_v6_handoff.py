@@ -81,6 +81,33 @@ def test_round_trip_is_paused_and_bound_to_original_plan(build, tmp_path, sides)
     assert handoff.verify(dest, pin) == info
 
 
+@pytest.mark.parametrize("change", ["issue", "finished", "p50", "version", "input", "missing"])
+def test_handoff_rejects_divergent_grid_and_gap_ledgers(build, tmp_path, change):
+    import sqlite3
+
+    source = build(sides=True)
+    if change == "missing":
+        with closing(sqlite3.connect(source/gap_shadow.FILE)) as db:
+            db.execute("DROP TRIGGER no_delete")
+            db.execute("DELETE FROM estimates")
+            db.commit()
+    else:
+        with closing(sqlite3.connect(source/grid_signal.FILE)) as db:
+            db.execute("DROP TRIGGER stop_signals_UPDATE")
+            item = json.loads(db.execute("SELECT payload FROM signals").fetchone()[0])
+            item.update({"issue": {"issue_utc": (DUE+trial.SLOT).isoformat()},
+                         "finished": {"finished_utc": (DUE-pd.Timedelta(minutes=1)).isoformat()},
+                         "p50": {"p50": item["p50"]+1.},
+                         "version": {"version": "different"},
+                         "input": {"input_sha256": "different"}}[change])
+            db.execute("UPDATE signals SET payload=?", (json.dumps(item),))
+            db.commit()
+    dest = tmp_path/"bad-copy"
+    with pytest.raises(ValueError, match="invalid_grid_record_time|long_gap_match"):
+        handoff.export(source, dest)
+    assert not dest.exists()
+
+
 def test_committed_wal_pages_travel_without_live_journals(build, tmp_path):
     source, dest = build(), tmp_path/"copy"
     with closing(trial.service.open_pilot(source/"pilot.sqlite3")) as db:

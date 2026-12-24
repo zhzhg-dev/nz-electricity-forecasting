@@ -6,7 +6,7 @@ import numpy as np
 from src.ingestion.vintages import utc
 from src.models.demand_v2 import SLOT, ZONE
 from src.models.registry import digest
-from src.v6 import long_gap
+from src.v6 import long_gap, transpower
 from src.v6.gap_shadow import LOCK
 
 MODEL_ID = "uni-6h-grid-ridge-v1"
@@ -42,8 +42,11 @@ def label(db, issue, stamp):
 
 
 def _features(row, issue, finished):
+    from src.v6.trial import MARGIN
+
     observed, received = utc(row["observed_utc"]), utc(row["received_utc"])
-    if not observed <= received <= finished < issue:
+    if (not observed <= received <= finished < issue or received < issue-MARGIN
+            or received-observed > transpower.AGE_LIMIT):
         raise ValueError("invalid_grid_timing")
     # Weekend is a property of the target half-hour, not its UTC issue day.
     target = (issue+LEAD).tz_convert(ZONE)
@@ -81,7 +84,8 @@ def fit_pair(db, prior, current, cutoff):
     features = _features(current, issue, cutoff)
     rows = {}
     for row in prior:
-        if row.get("version") != version:
+        if (row.get("version") != version or row.get("model_id", MODEL_ID) != MODEL_ID
+                or row.get("state") == "fit_failed"):
             continue
         t = _issue(row["issue_utc"])
         if t+LOCK > cutoff:

@@ -18,7 +18,7 @@ from src.runtime.state import WriterBusy, writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
-from src.v6 import feed_audit, gap_shadow, grid_signal, transport
+from src.v6 import feed_audit, gap_shadow, grid_signal, transport, transpower
 
 ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interim/"trial-v6"
 SLOTS = 30*48
@@ -209,6 +209,7 @@ def collect(root, db, plan, probe):
     for due in windows(plan, service.now, time.sleep, stopped):
         attempt_window(root, db, plan, due, stopped)
         # Opt-in, after both existing decisions and outside the primary retry loop.
+        grid_stalled = False
         if due <= plan.last and not stopped():
             try:
                 state = grid_signal.capture(root, db, plan, due, service.now)
@@ -217,11 +218,18 @@ def collect(root, db, plan, probe):
             else:
                 if state:
                     emit(root, "grid_signal", due_utc=due.isoformat(), state=state)
+                grid_stalled = state == "source_failed" and transpower.busy()
         # A stuck DNS lookup must not occupy the only download slot for the rest
         # of the study. The pinned watchdog restarts this process between windows.
         if transport.busy() and not stopped():
             emit(root, "download_stalled", due_utc=due.isoformat())
             raise TimeoutError("EMI worker did not exit")
+        # The failure is already committed: a restart cannot repeat this issue.
+        # Never strand a standalone EMI collector over an optional sensor.
+        if (grid_stalled and due < plan.last and not stopped()
+                and lock_active(root/"watchdog.writer.sqlite3")):
+            emit(root, "grid_download_stalled", due_utc=due.isoformat())
+            raise TimeoutError("Grid worker did not exit")
     emit(root, "stopped" if stopped() else "finished")
 
 

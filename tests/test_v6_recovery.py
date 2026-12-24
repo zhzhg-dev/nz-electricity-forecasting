@@ -135,6 +135,60 @@ def test_login_guard_restarts_failed_child_then_honours_stop(tmp_path, monkeypat
     assert not trial.status(tmp_path)["watchdog_active"]
 
 
+@pytest.mark.parametrize("guarded", [True, False])
+def test_stuck_sensor_recycles_only_with_live_guard_after_recording(rig, monkeypatch, guarded):
+    from threading import Event
+
+    due = rig.plan.first
+    tp = trial.transpower
+    release, calls = Event(), []
+
+    def sensor(clock):
+        calls.append(clock())
+        if len(calls) == 1:
+            return {"probe": True}
+        release.wait(timeout=5)
+        return {"ignored": True}
+
+    def ingest(db, **kwargs):
+        idx = pd.date_range(end=due-2*trial.SLOT, periods=1345, freq=trial.SLOT)
+        return record(db, pd.Series(1500., index=idx), rig.clock.now, b"emi", "test")
+
+    def collect():
+        trial.collect(rig.root, rig.db, rig.plan, probe=False)
+
+    monkeypatch.setattr(tp, "fetch", sensor)
+    monkeypatch.setattr(trial.collector, "ingest", ingest)
+    monkeypatch.setattr(trial, "windows", lambda *args: iter([due]))
+    trial.grid_signal.configure(rig.root, rig.plan, True, trial.service.now)
+    monkeypatch.setattr(tp, "WAIT_SECONDS", .05)
+    try:
+        guard = rig.root/"watchdog.sqlite3"
+        if guarded:
+            with writer(guard), pytest.raises(TimeoutError, match="Grid worker"):
+                collect()
+        else:
+            # A stale guard file does not promise a restart.
+            with writer(guard):
+                pass
+            collect()
+        assert tp.busy()
+        events = [json.loads(line)["event"] for line in (rig.root/"activity.jsonl").read_text().splitlines()]
+        assert events[-2:] == ["grid_signal", "grid_download_stalled" if guarded else "finished"]
+        grid = trial.grid_signal.status(rig.root, rig.db, rig.plan, due)
+        assert grid["windows"] == grid["failed"] == 1
+        assert grid["latest"]["error"] == "TimeoutError"
+    finally:
+        release.set()
+        assert tp._BUSY.acquire(timeout=2)
+        tp._BUSY.release()
+    # The watchdog can restart before the same issue boundary. No duplicate I/O.
+    collect()
+    assert len(calls) == 2  # activation probe and one scheduled sensor fetch
+    assert rig.db.execute("SELECT issue FROM outlook").fetchall() == [(due.value,)]
+    assert rig.db.execute("SELECT issue FROM attempts").fetchall() == [(due.value,)]
+
+
 def test_suspend_during_backoff_past_boundary(rig, monkeypatch):
     def fail(db, **kwargs):
         raise ReadTimeout()
