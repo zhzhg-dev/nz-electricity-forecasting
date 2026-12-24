@@ -44,6 +44,12 @@ Northland and Auckland load features improve the six-hour estimate. It
 compares two residual models on the same prospective, time-locked outcomes.
 Opt-in only; no live readings are distributed here.
 
+[When does a live signal help?](https://nz-electricity-forecasting.streamlit.app/?view=service)
+At a nine-hour reading gap, the new closing half-hour estimate scored
+**42.90 MW MAE** vs 72.99 MW for a four-week median. In a separate
+six-hour simulation, a biased signal made every gap worse. [Replay and
+private calibration protocol](docs/nowcast.md). No live gain is claimed.
+
 ## Run locally, move the ledger later
 
 The same CPU inference code runs on a laptop and a single Linux VM. No hosted

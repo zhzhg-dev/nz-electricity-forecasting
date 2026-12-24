@@ -9,7 +9,7 @@ import pandas as pd
 from src.ingestion.vintages import utc
 from src.models.demand_v2 import SLOT, ZONE
 from src.v5 import service
-from src.v6 import gap_shadow, grid_model, transpower
+from src.v6 import gap_shadow, grid_model, now_live, now_score, transpower
 
 FILE = "grid-signal.sqlite3"
 RESERVE = pd.Timedelta(seconds=25)
@@ -124,9 +124,18 @@ def capture(root, db, plan, due, clock):
         else:
             item.update(signal, state="unmatched")
             match = _matched(root, plan, due, received)
+            prior = _history(side, start)
             if match is not None:
                 item.update(match)
-                item.update(grid_model.fit_pair(db, _history(side, start), item, received))
+                item.update(grid_model.fit_pair(db, prior, item, received))
+            # Preserve the original match even if an optional estimator is missing.
+            if clock() < due-pd.Timedelta(seconds=5):
+                try:
+                    item["nowcast"] = now_live.estimate(db, prior, item)
+                except Exception as exc:
+                    item["nowcast"] = dict(state="unavailable", reason=type(exc).__name__)
+            else:
+                item["nowcast"] = dict(state="unavailable", reason="insufficient_time")
 
         with side:
             side.execute("BEGIN IMMEDIATE")
@@ -185,7 +194,12 @@ def status(root, db, plan, stamp):
         group = [r for r in matched if r["version"] == version and r["model_id"] == model_id]
         scores[f"{model_id}:{version}"] = _metrics(db, group, stamp)
     probe = json.loads(changes[-1][3]) if changes[-1][3] else None
+    try:
+        current = now_score.summarize(db, rows, stamp)
+    except Exception as exc:
+        current = dict(mode="unavailable", reason=type(exc).__name__)
     return dict(mode="shadow_only" if changes[-1][1] else "off",
+                nowcast=current,
                 scheduled=scheduled, missed=scheduled-elapsed,
                 windows=len(rows), accepted=len(valid), matched=len(matched),
                 failed=len(rows)-len(valid), by_version=scores,

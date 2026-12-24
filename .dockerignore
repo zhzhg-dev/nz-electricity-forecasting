@@ -7,5 +7,7 @@
 !models/v5_*.json
 !models/v6_long_gap.npz
 !models/v6_long_gap.json
+!models/v6_nowcast.npz
+!models/v6_nowcast.json
 !data/snapshots/uni_demand_2023_2025.csv*
 **/__pycache__/

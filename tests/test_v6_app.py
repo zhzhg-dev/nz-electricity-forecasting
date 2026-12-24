@@ -63,6 +63,11 @@ def test_private_trial_never_appears_without_ledger(tmp_path,monkeypatch):
     monkeypatch.setattr(trial, "ROOT",tmp_path)
     app = view("service")
     assert not any(t.value=="30-day field trial" for t in app.title)
+    assert any(h.value == "When does a live signal help?" for h in app.header)
+    assert any("41.72 MW" in item.value for item in app.markdown)
+    app.selectbox[-1].set_value("Always 100 MW high").run()
+    assert not app.exception and any("44.75 MW" in item.value for item in app.markdown)
+    assert not any(h.value == "Closing half-hour" for h in app.header)
     trial.initialise(tmp_path,pd.Timestamp("2026-01-01T12:35Z"))
     with closing(trial.service.open_pilot(tmp_path/"pilot.sqlite3")):
         pass
@@ -115,3 +120,19 @@ def test_grid_connection_check_is_not_training_data(tmp_path, monkeypatch):
     assert any("Connection check only" in item.value for item in app.markdown)
     assert any("0 of 96 verified pairs" in item.value for item in app.markdown)
     assert not any("Last comparison for" in item.value for item in app.markdown)
+
+
+def test_private_closing_reading_is_distinct_from_sensor_correction():
+    example = """
+from app.decisions import current_panel
+sample = dict(state='warming_up', prior_mw=1125., train_n=2, train_days=1, model_id='a', version='b')
+latest = dict(issue_utc='2026-12-24T11:00Z', nowcast=sample)
+scores = dict(by_version={'a:b':dict(baseline=dict(paired=0), corrected=dict(paired=0))},
+              by_gap_version={})
+current_panel(dict(latest=latest, nowcast=scores, min_pairs=96, min_days=7))
+"""
+    app = AppTest.from_string(example, default_timeout=30).run()
+    assert not app.exception
+    assert any("23:30–00:00" in m.value and "1,125 MW" in m.value for m in app.markdown)
+    assert any("No sensor correction yet" in c.value for c in app.caption)
+    assert any("No verified error yet" in c.value for c in app.caption)

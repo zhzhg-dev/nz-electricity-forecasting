@@ -1,0 +1,23 @@
+{
+  "format": "uni-current-interval-v1",
+  "seed": 241228,
+  "catboost": "1.2.8",
+  "train_rows": 92255,
+  "fit_end_exclusive_nz": "2025-01-01",
+  "calibration_end_exclusive_nz": "2025-12-24",
+  "calibration_rows": [
+    8158,
+    19476,
+    19363
+  ],
+  "gain": [
+    0.12654644225278305,
+    0.1696588740250999,
+    0.17962302810733716
+  ],
+  "noise_mw": 50.0,
+  "limit_mw": 150.0,
+  "source_sha256": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+  "gap_version": "b1953e885c4f8a017e19bc079fa8b3152ac43d7de9514863bb796b0fd37fcbe9",
+  "sha256": "a0ebe6ee6023fcc49166cb361de32108acb047b0899dde0c32c33baf761e1d8b"
+}

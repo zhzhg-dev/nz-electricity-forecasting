@@ -4,6 +4,9 @@ A private, optional six-hour comparison. Transpower measurements are **inputs**,
 never replacements for the Electricity Authority's half-hour UNI demand label.
 No registration, new package, hosted database or GPU is needed for this path.
 The public portfolio does not fetch the grid page or expose the local results.
+The [closing half-hour study](nowcast.md) reuses these same receptions,
+with a different target and label lock. Its nested estimates do not change
+the direct six-hour comparison below.
 
 ## Source and boundaries
 

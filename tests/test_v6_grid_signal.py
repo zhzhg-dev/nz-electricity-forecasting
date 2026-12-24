@@ -58,6 +58,10 @@ def test_probe_never_trains_and_primary_stays_independent(rig, monkeypatch):
     assert status["windows"] == status["accepted"] == status["matched"] == 1
     assert status["latest"]["train_n"] == 0
     assert status["latest"]["state"] == "warming_up"
+    assert status["latest"]["nowcast"]["state"] == "warming_up"
+    assert status["latest"]["nowcast"]["seasonal_mw"] == 1500.
+    assert status["nowcast"]["absent"] == 0
+    assert next(iter(status["nowcast"]["by_version"].values()))["baseline"]["eligible"] == 1
     original = gap_shadow.status(r.root, r.db, r.plan, r.now)["latest"]
     assert original["p50"] == status["latest"]["p50"]
     assert r.db.execute("SELECT state FROM attempts").fetchall() == [("blocked",)]
@@ -69,6 +73,21 @@ def test_probe_never_trains_and_primary_stays_independent(rig, monkeypatch):
             db.execute("DELETE FROM signals")
     with pytest.raises(ValueError, match="wrong_grid_plan"):
         grid.status(r.root, r.db, trial.Plan(DUE, "different", "point"), DUE)
+
+
+def test_optional_current_interval_error_cannot_erase_grid_match(rig, monkeypatch):
+    grid.configure(rig.root, rig.plan, True, rig.clock)
+
+    def error(*args):
+        raise ValueError("private detail")
+
+    monkeypatch.setattr(grid.now_live, "estimate", error)
+    run_once(rig, monkeypatch)
+    status = rig.status()
+    assert status["matched"] == 1 and status["nowcast"]["unavailable"] == 1
+    assert status["latest"]["state"] == "warming_up"
+    assert "private detail" not in json.dumps(status)
+    assert rig.calls == 2
 
 
 def test_source_failure_logs_no_private_text_and_never_retries_primary(rig, monkeypatch):

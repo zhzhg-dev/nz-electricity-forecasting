@@ -6,6 +6,7 @@ RUN python -m pip install --no-cache-dir -r requirements-api.txt
 COPY src ./src
 COPY models/v5_*.npz models/v5_*.json ./models/
 COPY models/v6_long_gap.npz models/v6_long_gap.json ./models/
+COPY models/v6_nowcast.npz models/v6_nowcast.json ./models/
 COPY config/config.yaml ./config/
 COPY data/snapshots/uni_demand_2023_2025.csv* ./data/snapshots/
 COPY reports/monitor_reference.json ./reports/

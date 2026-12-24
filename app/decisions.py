@@ -246,6 +246,49 @@ def feed_panel(feed):
         st.dataframe(table, use_container_width=True)
 
 
+def current_panel(grid):
+    latest = grid.get("latest") or {}
+    item = latest.get("nowcast")
+    if not item:
+        return
+    st.header("Closing half-hour", anchor=False)
+    if item["state"] == "unavailable":
+        st.caption("No current estimate for this window. Check the history and sensor timing.")
+        return
+    end = pd.Timestamp(latest["issue_utc"]).tz_convert("Pacific/Auckland")
+    start = end-pd.Timedelta(minutes=30)
+    st.write(f"Last estimate for **{start:%d %b %Y, %H:%M}–{end:%H:%M %Z}**: "
+             f"**{item['prior_mw']:,.0f} MW** from delayed EMI history. This is not a meter reading.")
+    if item["state"] == "warming_up":
+        st.caption(f"Sensor calibration at this estimate: {item['train_n']} of {grid['min_pairs']} "
+                   f"locked outcomes across {item['train_days']} of {grid['min_days']} NZ dates. "
+                   "No sensor correction yet.")
+    else:
+        st.write(f"Calibrated estimate: **{item['augmented_mw']:,.0f} MW** with the signal, "
+                 f"**{item['control_mw']:,.0f} MW** without.")
+        if "augmented_6h_mw" in item:
+            st.caption(f"Six-hour research comparison: {item['augmented_6h_mw']:,.0f} MW with "
+                       f"the signal vs {item['control_6h_mw']:,.0f} MW without.")
+    scores = grid["nowcast"]
+    key = f"{item['model_id']}:{item['version']}"
+    if key not in scores.get("by_version", {}):
+        st.caption("Verification unavailable. Check the private signal history.")
+        return
+    stats = scores["by_version"][key]
+    base = stats["baseline"]
+    if base["paired"]:
+        st.write(f"On {base['paired']} locked outcomes across {base['dates']} NZ dates, "
+                 f"the history-only estimate has **{base['prior_mae_mw']:.2f} MW** MAE "
+                 f"vs **{base['seasonal_mae_mw']:.2f} MW** for the four-week median.")
+    else:
+        st.caption("No verified error yet. Each reading locks seven days after the interval ends.")
+    for name, results in [("Closing half-hour", stats["corrected"]),
+                          ("Six hours ahead", scores["by_gap_version"].get(key+":"+latest.get("version",""), {}))]:
+        if results.get("paired"):
+            st.write(f"{name}: sensor minus control MAE **{results['paired_delta_mw']:+.2f} MW** "
+                     f"on {results['paired']} pairs across {results['dates']} NZ dates.")
+
+
 def grid_panel(grid):
     """An observation and an issued forecast are different records."""
     if grid["mode"] == "off":
@@ -281,6 +324,7 @@ def grid_panel(grid):
                      hide_index=True, use_container_width=True)
     st.caption("Northland and Auckland are separate inputs, not measured UNI demand. "
                "Only paired forecasts with locked outcomes enter the error comparison.")
+    current_panel(grid)
 
 
 def local_trial():

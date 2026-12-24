@@ -202,6 +202,42 @@ def show(root):
         st.markdown(f"[Forecast method and release criteria]({DOCS}v5_product.md)")
 
 
+def signal_stress(root):
+    """Only fixed public replay metrics. Never open a trial ledger here."""
+    table = pd.read_csv(root/"reports/nowcast_sensitivity.csv")
+    st.header("When does a live signal help?", anchor=False)
+    st.caption(f"Simulation on {table.n.iloc[0]:,} shared half-hours, January to November 2026. "
+               "These are artificial signals, not measured Transpower results.")
+    choices = {"Random error, 50 MW": "noise50", "Random error, 100 MW": "noise100",
+               "Always 100 MW high": "bias100", "Perfect reading": "oracle"}
+    scenario = st.selectbox("Simulated current reading", choices.keys())
+    code = choices[scenario]
+    column = code+"_mae_mw"
+    delta = table[column]-table.p50_mae_mw
+    fig = go.Figure(go.Bar(
+        x=delta, y=table.gap_hours.astype(str)+" h", orientation="h", width=.47,
+        text=[f"{v:+.2f}" for v in delta], textposition="outside", cliponaxis=False,
+        textfont=dict(size=12, color=INK),
+        marker_color=[TEAL if v < 0 else OCHRE for v in delta],
+        customdata=table[["p50_mae_mw", column]],
+        hovertemplate=("Gap: %{y}<br>Unchanged: %{customdata[0]:.2f} MW"
+                       "<br>Adjusted: %{customdata[1]:.2f} MW<extra></extra>")))
+    fig.update_xaxes(range=[-3.4, 3.4], zeroline=True, title="Change in six-hour MAE (MW)")
+    fig.update_yaxes(autorange="reversed", title="Reading gap")
+    fig.update_layout(height=264, margin=dict(l=0, r=15, t=4, b=0), showlegend=False)
+    st.write("Left of zero reduces error. Right of zero increases it.")
+    plot(fig)
+    example = table[table.gap_hours == 9].iloc[0]
+    st.write(f"With a nine-hour gap, the current half-hour estimate averages "
+             f"**{example.prior_mae_mw:.2f} MW** of absolute error, compared with "
+             f"**{example.seasonal_mae_mw:.2f} MW** for the four-week median. "
+             f"Using the simulated signal changes six-hour error from "
+             f"**{example.p50_mae_mw:.2f} to {example[column]:.2f} MW**.")
+    st.caption("Random errors have zero mean; the stated MW value is their standard deviation. "
+               "The simulation starts from the final reading, which is not available at issue.")
+    st.markdown(f"[Method and limits]({DOCS}nowcast.md)")
+
+
 def service(root):
     st.title("Service readiness", anchor=False)
     st.caption("Local pilot telemetry only. This page never requests or publishes a forecast.")
@@ -255,3 +291,4 @@ def service(root):
                     "High load (%)","High bias (MW)"]].round(2),hide_index=True,use_container_width=True)
     st.caption("High load (%) is interval coverage conditional on observed high demand. "
                "Negative bias means underprediction. Beyond 360 minutes the profile is withheld.")
+    signal_stress(root)
