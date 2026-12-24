@@ -76,6 +76,10 @@ The three metrics use different comparisons; see the [experiment record](v6.md).
 
 The [Pages workflow](../.github/workflows/pages.yml) checks the snapshot
 and uploads only the nine public files on relevant pushes to main.
+The [staging script](../scripts/stage_showcase.py) adds content-based
+cache keys to resource URLs in the deployment copy. New data invalidates
+the script that requests it. Shared scenario URLs do not change, and the
+offline export still uses the unmodified sources.
 GitHub Pages uses GitHub Actions as its source. The harbour scene was
 drawn for this project. Manrope is bundled under the
 [SIL Open Font License](../showcase/Manrope-OFL.txt).

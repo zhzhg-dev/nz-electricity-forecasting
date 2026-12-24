@@ -7,7 +7,34 @@ from math import isfinite
 
 import pytest
 
-from scripts import build_showcase
+from scripts import build_showcase, stage_showcase
+
+
+def test_pages_cache_keys_follow_referenced_bytes_only(tmp_path):
+    from hashlib import sha256
+    from shutil import copytree
+
+    src = copytree(stage_showcase.SOURCE, tmp_path / "src")
+    (src / "private.sqlite3").write_bytes(b"do not publish")
+    first, second = tmp_path / "first", tmp_path / "second"
+    stage_showcase.stage(first, src)
+    allowed = {"index.html", "replay.js", "style.css", "archive.json", "replay.json",
+               "mark.svg", "manrope.woff2", "harbour.png", "Manrope-OFL.txt"}
+    assert {p.name for p in first.iterdir()} == allowed
+    for name, deps in stage_showcase.ASSETS.items():
+        data = (first / name).read_bytes()
+        for dep in deps:
+            version = sha256((first / dep).read_bytes()).hexdigest()[:16]
+            assert f"{dep}?v={version}".encode() in data
+    with pytest.raises(FileExistsError):
+        stage_showcase.stage(first, src)
+    # A new archive must force a new script URL even when the JS did not change.
+    with (src / "archive.json").open("ab") as out:
+        out.write(b"\n")
+    stage_showcase.stage(second, src)
+    assert {name for name in allowed if (first / name).read_bytes() != (second / name).read_bytes()} == {
+        "archive.json", "replay.js", "index.html"}
+    assert b"?v=" not in (src / "replay.js").read_bytes()
 
 
 def test_public_snapshot_matches_archived_reports():

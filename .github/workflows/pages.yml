@@ -6,6 +6,7 @@ on:
       - 'showcase/**'
       - 'scripts/build_showcase.py'
       - 'scripts/export_showcase.py'
+      - 'scripts/stage_showcase.py'
       - 'tests/showcase.test.cjs'
       - '.github/workflows/pages.yml'
       - 'reports/v6_*.csv*'
@@ -32,10 +33,10 @@ jobs:
           python3 scripts/build_showcase.py --check
           node --check showcase/replay.js
           node --test tests/showcase.test.cjs
-      - name: Copy the public assets only
+      - name: Stage the public assets and test the published script
         run: |
-          mkdir public
-          cp showcase/{index.html,style.css,replay.js,replay.json,archive.json,mark.svg,harbour.png,manrope.woff2,Manrope-OFL.txt} public/
+          python3 scripts/stage_showcase.py
+          node --check public/replay.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
