@@ -30,6 +30,8 @@ inside the same five-minute window and keeps missed slots in the audit.
 checks the public feed and the six-hour models independently of the laptop.
 [Compare the checks with missed local windows](docs/offhost.md). A passing
 check is not a delivered forecast, a backup or a change to the trial score.
+To move formal collection to an existing always-on computer, use the
+[paused V6 handoff](docs/v6_handoff.md), including both research ledgers.
 
 [When readings are 4–18 hours behind](docs/long_gap.md), a separate
 six-hour model can record a research estimate without relaxing delivery

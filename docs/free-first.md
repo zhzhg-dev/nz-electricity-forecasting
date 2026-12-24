@@ -7,7 +7,7 @@ for the local trial. [Operating contract and acceptance tests](v5_product.md).
 
 **V6 试验：** [远端 EMI 独立检查与本地漏采核对](offhost.md)可以在电脑关机时
 继续验证公开接口。GitHub 不代管私有账本。下面的通用 V5 备份不含 V6 的日历、
-日志和两份研究数据库；转移正式采集前请看 [V6 迁移要求](v6.md#windows-recovery)。
+日志和两份研究数据库；转移正式采集请用 [V6 迁移和回退流程](v6_handoff.md)。
 
 ## 1. 架构决策
 

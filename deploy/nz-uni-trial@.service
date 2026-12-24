@@ -1,0 +1,29 @@
+[Unit]
+Description=Private UNI field trial (pinned plan %i)
+Wants=network-online.target
+After=network-online.target time-sync.target
+ConditionPathExists=/var/lib/nz-uni/trial/plan.json
+ConditionPathExists=/var/lib/nz-uni/trial/pilot.sqlite3
+ConditionPathExists=!/var/lib/nz-uni/trial/STOP
+StartLimitIntervalSec=900
+StartLimitBurst=4
+
+[Service]
+Type=simple
+User=nz-uni
+Group=nz-uni
+WorkingDirectory=/opt/nz-uni
+Environment=NZ_PILOT_DIR=/var/lib/nz-uni/trial
+Environment=PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ExecStart=/opt/nz-uni/.venv/bin/python -m src.v6.watchdog --root /var/lib/nz-uni/trial --plan-sha256 %i
+Restart=on-failure
+RestartSec=120s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/nz-uni/trial
+
+[Install]
+WantedBy=multi-user.target
