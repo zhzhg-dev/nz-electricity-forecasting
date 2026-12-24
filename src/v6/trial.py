@@ -18,7 +18,7 @@ from src.runtime.state import WriterBusy, writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
-from src.v6 import feed_audit, gap_shadow
+from src.v6 import feed_audit, gap_shadow, grid_signal
 
 ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interim/"trial-v6"
 SLOTS = 30*48
@@ -86,6 +86,10 @@ def report(root, plan, stamp, *, hourly=False):
             out["long_gap"] = gap_shadow.status(root, db, plan, stamp)
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
             out["long_gap"] = dict(mode="unavailable", error=type(exc).__name__)
+        try:
+            out["grid_signal"] = grid_signal.status(root, db, plan, stamp)
+        except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+            out["grid_signal"] = dict(mode="unavailable", error=type(exc).__name__)
         seen = service.receipt(db)
         out["last_receipt_utc"] = pd.Timestamp(seen[0],tz="UTC").isoformat() if seen else None
         last = as_of(db, stamp).last_valid_index() if seen else None
@@ -199,6 +203,15 @@ def collect(root, db, plan, probe):
             emit(root, "probe_failed", error=type(exc).__name__)
     for due in windows(plan, service.now, time.sleep, stopped):
         attempt_window(root, db, plan, due, stopped)
+        # Opt-in, after both existing decisions and outside the primary retry loop.
+        if due <= plan.last and not stopped():
+            try:
+                state = grid_signal.capture(root, db, plan, due, service.now)
+            except Exception as exc:
+                emit(root, "grid_failed", due_utc=due.isoformat(), error=type(exc).__name__)
+            else:
+                if state:
+                    emit(root, "grid_signal", due_utc=due.isoformat(), state=state)
     emit(root, "stopped" if stopped() else "finished")
 
 

@@ -11,8 +11,10 @@ review, and never counts either as eligible. Only after recording a
 `stale_readings` or `long_delay` decision does the worker consider an
 independent six-hour point and P05–P95 interval. It uses the *same*
 [EMI Demand Trends](https://www.emi.ea.govt.nz/Wholesale/Reports/W_GD_C)
-UNI half-hourly receipt. No extra HTTP calls, GPU, external accounts or
-private uploads. Both download paths share the same upstream report.
+UNI half-hourly receipt. The long-gap estimate itself adds no HTTP calls,
+GPU, external accounts or private uploads. Both EMI paths share one report.
+The [optional Transpower study](grid_signal.md) requests a separate signal
+only after these decisions and does not alter them.
 
 The challenger runs only with an in-window receipt, a 4–18 h gap, at most
 six interior holes and at least one of the four weekly references. It does

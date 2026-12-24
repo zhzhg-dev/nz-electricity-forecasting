@@ -32,6 +32,11 @@ rules. The feed audit counts blocked receipts too. On the fixed historical
 replay, MAE at a 12-hour gap was 43.50 MW vs 72.90 MW for the four-week
 median. This is not a live accuracy claim.
 
+[Transpower signal check](docs/grid_signal.md) tests whether four recent
+Northland and Auckland load features improve the six-hour estimate. It
+compares two residual models on the same prospective, time-locked outcomes.
+Opt-in only; no live readings are distributed here.
+
 ## Run locally, move the ledger later
 
 The same CPU inference code runs on a laptop and a single Linux VM. No hosted

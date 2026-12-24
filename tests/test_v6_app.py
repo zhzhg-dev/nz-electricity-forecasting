@@ -96,3 +96,22 @@ def test_private_app_keeps_blocked_and_shadow_separate(tmp_path, monkeypatch):
     assert app.dataframe[0].value["eligible"].sum() == 0
     assert app.dataframe[-1].value["total"].sum() == 1
     assert any("Long-gap research estimates" in h.value for h in app.header)
+
+
+def test_grid_connection_check_is_not_training_data(tmp_path, monkeypatch):
+    from contextlib import closing
+    from src.v6 import grid_signal, trial
+
+    instant = pd.Timestamp("2026-12-24T10:05Z")
+    plan = trial.initialise(tmp_path, instant)
+    monkeypatch.setattr(trial, "ROOT", tmp_path)
+    monkeypatch.setattr(trial.service, "now", lambda: instant)
+    monkeypatch.setattr(grid_signal.transpower, "fetch", lambda clock: {
+        "observed_utc": (instant-trial.MARGIN).isoformat(), "received_utc": instant.isoformat()})
+    with closing(trial.service.open_pilot(tmp_path/"pilot.sqlite3")):
+        grid_signal.configure(tmp_path, plan, True, trial.service.now)
+    app = view("service")
+    assert any(h.value == "Transpower signal check" for h in app.header)
+    assert any("Connection check only" in item.value for item in app.markdown)
+    assert any("0 of 96 verified pairs" in item.value for item in app.markdown)
+    assert not any("Last comparison for" in item.value for item in app.markdown)

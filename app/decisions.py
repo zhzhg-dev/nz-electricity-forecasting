@@ -246,6 +246,43 @@ def feed_panel(feed):
         st.dataframe(table, use_container_width=True)
 
 
+def grid_panel(grid):
+    """An observation and an issued forecast are different records."""
+    if grid["mode"] == "off":
+        return
+    st.header("Transpower signal check", anchor=False)
+    if grid["mode"] == "unavailable":
+        st.warning("Check the private grid ledger and trial plan. Official scores are unaffected.")
+        return
+    latest = grid["latest"]
+    sample = latest or grid["activation_probe"]
+    if latest and latest["state"] == "source_failed":
+        st.warning("Latest grid snapshot rejected. No earlier reading was carried forward.")
+    elif sample:
+        when = pd.Timestamp(sample["observed_utc"]).tz_convert("Pacific/Auckland")
+        delay = (pd.Timestamp(sample["received_utc"])-when).total_seconds()/60
+        kind = "Last scheduled observation" if latest else "Connection check only"
+        st.write(f"{kind}: **{when:%d %b %Y, %H:%M %Z}**. Received {delay:.1f} minutes later.")
+    st.caption(f"{grid['accepted']} accepted · {grid['failed']} failed · {grid['missed']} missed · "
+               f"{grid['matched']} paired with the six-hour model. No effect on official delivery.")
+    match = grid["last_match"]
+    if not match or match["state"] == "warming_up":
+        n = match["train_n"] if match else 0
+        days = match["train_days"] if match else 0
+        st.write(f"Training at last match: {n} of {grid['min_pairs']} verified pairs, "
+                 f"covering {days} of {grid['min_days']} required NZ dates.")
+    else:
+        target = pd.Timestamp(match["target_start_utc"]).tz_convert("Pacific/Auckland")
+        st.write(f"Last comparison for {target:%d %b %Y, %H:%M %Z}: "
+                 f"**{match['augmented_mw']:,.0f} MW** with grid data, "
+                 f"**{match['control_mw']:,.0f} MW** without.")
+        st.dataframe(pd.DataFrame([{"Model": k.split(':')[-1][:10], **v}
+                                   for k, v in grid["by_version"].items()]),
+                     hide_index=True, use_container_width=True)
+    st.caption("Northland and Auckland are separate inputs, not measured UNI demand. "
+               "Only paired forecasts with locked outcomes enter the error comparison.")
+
+
 def local_trial():
     """Only expose the extra panel on the private operator's host."""
     from src.v6 import trial
@@ -313,6 +350,7 @@ def local_trial():
                      hide_index=True, use_container_width=True)
     else:
         st.caption("Waiting for a scheduled receipt with a 4–18 hour reading gap.")
+    grid_panel(result["grid_signal"])
     st.button("Refresh status")
     st.download_button("Download trial status",json.dumps(result,indent=2),
                        "trial-status.json",mime="application/json")
