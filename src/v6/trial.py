@@ -18,6 +18,7 @@ from src.runtime.state import WriterBusy, writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
+from src.v6 import feed_audit, gap_shadow
 
 ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interim/"trial-v6"
 SLOTS = 30*48
@@ -67,7 +68,7 @@ def initialise(root, stamp):
     return plan
 
 
-def report(root, plan, stamp):
+def report(root, plan, stamp, *, hourly=False):
     db_path = root/"pilot.sqlite3"
     stop = min(stamp.floor(SLOT), plan.last)
     end = min((stamp-LOCK).floor(SLOT), plan.last)
@@ -78,6 +79,13 @@ def report(root, plan, stamp):
     with closing(service.read_pilot(db_path)) as db:
         db.execute("BEGIN")
         out["delivery"] = audit(db, stop, days=30, since=plan.first)
+        out["feed"] = feed_audit.summarize(db, plan, stamp)
+        if not hourly:
+            out["feed"].pop("by_nz_hour")
+        try:
+            out["long_gap"] = gap_shadow.status(root, db, plan, stamp)
+        except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+            out["long_gap"] = dict(mode="unavailable", error=type(exc).__name__)
         seen = service.receipt(db)
         out["last_receipt_utc"] = pd.Timestamp(seen[0],tz="UTC").isoformat() if seen else None
         last = as_of(db, stamp).last_valid_index() if seen else None
@@ -153,6 +161,14 @@ def attempt_window(root, db, plan, due, stopped):
                 result = service.observe(db, receive, clock=service.now,
                                          expected_issue=due)
                 emit(root, "issue_attempt", attempt=tries+1, **result)
+                if (result["status"], result.get("reason")) in gap_shadow.REASONS and not stopped():
+                    # The primary outcome is already committed. Never retry it for a shadow failure.
+                    try:
+                        state = gap_shadow.capture(root, db, plan, due, service.now)
+                    except Exception as exc:
+                        emit(root, "shadow_failed", due_utc=due.isoformat(), error=type(exc).__name__)
+                    else:
+                        emit(root, "long_gap_shadow", due_utc=due.isoformat(), state=state)
             else:
                 info = receive(db)
                 emit(root, "follow_up", last_end_utc=info["last_end_utc"])
@@ -246,11 +262,11 @@ def lock_active(path):
         return False
 
 
-def status(root):
+def status(root, *, hourly=False):
     if not (root/"plan.json").is_file():
         return {"phase":"not_started", "release":"hold"}
     plan = load_plan(root)
-    data = report(root, plan, service.now())
+    data = report(root, plan, service.now(), hourly=hourly)
     # Read the writer's OS-backed lock, not a PID that might have been reused.
     data["writer_active"] = lock_active(root/"pilot.writer.sqlite3")
     data["watchdog_active"] = lock_active(root/"watchdog.writer.sqlite3")
@@ -265,12 +281,17 @@ def status(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["start","status","stop","resume","supervise","arm"])
+    parser.add_argument("action", choices=["start","status","feed","stop","resume","supervise","arm"])
     parser.add_argument("--root", type=Path, default=ROOT, help="Explicit local trial folder")
     args = parser.parse_args()
     action, root = args.action, args.root.resolve()
     if action == "status":
         print(json.dumps(status(root), indent=2, allow_nan=False))
+    elif action == "feed":
+        with closing(service.read_pilot(root/"pilot.sqlite3")) as db:
+            db.execute("BEGIN")
+            print(json.dumps(feed_audit.summarize(db, load_plan(root), service.now()),
+                             indent=2, allow_nan=False))
     elif action == "stop":
         load_plan(root)
         (root/"STOP").touch()

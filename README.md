@@ -26,6 +26,12 @@ For a local Windows trial, [enable free login recovery](docs/v6.md#windows-recov
 The worker resumes the existing calendar, retries transient EMI failures
 inside the same five-minute window and keeps missed slots in the audit.
 
+[When readings are 4–18 hours behind](docs/long_gap.md), a separate
+six-hour model can record a research estimate without relaxing delivery
+rules. The feed audit counts blocked receipts too. On the fixed historical
+replay, MAE at a 12-hour gap was 43.50 MW vs 72.90 MW for the four-week
+median. This is not a live accuracy claim.
+
 ## Run locally, move the ledger later
 
 The same CPU inference code runs on a laptop and a single Linux VM. No hosted

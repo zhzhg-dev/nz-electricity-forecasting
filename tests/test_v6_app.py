@@ -71,3 +71,28 @@ def test_private_trial_never_appears_without_ledger(tmp_path,monkeypatch):
     assert app.metric[0].value == "Not received"
     app.toggle[0].set_value(True).run()
     assert not app.exception and app.title[0].value == "Service readiness"
+
+
+def test_private_app_keeps_blocked_and_shadow_separate(tmp_path, monkeypatch):
+    from contextlib import closing
+    from src.ingestion.vintages import record
+    from src.v6 import trial
+
+    due = pd.Timestamp("2026-12-24T10:00Z")
+    plan = trial.initialise(tmp_path, due-trial.SLOT)
+    monkeypatch.setattr(trial, "ROOT", tmp_path)
+    monkeypatch.setattr(trial.service, "now", lambda: due-trial.MARGIN)
+
+    def receive(db, **kwargs):
+        index = pd.date_range(end=due-18*trial.SLOT, periods=1345, freq=trial.SLOT)
+        return record(db, pd.Series(1500., index=index), trial.service.now(), b"fixture", "test")
+
+    monkeypatch.setattr(trial.collector, "ingest", receive)
+    with closing(trial.service.open_pilot(tmp_path/"pilot.sqlite3")) as db:
+        trial.attempt_window(tmp_path, db, plan, due, lambda: False)
+    monkeypatch.setattr(trial.service, "now", lambda: due)
+    app = view("service")
+    assert app.dataframe[0].value["blocked"].sum() == 1
+    assert app.dataframe[0].value["eligible"].sum() == 0
+    assert app.dataframe[-1].value["total"].sum() == 1
+    assert any("Long-gap research estimates" in h.value for h in app.header)

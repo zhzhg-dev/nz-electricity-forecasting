@@ -217,6 +217,35 @@ def show(root, view):
     st.markdown(f"[Methods, release assumptions and limits]({DOCS}{study}.md)")
 
 
+def feed_panel(feed):
+    ages = feed["reading_age_min"]
+    if not feed["scheduled"]:
+        return
+    st.header("Delivery by New Zealand hour", anchor=False)
+    hours = pd.DataFrame.from_dict(feed["by_nz_hour"], orient="index")
+    fig = go.Figure()
+    for key, name, color in [("eligible","Eligible",TEAL), ("review","Review",OCHRE),
+                             ("blocked","Blocked",SLATE), ("failed","Failed",INK),
+                             ("no_attempt","No attempt","#CAD3D8")]:
+        fig.add_bar(x=hours.index.astype(int), y=hours[key], name=name, marker_color=color,
+                    hovertemplate=name+": %{y}<extra></extra>")
+    fig.update_layout(barmode="stack", height=275, margin=dict(l=0,r=0,t=72,b=0),
+                      legend=dict(orientation="h",x=0,y=1.04,yanchor="bottom"), hovermode="x unified",
+                      xaxis=dict(dtick=3, tickformat="02d", title="Issue hour (NZ local)"),
+                      yaxis_title="Half-hours", yaxis_rangemode="tozero")
+    plot(fig)
+    if ages["n"]:
+        st.write(f"Across {ages['n']:,} scheduled receipts, readings were **{ages['p50']:,.0f} min** "
+                 f"old at the median and **{ages['p95']:,.0f} min** at the 95th percentile.")
+    st.caption(f"Includes blocked readings. Retries recovered {feed['retry_recovered']} of "
+               f"{feed['retried']} retried slots; {feed['retry_eligible']} became eligible.")
+    with st.expander("Hourly counts and reading age"):
+        table = hours[["scheduled","eligible","review","blocked","failed","no_attempt"]].copy()
+        table.index.name = "NZ hour"
+        table["Median age (min)"] = hours.reading_age_min.map(lambda dist: dist["p50"])
+        st.dataframe(table, use_container_width=True)
+
+
 def local_trial():
     """Only expose the extra panel on the private operator's host."""
     from src.v6 import trial
@@ -226,7 +255,7 @@ def local_trial():
         return False
     st.title("30-day field trial",anchor=False)
     try:
-        result = trial.status(trial.ROOT)
+        result = trial.status(trial.ROOT, hourly=True)
     except (OSError, ValueError, KeyError, sqlite3.Error):
         st.error("Trial data unavailable. Verify the private state directory.")
         return True
@@ -260,11 +289,30 @@ def local_trial():
         st.caption(f"Latest attempt: {a['state']} ({a['reason'].replace('_',' ')}).")
     st.caption(f"First issue {local('first_issue_utc')}. Last issue {local('last_issue_utc')}. "
                f"Final label lock {local('lock_utc')}. No forecasts are backfilled.")
+    feed_panel(result["feed"])
     st.header("Six-hour verification",anchor=False)
     st.write(f"{result['paired']} paired out of {result['matured']} mature six-hour outcomes. "
              "Only outcomes received by seven days after target end are used.")
     if result.get("by_version"):
         st.dataframe(pd.DataFrame(result["by_version"]),hide_index=True,use_container_width=True)
+    st.header("Long-gap research estimates", anchor=False)
+    side = result["long_gap"]
+    st.caption("Six-hour estimates recorded before each deadline. Excluded from delivery "
+               "and primary scores. Historical replays never enter this ledger.")
+    if side["mode"] == "unavailable":
+        st.warning("Research ledger unavailable. Check the local long-gap file.")
+    elif side["latest"]:
+        latest = side["latest"]
+        target = pd.Timestamp(latest["target_start_utc"]).tz_convert("Pacific/Auckland")
+        issued = pd.Timestamp(latest["issue_utc"]).tz_convert("Pacific/Auckland")
+        st.write(f"Last recorded for **{target:%d %b %Y, %H:%M %Z}**: "
+                 f"**{latest['p50']:,.0f} MW** (P05–P95: {latest['p05']:,.0f}–{latest['p95']:,.0f} MW).")
+        st.caption(f"Issue: {issued:%d %b %H:%M %Z}. Reading gap: {latest['tail_slots']/2:g} hours.")
+        st.dataframe(pd.DataFrame([{"Model": version[:10], **metrics}
+                                   for version, metrics in side["by_version"].items()]),
+                     hide_index=True, use_container_width=True)
+    else:
+        st.caption("Waiting for a scheduled receipt with a 4–18 hour reading gap.")
     st.button("Refresh status")
     st.download_button("Download trial status",json.dumps(result,indent=2),
                        "trial-status.json",mime="application/json")

@@ -45,10 +45,15 @@ def clock_info(loads, cutoff):
 
 def matrix(loads, i, h, d):
     """Integer origins i, target start i+h, latest visible index j=i-1-d."""
+    return lag_features(loads, i, h, d, max_tail=12)
+
+
+def lag_features(loads, i, h, d, *, max_tail):
+    """Shared feature geometry; each estimator enforces its own domain."""
     i, h, d = np.broadcast_arrays(np.atleast_1d(i), np.atleast_1d(h), np.atleast_1d(d))
     if (not all(np.issubdtype(x.dtype, np.integer) for x in (i, h, d))
             or (i < HISTORY).any() or (i > len(loads)).any() or (d < 0).any()
-            or (d > 12).any() or (h < 0).any() or (h > 48).any()):
+            or not 0 <= max_tail <= 36 or (d > max_tail).any() or (h < 0).any() or (h > 48).any()):
         raise ValueError("unsupported_range")
     y = loads.to_numpy(dtype=float)
     t, j = i+h, i-1-d

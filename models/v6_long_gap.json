@@ -1,0 +1,15 @@
+{
+  "format": "uni-6h-long-gap-v1",
+  "catboost": "1.2.8",
+  "seed": 241226,
+  "train_rows": 92288,
+  "fit_end_exclusive_nz": "2025-01-01",
+  "calibration_rows": [
+    8135,
+    19533,
+    19333
+  ],
+  "calibration_end_exclusive_nz": "2025-12-24",
+  "source_sha256": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+  "sha256": "b1953e885c4f8a017e19bc079fa8b3152ac43d7de9514863bb796b0fd37fcbe9"
+}
