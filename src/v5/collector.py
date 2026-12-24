@@ -18,15 +18,19 @@ from src.v5.service import DATABASE, now, observe, open_pilot, read_pilot, statu
 
 URL = "https://www.emi.ea.govt.nz/Wholesale/Download/DataReport/CSV/W_GD_C"
 ALL_URL = "https://www.emi.ea.govt.nz/All/Download/DataReport/CSV/W_GD_C"
+FULL_DAYS = 32
+RECOVERY_DAYS = 9
 
 
 class TemporaryReportError(requests.HTTPError):
     """Distinguish retryable upstream failures in the append-only attempt log."""
 
 
-def fetch(*, read_timeout=14, alternate=False):
+def fetch(*, read_timeout=14, alternate=False, days=FULL_DAYS):
+    if days not in (FULL_DAYS, RECOVERY_DAYS):
+        raise ValueError("invalid_report_range")
     date = now().tz_convert(ZONE).date()
-    start = date-pd.Timedelta(days=32)
+    start = date-pd.Timedelta(days=days)
     params = dict(DateFrom=start.strftime("%Y%m%d"), DateTo=date.strftime("%Y%m%d"),
                   RegionType="ZONE", TimeScale="TP", Show="Gwh", _rsdr="", _si="v|0")
     with requests.get(ALL_URL if alternate else URL, params=params, timeout=(4, read_timeout), stream=True,
@@ -54,8 +58,8 @@ def fetch(*, read_timeout=14, alternate=False):
     return s[s.index+SLOT <= received], received, bytes(data), source
 
 
-def ingest(db, *, read_timeout=14, alternate=False):
-    return record(db, *fetch(read_timeout=read_timeout, alternate=alternate))
+def ingest(db, *, read_timeout=14, alternate=False, download=None):
+    return record(db, *(download or fetch)(read_timeout=read_timeout, alternate=alternate))
 
 
 def next_start(stamp):

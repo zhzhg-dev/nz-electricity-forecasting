@@ -84,6 +84,20 @@ def test_no_future_receipts_probes_or_follow_up_credit(db):
     assert after["reading_age_min"]["p50"] == 85
 
 
+def test_recent_windows_do_not_overlap_or_slide_during_follow_up(db):
+    assert summarize(db, PLAN, FIRST-SLOT)["last_48"]["scheduled"] == 0
+    for n in (0, 47, 48, 95):
+        attempt(db, FIRST+n*SLOT, "failed", "source:ReadTimeout")
+    out = summarize(db, PLAN, FIRST+95*SLOT)
+    for key in ("last_48", "previous_48"):
+        assert out[key]["scheduled"] == 48
+        assert out[key]["timeout_failed"] == 2 and out[key]["no_attempt"] == 46
+    shifted = summarize(db, PLAN, FIRST+96*SLOT)
+    assert shifted["last_48"]["timeout_failed"] == 1
+    assert shifted["previous_48"]["timeout_failed"] == 2
+    assert summarize(db, PLAN, PLAN.finish)["window_end_utc"] == PLAN.last.isoformat()
+
+
 def test_as_of_complete_intervals_null_retraction_and_reinstatement(db):
     receipt(db, FIRST-MARGIN, (FIRST-2*SLOT, 1000), (FIRST-SLOT, 1500))
     attempt(db, FIRST, "delayed")

@@ -1,7 +1,11 @@
 """The public case study must be reproducible from the historical reports alone."""
 
+import csv
 from datetime import datetime, timedelta
 import json
+from math import isfinite
+
+import pytest
 
 from scripts import build_showcase
 
@@ -18,6 +22,69 @@ def test_public_snapshot_matches_archived_reports():
         "30": dict(caught=106, total=141, false=247, missed=112),
         "50": dict(caught=79, total=141, false=94, missed=199),
     }
+
+
+def test_sensor_sensitivity_is_separate_from_the_warning_sample():
+    rows = json.loads(build_showcase.OUTPUT.read_bytes())["nowcast"]
+    assert [r["gap_hours"] for r in rows] == [4, 6, 9, 12, 15, 18]
+    assert {r["n"] for r in rows} == {16020}
+    expected = {"gap_hours", "n", "prior_mae_mw", "seasonal_mae_mw", "p50_mae_mw",
+                "oracle_mae_mw", "noise50_mae_mw", "noise100_mae_mw", "bias100_mae_mw",
+                "noise50_low_mw", "noise50_high_mw"}
+    with (build_showcase.REPORTS / "nowcast_sensitivity.csv").open(newline="", encoding="utf-8") as f:
+        for row, source in zip(rows, csv.DictReader(f), strict=True):
+            assert set(row) == expected
+            assert all(isfinite(v) and v == float(source[k]) for k, v in row.items())
+            change = row["noise50_mae_mw"] - row["p50_mae_mw"]
+            assert change == pytest.approx(float(source["noise50_delta_mw"]), abs=2e-6)
+            assert row["noise50_low_mw"] <= change <= row["noise50_high_mw"]
+
+
+@pytest.fixture
+def sensitivity_file(tmp_path, monkeypatch):
+    name = "nowcast_sensitivity.csv"
+    with (build_showcase.REPORTS / name).open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    monkeypatch.setattr(build_showcase, "REPORTS", tmp_path)
+
+    def save(data):
+        with (tmp_path / name).open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(data[0]))
+            writer.writeheader()
+            writer.writerows(data)
+
+    return rows, save
+
+
+def test_unknown_fields_cannot_enter_the_public_export(sensitivity_file):
+    rows, save = sensitivity_file
+    save([dict(r, arbitrary_note="not for export") for r in rows])
+    assert build_showcase.nowcast_scores() == json.loads(build_showcase.OUTPUT.read_bytes())["nowcast"]
+
+
+@pytest.mark.parametrize("key,value", [
+    ("n", "0"), ("n", "100"), ("gap_hours", "4"), ("seasonal_mae_mw", "200"),
+    ("prior_mae_mw", "nan"), ("oracle_mae_mw", "-1"), ("noise50_low_mw", "inf"),
+    ("bias100_mae_mw", "not numeric"), ("noise50_low_mw", "10"),
+])
+def test_invalid_sensitivity_rejected(sensitivity_file, key, value):
+    rows, save = sensitivity_file
+    rows[1][key] = value
+    save(rows)
+    with pytest.raises(ValueError):
+        build_showcase.nowcast_scores()
+
+
+def test_incomplete_sensitivity_rejected(sensitivity_file):
+    rows, save = sensitivity_file
+    save(rows[:-1])
+    with pytest.raises(ValueError):
+        build_showcase.nowcast_scores()
+    for row in rows:
+        del row["n"]
+    save(rows)
+    with pytest.raises(ValueError, match="columns"):
+        build_showcase.nowcast_scores()
 
 
 def test_archive_preserves_both_clock_changes_and_partial_windows():

@@ -1,4 +1,4 @@
-"""Create the static portfolio replay from the two published V6 ledgers.
+"""Create the static portfolio replay from published V6 ledgers and sensitivity scores.
 
 Uses the standard library plus the system's IANA time zones. On Windows, use
 the project environment or install the fallback with python -m pip install tzdata.
@@ -9,7 +9,7 @@ import csv
 from datetime import datetime, timedelta, timezone
 import gzip
 import json
-from math import isclose
+from math import isclose, isfinite
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -23,6 +23,36 @@ STEP = timedelta(minutes=30)
 DATES = ("2026-06-03", "2026-07-01", "2026-08-06")
 MODELS = ("seasonal", "v4", "profile", "nhits", "dry", "weather")
 PEAK = 1836
+GAP_HOURS = (4, 6, 9, 12, 15, 18)
+NOWCAST_MAE = ("prior_mae_mw", "seasonal_mae_mw", "p50_mae_mw", "oracle_mae_mw",
+               "noise50_mae_mw", "noise100_mae_mw", "bias100_mae_mw")
+NOWCAST_BOUNDS = ("noise50_low_mw", "noise50_high_mw")
+
+
+def nowcast_scores():
+    """Publish numeric summaries only, never identifiers or arbitrary CSV columns."""
+    with (REPORTS / "nowcast_sensitivity.csv").open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fields = reader.fieldnames or []
+        required = {"gap_hours", "n", *NOWCAST_MAE, *NOWCAST_BOUNDS}
+        if len(set(fields)) != len(fields) or not required.issubset(fields):
+            raise ValueError("Missing or duplicate nowcast columns")
+        rows = []
+        for gap, source in zip(GAP_HOURS, reader, strict=True):
+            if None in source or any(source[k] is None for k in required):
+                raise ValueError("Malformed nowcast row")
+            row = dict(gap_hours=int(source["gap_hours"]), n=int(source["n"]))
+            row.update((k, float(source[k])) for k in (*NOWCAST_MAE, *NOWCAST_BOUNDS))
+            if (row["gap_hours"] != gap or row["n"] <= 0
+                    or not all(isfinite(v) for v in row.values())
+                    or any(row[k] < 0 for k in NOWCAST_MAE)
+                    or row["noise50_low_mw"] > row["noise50_high_mw"]):
+                raise ValueError(f"Invalid nowcast scores for {gap} h")
+            # All gap scenarios use the same targets and weekly comparator.
+            if rows and any(row[k] != rows[0][k] for k in ("n", "seasonal_mae_mw")):
+                raise ValueError("Inconsistent nowcast comparison sample")
+            rows.append(row)
+    return rows
 
 
 def scores(study):
@@ -138,7 +168,7 @@ def build_files():
     if any(len(day["actual"]) != 48 for day in days.values()):
         raise ValueError("Incomplete example day")
     replay = dict(days=list(days.values()), thresholds={str(p): row for p, row in counts.items()},
-                  summary=check_summary(n, errors, totals, counts[20]))
+                  summary=check_summary(n, errors, totals, counts[20]), nowcast=nowcast_scores())
     return replay, {"days": archive}
 
 
@@ -153,12 +183,12 @@ def main():
     args = parser.parse_args()
     for path, data in zip((OUTPUT, ARCHIVE), build_files(), strict=True):
         payload = json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n"
+        if path.is_file() and path.read_text(encoding="utf-8") == payload:
+            continue
         if args.check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != payload:
-                parser.error(f"Run python scripts/build_showcase.py to refresh showcase/{path.name}")
-        else:
-            path.parent.mkdir(exist_ok=True)
-            path.write_text(payload, encoding="utf-8", newline="\n")
+            parser.error(f"Run python scripts/build_showcase.py to refresh showcase/{path.name}")
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(payload, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

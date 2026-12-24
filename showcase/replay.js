@@ -14,13 +14,18 @@ const time = m => String(Math.floor(m / 60)).padStart(2, '0') + (m % 60 ? ':30' 
 const stamp = row => time(row[0]) + (row[1] === 13 ? ' NZDT' : ' NZST');
 const defaultDay = '2026-07-01';
 const colours = ['#185ace', '#bf581b', '#657c91'];
+const scenarios = ['noise50', 'noise100', 'bias100', 'oracle'];
+const delayHours = [4, 6, 9, 12, 15, 18];
 
 function readState(url, days, thresholds) {
   const p = url.searchParams;
   const day = Object.hasOwn(days, p.get('day')) ? p.get('day') : defaultDay;
   const slot = p.get('slot');
   const threshold = p.get('threshold');
+  const scenario = p.get('signal'), gap = Number(p.get('gap'));
   return {
+    ...(scenarios.includes(scenario) && scenario !== 'noise50' ? {scenario} : {}),
+    ...(delayHours.includes(gap) && gap !== 9 ? {gap} : {}),
     day,
     slot: /^\d{1,2}$/.test(slot) && Number(slot) < days[day].length ? Number(slot) : null,
     compare: p.get('baseline') !== '0',
@@ -34,6 +39,8 @@ function viewURL(url, state, anchor) {
   if (state.slot !== null) url.searchParams.set('slot', state.slot);
   if (!state.compare) url.searchParams.set('baseline', '0');
   if (state.threshold !== '20') url.searchParams.set('threshold', state.threshold);
+  if (state.scenario && state.scenario !== 'noise50') url.searchParams.set('signal',state.scenario);
+  if (state.gap && state.gap !== 9) url.searchParams.set('gap',String(state.gap));
   if (anchor) url.hash = anchor;
   return url;
 }
@@ -126,6 +133,94 @@ function warningReport(replay, value) {
        + Math.abs(alarms) + (alarms>0?' more':' fewer') + ' false alarms.';
 }
 
+function signalRows(rows, scenario) {
+  if (!scenarios.includes(scenario)) throw Error('Unknown signal');
+  return rows.map(r => {
+    const adjusted = r[scenario+'_mae_mw'];
+    return {...r, adjusted, delta:adjusted-r.p50_mae_mw};
+  });
+}
+
+function signalCSV(rows, scenario) {
+  const columns = ['gap_hours','n','seasonal_mae_mw','prior_mae_mw','p50_mae_mw',scenario+'_mae_mw'];
+  if (scenario === 'noise50') columns.push('noise50_low_mw','noise50_high_mw');
+  const lines = signalRows(rows,scenario).map(r =>
+    [...columns.map(k=>r[k]), r.delta.toFixed(6)].join(','));
+  return [[...columns, 'simulated_change_mw'].join(','),...lines,''].join('\r\n');
+}
+
+function signalView(rows, portable, change, getState) {
+  // An older cached replay file must not take down the rest of the page.
+  if (!rows || rows.length !== delayHours.length) return () => {};
+  const gaps = $('gaps'), choice = $('scenario');
+  $('signal-setup').hidden = $('signal-chart').hidden = false;
+  $('share-signal').hidden = portable;
+  rows.forEach(r => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const label = document.createElement('span'), track = document.createElement('span');
+    label.textContent = r.gap_hours+' h';
+    track.className = 'track';
+    button.append(label,track,document.createElement('b'));
+    button.addEventListener('click',()=>change({gap:r.gap_hours}));
+    gaps.append(button);
+  });
+  choice.addEventListener('change',()=>change({scenario:choice.value}));
+  $('signal-csv').addEventListener('click',()=>{
+    const key = choice.value;
+    const url = URL.createObjectURL(new Blob([signalCSV(rows,key)],{type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'uni-simulated-'+key+'.csv';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  $('share-signal').addEventListener('click',async()=>{
+    const link = viewURL(new URL(location.href),getState(),'signal').href;
+    try {
+      await navigator.clipboard.writeText(link);
+      $('signal-notice').textContent = 'Scenario link copied.';
+    } catch {
+      const field = $('signal-url');
+      field.value = link;
+      field.hidden = false;
+      field.focus();
+      field.select();
+      $('signal-notice').textContent = 'Copy the selected link below.';
+    }
+  });
+
+  return function render(state) {
+    const key = state.scenario || 'noise50', gap = state.gap || 9;
+    choice.value = key;
+    $('signal-url').hidden = true;
+    $('signal-notice').textContent = '';
+    const items = signalRows(rows,key);
+    const selected = items.find(r=>r.gap_hours===gap);
+    const amount = v=>number(Math.abs(v),2);
+    const signed = v=>(v<0?'−':'+')+amount(v);
+    items.forEach((r,i)=>{
+      const b = gaps.children[i];
+      b.setAttribute('aria-pressed',String(r.gap_hours===gap));
+      b.setAttribute('aria-label',r.gap_hours+' hour gap: '+amount(r.delta)+' MW '+
+        (r.delta < 0 ? 'less' : 'more') + ' error');
+      b.classList.toggle('increase',r.delta>0);
+      b.style.setProperty('--extent',Math.min(50,Math.abs(r.delta)*50/3)+'%');
+      b.lastChild.textContent = signed(r.delta);
+    });
+    const r = selected;
+    $('signal-context').textContent = 'A simulation on '+number(r.n)+
+      ' shared half-hours, January–November 2026. The signal is derived from final demand, not live grid measurements.';
+    $('signal-effect').textContent = 'At '+gap+' hours of delay, mean absolute error '+
+      (r.delta<0?'falls':'rises')+' from '+amount(r.p50_mae_mw)+' to '+amount(r.adjusted)+' MW.';
+    const bounds = key==='noise50' ?
+      ' The 95% range for the change is '+signed(r.noise50_low_mw)+' to '+signed(r.noise50_high_mw)+
+      ' MW, resampling seven-day blocks.' : '';
+    $('signal-prior').textContent = 'For the current half-hour alone, the model’s error was '+
+      amount(r.prior_mae_mw)+' MW vs '+amount(r.seasonal_mae_mw)+' MW for a four-week median.'+bounds;
+  };
+}
+
 function mount(replay, days, limited, portable) {
   const calendar = Object.keys(days).sort();
   const dates = $('day'), cursor = $('cursor'), graph = $('graph'), compare = $('compare');
@@ -167,8 +262,8 @@ function mount(replay, days, limited, portable) {
     if (probability<100 && probability>99.9) percent = '>99.9%';
     if (!alarm && percent===state.threshold+'.0%') percent = '<'+state.threshold+'%';
     $('risk').textContent = 'High-load risk: '+percent;
-    $('signal').textContent = (alarm ? 'Warning' : 'No warning')+' at '+state.threshold+'%';
-    description.push($('risk').textContent,$('signal').textContent);
+    $('warning-status').textContent = (alarm ? 'Warning' : 'No warning')+' at '+state.threshold+'%';
+    description.push($('risk').textContent,$('warning-status').textContent);
     cursor.setAttribute('aria-valuetext',description.join(', '));
   }
   function draw() {
@@ -297,8 +392,14 @@ function mount(replay, days, limited, portable) {
       field.select();
     }
   });
+  const showSignal = signalView(replay.nowcast,portable, patch=>{
+    Object.assign(state,patch);
+    showSignal(state);
+    sync();
+  },()=>state);
   function restore() {
     state = readState(new URL(location.href),days,replay.thresholds);
+    showSignal(state);
     controls.forEach(c=>{c.checked = c.value===state.threshold;});
     warningReport(replay,state.threshold);
     applyDay();
@@ -338,4 +439,4 @@ async function init() {
   }
 }
 if (typeof document !== 'undefined') init();
-else module.exports = {readState, viewURL, describeDay, sampleDays, stamp};
+else module.exports = {readState, viewURL, describeDay, sampleDays, stamp, signalRows, signalCSV};

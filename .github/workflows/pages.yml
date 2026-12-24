@@ -9,6 +9,7 @@ on:
       - 'tests/showcase.test.cjs'
       - '.github/workflows/pages.yml'
       - 'reports/v6_*.csv*'
+      - 'reports/nowcast_sensitivity.csv'
   workflow_dispatch:
 
 permissions:

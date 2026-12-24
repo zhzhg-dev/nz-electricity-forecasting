@@ -101,6 +101,11 @@ def test_private_app_keeps_blocked_and_shadow_separate(tmp_path, monkeypatch):
     assert app.dataframe[0].value["eligible"].sum() == 0
     assert app.dataframe[-1].value["total"].sum() == 1
     assert any("Long-gap research estimates" in h.value for h in app.header)
+    button = next(item for item in app.button if item.label == "Replay locked outcomes")
+    button.click().run()
+    assert not app.exception
+    assert any("No usable pairs yet" in c.value for c in app.caption)
+    assert any("Recent collection" in item.value for item in app.subheader)
 
 
 def test_grid_connection_check_is_not_training_data(tmp_path, monkeypatch):

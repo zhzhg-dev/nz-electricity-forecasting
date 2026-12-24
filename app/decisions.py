@@ -244,6 +244,57 @@ def feed_panel(feed):
         table.index.name = "NZ hour"
         table["Median age (min)"] = hours.reading_age_min.map(lambda dist: dist["p50"])
         st.dataframe(table, use_container_width=True)
+    latest, prior = feed["last_48"], feed["previous_48"]
+    st.subheader("Recent collection", anchor=False)
+    st.write(f"Across the last {latest['scheduled']} due slots, **{latest['receipts']}** reports "
+             f"arrived. **{latest['eligible']}** met the delivery rules. "
+             f"{latest['no_attempt']} slots had no attempt and {latest['timeout_failed']} "
+             "ended in a timeout.")
+    if prior["scheduled"]:
+        def summary(window):
+            return {k:window[k] for k in ("scheduled","receipts","no_attempt","failed",
+                    "timeout_failed","blocked","review","eligible","retry_recovered")}
+        table = pd.DataFrame([summary(latest),summary(prior)], index=["Latest","Previous"])
+        table.columns = ["Due","Reports","No attempt","Failed","Timeouts","Blocked",
+                         "Review","Eligible","Recovered"]
+        st.dataframe(table, use_container_width=True)
+        st.caption("Up to 48 elapsed half-hours in each window. Timeouts are included in failures. "
+                   "A report recovered by retry may still be too old to issue.")
+
+
+def audit_panel(root, stamp):
+    from src.v6 import now_audit
+    st.header("Replay the original reports", anchor=False)
+    st.caption("Retrospective only. Compare the closing half-hour model with a four-week "
+               "median using only the readings available at each receipt. No forecast is issued.")
+    if not st.button("Replay locked outcomes"):
+        return
+    try:
+        result = now_audit.replay(root, stamp)
+    except (OSError, ValueError, sqlite3.Error, KeyError):
+        st.warning("Unable to verify the model or ledger. No records changed.")
+        return
+    st.write(f"**{result['paired']}** comparable slots from **{result['mature']}** elapsed "
+             f"label deadlines across {result['dates']} NZ issue dates.")
+    if result["paired"]:
+        st.write(f"Mean absolute error: **{result['prior_mae_mw']:.2f} MW** for the model vs "
+                 f"**{result['seasonal_mae_mw']:.2f} MW** for the four-week median.")
+        rows = []
+        for band, item in result["by_gap"].items():
+            if not item["paired"]:
+                continue
+            rows.append({"Missing slots":band, "Pairs":item["paired"], "NZ dates":item["dates"],
+                         "Model (MW)":item["prior_mae_mw"], "Median (MW)":item["seasonal_mae_mw"],
+                         "Change (MW)":item["paired_delta_mw"]})
+        st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, use_container_width=True)
+        st.caption("Each missing slot is 30 minutes. Negative changes favour the model. "
+                   "Adjacent slots share conditions; a single day is weak evidence.")
+    else:
+        st.caption("No usable pairs yet. Labels lock seven days after each half-hour ends.")
+    if result["excluded"]:
+        st.caption("Excluded: "+", ".join(f"{v} {k.replace('_', ' ')}" for k,v in result["excluded"].items()))
+    st.download_button("Download retrospective comparison", json.dumps(result,indent=2),
+                       "private-nowcast-audit.json", mime="application/json", on_click="ignore")
 
 
 def current_panel(grid):
@@ -395,6 +446,7 @@ def local_trial():
     else:
         st.caption("Waiting for a scheduled receipt with a 4–18 hour reading gap.")
     grid_panel(result["grid_signal"])
+    audit_panel(trial.ROOT, result["as_of_utc"])
     st.button("Refresh status")
     st.download_button("Download trial status",json.dumps(result,indent=2),
                        "trial-status.json",mime="application/json")

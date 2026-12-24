@@ -1,10 +1,43 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {readState, viewURL, describeDay, sampleDays, stamp} = require('../showcase/replay.js');
+const {readState, viewURL, describeDay, sampleDays, stamp, signalRows, signalCSV} = require('../showcase/replay.js');
 const {days} = require('../showcase/archive.json');
 const replay = require('../showcase/replay.json');
 const base = 'https://example.org/nz-electricity-forecasting/';
 const stateFor = url => readState(url, days, replay.thresholds);
+
+test('gap and signal round-trip alongside the forecast and warning state', () => {
+  for (const signal of ['bias100','noise50','noise100','oracle']) {
+    for (const {gap_hours} of replay.nowcast) {
+      const current = stateFor(new URL(base+'?slot=4&threshold=10&signal='+signal+'&gap='+gap_hours));
+      const link = viewURL(new URL(base),current,'signal');
+      assert.equal(link.hash,'#signal');
+      assert.deepEqual(stateFor(link),current);
+      assert.equal(current.gap || 9,gap_hours);
+      assert.equal(current.scenario || 'noise50',signal);
+    }
+  }
+  assert.deepEqual(stateFor(new URL(base+'?signal=constructor&gap=7')),stateFor(new URL(base)));
+});
+
+test('six public scenario rows share one reference; bias reverses each change', () => {
+  const noisy = signalRows(replay.nowcast,'noise50'), biased = signalRows(replay.nowcast,'bias100');
+  assert.equal(noisy.length,6);
+  assert.ok(noisy.every((r,i)=>r.delta<0 && biased[i].delta>0 && r.p50_mae_mw===biased[i].p50_mae_mw));
+  assert.throws(()=>signalRows(replay.nowcast,'constructor'));
+  for (const scenario of ['noise50','noise100','bias100','oracle']) {
+    const lines = signalCSV(replay.nowcast,scenario).trim().split('\r\n');
+    assert.equal(lines.length,7);
+    assert.equal(lines[0].includes('noise50_low_mw'),scenario==='noise50');
+    assert.ok(lines[0].includes(scenario+'_mae_mw'));
+    lines.slice(1).forEach((line,i)=>{
+      const fields = line.split(',').map(Number);
+      assert.ok(fields.every(Number.isFinite));
+      assert.equal(fields[0],replay.nowcast[i].gap_hours);
+      assert.ok(Math.abs(fields.at(-1)-(fields[5]-fields[4]))<1e-6);
+    });
+  }
+});
 
 test('all 16,008 half-hours round-trip without dropping the project path', () => {
   let count = 0;

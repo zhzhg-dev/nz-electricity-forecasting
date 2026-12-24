@@ -11,6 +11,11 @@ on the same historical sample. Explore 334 NZ dates, pin a half-hour
 and share that view. The [case study and offline export](docs/showcase.md)
 need neither a running model nor access to the private trial.
 
+**Try [a biased reading at a nine-hour delay](https://zhzhg-dev.github.io/nz-electricity-forecasting/?signal=bias100&gap=9#signal).**
+Switch from a +100 MW bias to random noise. The bars show where six-hour
+forecast error rises or falls, with a CSV for all six delays. This simulation
+is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
+
 ## V6 · do better forecasts change decisions?
 
 | Question | Evidence from 16,008 matched half-hours, Jan–Nov 2026 |

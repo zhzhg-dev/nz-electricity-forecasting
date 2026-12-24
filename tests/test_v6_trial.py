@@ -68,7 +68,8 @@ def test_full_lifecycle_resume_does_not_issue_during_label_collection(tmp_path,m
     monkeypatch.setattr(trial.service,"now",lambda:stamp[0])
     calls = []
 
-    def ingest(db, *, read_timeout, alternate=False):
+    def ingest(db, *, read_timeout, alternate=False, download=None):
+        assert callable(download)
         assert not alternate
         assert 0 < read_timeout <= 45
         calls.append(stamp[0])

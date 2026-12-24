@@ -94,6 +94,7 @@ def summarize(db, plan, stamp):
         ((first-MARGIN).value, stop.value))]
     ages = dict(zip(receipts, _ages(db, receipts)))
     hours = {f"{h:02d}": [] for h in range(24)}
+    timeline = []
     for due in pd.date_range(first, stop, freq=SLOT):
         attempts = runs[due.value]
         seen = None
@@ -106,7 +107,10 @@ def summarize(db, plan, stamp):
             pos = bisect_right(receipts, min(finished, due.value-1))-1
             if pos >= 0 and receipts[pos] >= start and not reason.startswith("source:"):
                 seen = receipts[pos]
-        hours[due.tz_convert(ZONE).strftime("%H")].append(
-            (attempts, seen is not None, ages.get(seen)))
-    return dict(**_metrics([s for slots in hours.values() for s in slots]),
+        timeline.append((attempts, seen is not None, ages.get(seen)))
+        hours[due.tz_convert(ZONE).strftime("%H")].append(timeline[-1])
+    # Consecutive elapsed slots, even across a daylight-saving change. During
+    # follow-up, pin the comparison to the last issue, not the current clock.
+    return dict(**_metrics(timeline), window_end_utc=stop.isoformat() if timeline else None,
+                last_48=_metrics(timeline[-48:]), previous_48=_metrics(timeline[-96:-48]),
                 by_nz_hour={hour: _metrics(slots) for hour, slots in hours.items()})

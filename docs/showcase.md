@@ -22,14 +22,27 @@ third-party fonts or API keys are needed to view the case study.
    expand “Does the result depend on one day?” to remove that date.
    The remaining difference is still NZ$17,819 in the synthetic 1% example.
    These are [historical proxies, not earnings](v6_exposure.md).
+4. Under [Delays](https://zhzhg-dev.github.io/nz-electricity-forecasting/?signal=bias100&gap=9#signal),
+   compare a signal that reads 100 MW too high with random noise (σ = 50 MW).
+   At a nine-hour delay, the six-hour MAE rises from 43.01 to 44.75 MW in
+   the first case and falls to 41.72 MW in the second. Select any delay to
+   inspect the comparison. **Download CSV** exports all six rows for that
+   scenario. These 16,020 matched simulated issues are distinct from the
+   16,008 forecast targets above and do not measure a live sensor.
 
-## Explore beyond the three examples
+## Explore beyond the examples
 
 The date picker spans all 334 local dates. **Copy link** shares the day,
 zero-based half-hour index (defaults to the day's observed peak), baseline
 visibility and warning threshold. The warning panel always uses 3 June
 as its worked example. Its counts cover all 16,008 targets. The inspector
 shows the selected interval's dynamic risk for the same threshold.
+
+**Copy scenario** points to `#signal` and preserves the forecast controls.
+The `signal` parameter accepts `noise50`, `noise100`, `bias100` and `oracle`;
+`gap` accepts 4, 6, 9, 12, 15 and 18 hours. Defaults (noise50 and 9 hours)
+can be omitted. Offline, scenario selection and CSV export still work;
+link sharing is hidden.
 
 The public archive is ordered by elapsed time. A row contains local minute,
 UTC offset in hours, actual MW, N-HiTS MW, seasonal MW, dynamic probability
@@ -55,7 +68,9 @@ The generator uses Pacific/Auckland time zone data (on Windows, use the
 project environment or install tzdata). To intentionally refresh the JSON after
 changing the published studies, run `python scripts/build_showcase.py`
 without `--check`, reconcile the text and run `python -m pytest -q tests/test_showcase.py`.
-The only inputs are four published V6 summaries and prediction archives.
+Inputs are the four published V6 summaries and prediction archives plus
+selected numeric fields from `reports/nowcast_sensitivity.csv`.
+No local ledger, reading, URL or private replay result enters the build.
 The example days are illustrative, not an independent evaluation set.
 The three metrics use different comparisons; see the [experiment record](v6.md).
 

@@ -18,7 +18,7 @@ from src.runtime.state import WriterBusy, writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
-from src.v6 import feed_audit, gap_shadow, grid_signal
+from src.v6 import feed_audit, gap_shadow, grid_signal, transport
 
 ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interim/"trial-v6"
 SLOTS = 30*48
@@ -151,7 +151,8 @@ def attempt_window(root, db, plan, due, stopped):
     def receive(connection):
         remaining = (due-service.now()).total_seconds()
         return collector.ingest(connection, read_timeout=max(1, min(45, remaining-5)),
-                                alternate=tries == 1)
+                                alternate=tries == 1,
+                                download=transport.receive(connection, due, tries+1, stopped, stats))
 
     while not stopped():
         stamp = service.now()
@@ -160,11 +161,12 @@ def attempt_window(root, db, plan, due, stopped):
         if stamp < again:
             time.sleep(min(5., (again-stamp).total_seconds()))
             continue
+        stats = {}
         try:
             if field:
                 result = service.observe(db, receive, clock=service.now,
                                          expected_issue=due)
-                emit(root, "issue_attempt", attempt=tries+1, **result)
+                emit(root, "issue_attempt", attempt=tries+1, transport=stats, **result)
                 if (result["status"], result.get("reason")) in gap_shadow.REASONS and not stopped():
                     # The primary outcome is already committed. Never retry it for a shadow failure.
                     try:
@@ -175,11 +177,11 @@ def attempt_window(root, db, plan, due, stopped):
                         emit(root, "long_gap_shadow", due_utc=due.isoformat(), state=state)
             else:
                 info = receive(db)
-                emit(root, "follow_up", last_end_utc=info["last_end_utc"])
+                emit(root, "follow_up", last_end_utc=info["last_end_utc"], transport=stats)
             return
         except (OSError, ValueError, RuntimeError) as exc:
             error = type(exc).__name__
-            emit(root, "failed", due_utc=due.isoformat(), attempt=tries+1, error=error)
+            emit(root, "failed", due_utc=due.isoformat(), attempt=tries+1, error=error, transport=stats)
             if error not in TRANSIENT or tries >= len(BACKOFF):
                 return
             if field and db.execute("SELECT reason FROM attempts WHERE issue=? ORDER BY id DESC LIMIT 1",
@@ -196,11 +198,14 @@ def collect(root, db, plan, probe):
     if probe and not stopped() and due-stamp > MARGIN+pd.Timedelta(minutes=1):
         # Startup/recovery check, outside issuance windows. No forecast credit.
         try:
-            result = collector.ingest(db, read_timeout=45)
+            result = collector.ingest(db, read_timeout=45,
+                                      download=transport.receive(db, due, 1, stopped, {}))
             emit(root, "source_probe", last_end_utc=result["last_end_utc"],
                  delay_minutes=result["delay_minutes"])
         except (OSError, ValueError, RuntimeError) as exc:
             emit(root, "probe_failed", error=type(exc).__name__)
+            if transport.busy() and not stopped():
+                raise TimeoutError("EMI probe stalled") from exc
     for due in windows(plan, service.now, time.sleep, stopped):
         attempt_window(root, db, plan, due, stopped)
         # Opt-in, after both existing decisions and outside the primary retry loop.
@@ -212,6 +217,11 @@ def collect(root, db, plan, probe):
             else:
                 if state:
                     emit(root, "grid_signal", due_utc=due.isoformat(), state=state)
+        # A stuck DNS lookup must not occupy the only download slot for the rest
+        # of the study. The pinned watchdog restarts this process between windows.
+        if transport.busy() and not stopped():
+            emit(root, "download_stalled", due_utc=due.isoformat())
+            raise TimeoutError("EMI worker did not exit")
     emit(root, "stopped" if stopped() else "finished")
 
 

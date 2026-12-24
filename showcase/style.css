@@ -93,7 +93,7 @@ h1{font-size:clamp(50px,4.8vw,73px);font-weight:750;letter-spacing:-.061em;line-
 .inspector dd{font-weight:740}
 .inspector p{margin:8px 0 11px;border-top:1px solid var(--line);padding-top:12px}
 #risk{font-weight:680}
-#signal{align-self:flex-start;color:#1554bd}
+#warning-status{align-self:flex-start;color:#1554bd}
 figcaption{gap:10px;color:var(--muted);font-size:14px;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
 figcaption span:first-child{font-weight:680;color:var(--ink)}
 .examples{flex-wrap:wrap;gap:6px 12px;font-size:14px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -142,7 +142,30 @@ legend{font-weight:690;letter-spacing:-.01em;padding:0}
 .counts dd{font-weight:740;font-variant-numeric:tabular-nums}
 .counts small{font-size:14px;color:var(--muted)}
 .experiment #comparison,.story .bars p{font-size:15px}
-.economics{border-top:1px solid var(--line)}
+.economics,.signal{border-top:1px solid var(--line)}
+.signal{gap:8%;grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}
+#signal-setup{margin-top:22px}
+#signal-setup label{display:block;font-size:14px;font-weight:750}
+.signal select,#signal-url{background:#fff;border:1px solid #b7c7d8;border-radius:7px;width:100%;font-size:15px;margin-top:7px;padding:11px 10px}
+.signal .fine{font-size:14px;line-height:1.6;margin-top:10px;color:var(--muted)}
+#signal-chart{font-variant-numeric:tabular-nums}
+.signal-axis,#gaps button{display:grid;align-items:center;grid-template-columns:52px 1fr 1fr 62px;padding-inline:10px}
+.signal-axis{font-size:12px;font-weight:680;color:var(--muted);margin:19px 0 5px}
+.signal-axis span:nth-child(3),.signal-axis span:last-child{text-align:right}
+#gaps button{width:100%;min-height:43px;border:0;border-radius:6px;text-align:left;background:white;font-size:14px;font-weight:680}
+#gaps button:hover{background:var(--mist)}
+#gaps button[aria-pressed=true]{background:#eaf2ff;color:var(--ink);box-shadow:inset 3px 0 var(--blue)}
+#gaps b{text-align:right}
+#gaps .track{grid-column:span 2;position:relative;align-self:stretch;display:flex;align-items:center}
+#gaps .track::before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:1px solid #8a9cb0}
+#gaps .track::after{content:"";position:absolute;height:10px;width:var(--extent);right:50%;background:var(--blue);border-radius:3px 0 0 3px}
+#gaps .increase .track::after{left:50%;right:auto;background:var(--orange);border-radius:0 3px 3px 0}
+.signal-detail{margin-top:13px;border-top:1px solid var(--line)}
+.signal-detail #signal-effect{font-weight:700;font-size:16px;margin-top:14px;color:var(--ink)}
+.signal-tools{display:flex;gap:22px;margin-top:10px;flex-wrap:wrap}
+.signal-tools button{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;min-height:40px;background:none;border:none;color:#1554bd;padding:0}
+.signal-tools button:hover{text-decoration:underline}
+#signal-notice{font-size:14px;color:var(--muted)}
 .bars div{position:relative;padding:20px 0 16px;font-size:15px}
 .bars div::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:8px;border-radius:0 3px 3px 0;background:#8ca3b9}
 .bars div+div::after{background:var(--blue);width:90.65%}
@@ -169,6 +192,10 @@ footer .divider{padding-inline:9px;color:#93a6b9}
   .story{gap:7%}
 }
 @media(max-width:850px){
+  .signal select{font-size:14px;padding-inline:5px}
+  .signal-axis,#gaps button{grid-template-columns:40px 1fr 1fr 53px;padding-inline:7px}
+  .signal-tools{gap:12px}
+  .signal-tools button{font-size:13px}
   .mast{height:68px;gap:25px;font-size:14px}
   .brand{font-size:19px;gap:8px}
   .brand img{width:30px}
@@ -281,6 +308,9 @@ footer .divider{padding-inline:9px;color:#93a6b9}
  .replay h2{font-size:25px}
 }
 @media(max-width:365px){
+ .mast nav{gap:4px;font-size:11px}
+ .signal-axis{font-size:11px}
+ .signal select{font-size:13px}
  .actions{gap:10px;font-size:12px}
  .actions a{gap:4px}
  .actions .primary{padding:10px 9px;gap:4px}

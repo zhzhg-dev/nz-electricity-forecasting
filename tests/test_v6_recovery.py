@@ -32,7 +32,8 @@ def rig(tmp_path, monkeypatch):
 def test_retry_across_restart_same_issue_one_delivery(rig, monkeypatch):
     calls = []
 
-    def fetch(db, *, read_timeout, alternate):
+    def fetch(db, *, read_timeout, alternate, download):
+        assert callable(download)
         assert alternate == (len(calls) == 1)
         assert read_timeout == 45
         calls.append(rig.clock.now)

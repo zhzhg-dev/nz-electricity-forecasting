@@ -90,6 +90,30 @@ four-week reference. No conversion of GZ1 + GZ2 into measured UNI.
    arm. No significance test, automatic promotion or generalisation to
    missed windows. The existing direct +6 h experiment stays separate.
 
+## Replay actual report vintages
+
+On the private host, run `python -m src.v6.now_audit` or choose **Service →
+Replay locked outcomes**. The reader snapshots the ledger and releases
+SQLite before inference. It cannot issue forecasts, change the plan or
+add trial credit. Keep the aggregate JSON private.
+
+For each elapsed boundary, the last completed attempt must have a receipt
+in its five-minute window, after any previous attempt and no later than
+completion. A failed, missing or late attempt is not a prediction. Rebuild
+history using changes through that receipt only, including null revisions,
+and mask the closing half-hour. A delivery block need not exclude a case
+from this separate history-only study. Apply the gap, history and seasonal
+availability checks before scoring.
+
+Compare the **currently installed** nowcast with its four-week median on
+identical pairs. The target is the closing half-hour, locked at issue + 7
+days; a retraction at lock leaves no label. `mature` counts elapsed locks,
+`eligible` includes missing labels and `paired` counts scored cases only.
+Negative paired MAE differences favour the nowcast. Check paired dates,
+gap bands (half-hour counts), attempt states and exclusions before reading
+the average. This is retrospective, not evidence of prospective delivery,
+sensor performance or the six-hour effect in the simulation.
+
 ## Reproduce
 
 With `requirements-v4.txt` installed, from the project root:
@@ -97,7 +121,7 @@ With `requirements-v4.txt` installed, from the project root:
 ```sh
 python -m src.v6.now_train
 python -m src.v6.now_replay
-python -m pytest -q tests/test_v6_now_live.py tests/test_v6_now_score.py tests/test_v6_now_replay.py
+python -m pytest -q tests/test_v6_now_live.py tests/test_v6_now_score.py tests/test_v6_now_replay.py tests/test_v6_now_audit.py
 ```
 
 The first command rebuilds the numeric model and manifest. The second uses

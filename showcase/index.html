@@ -35,7 +35,7 @@
     <div class="wrap mast">
       <a class="brand" href="#top" translate="no"><img src="mark.svg" width="36" height="36" alt="">NZ Electricity</a>
       <nav aria-label="Case study">
-        <a href="#forecast">Forecast</a><a href="#results">Results</a><a href="#warnings">Warnings</a><a href="#method">Method</a>
+        <a href="#forecast">Forecast</a><a href="#results">Results</a><a href="#warnings">Warnings</a><a href="#signal">Delays</a><a href="#method">Method</a>
       </nav>
       <a class="code" href="https://github.com/zhzhg-dev/nz-electricity-forecasting"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
     </div>
@@ -91,7 +91,7 @@
               </dl>
               <p id="difference"></p>
               <span id="risk"></span>
-              <a href="#warnings" id="signal"></a>
+              <a href="#warnings" id="warning-status"></a>
             </div>
           </div>
           <figcaption>
@@ -155,6 +155,38 @@
           </dl>
           <p id="comparison"></p>
         </div>
+      </div>
+    </section>
+    <section class="wrap story signal" id="signal" aria-labelledby="signal-heading">
+      <div>
+        <h2 id="signal-heading">Can a new reading make a forecast worse?</h2>
+        <p>When the demand report is hours late, a second signal could help. I tested what happens if that signal is noisy, consistently too high, or perfectly accurate.</p>
+        <div id="signal-setup" hidden>
+          <label for="scenario">Simulated signal error</label>
+          <select id="scenario">
+            <option value="noise50">Random, 50 MW standard deviation</option>
+            <option value="noise100">Random, 100 MW standard deviation</option>
+            <option value="bias100">Consistently 100 MW too high</option>
+            <option value="oracle">No error (ideal reference)</option>
+          </select>
+          <p class="fine" id="signal-context"></p>
+        </div>
+        <a class="textlink" href="https://github.com/zhzhg-dev/nz-electricity-forecasting/blob/main/docs/nowcast.md">Study design and limitations <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div id="signal-chart" hidden>
+        <h3>Change in six-hour forecast error</h3>
+        <div class="signal-axis" aria-hidden="true"><span>Gap</span><span>Lower error</span><span>Higher error</span><span>MW</span></div>
+        <div id="gaps" role="group" aria-label="Inspect a delay in the official readings"></div>
+        <div aria-live="polite" aria-atomic="true" class="signal-detail">
+          <p id="signal-effect"></p>
+          <p id="signal-prior" class="fine"></p>
+        </div>
+        <div class="signal-tools">
+          <button type="button" id="share-signal"><svg aria-hidden="true"><use href="#chain"/></svg>Copy scenario</button>
+          <button type="button" id="signal-csv">Download CSV <svg aria-hidden="true"><use href="#down"/></svg></button>
+        </div>
+        <span id="signal-notice" role="status"></span>
+        <input id="signal-url" aria-label="Copy this scenario link" readonly hidden>
       </div>
     </section>
     <section class="wrap story economics" aria-labelledby="price-heading">
