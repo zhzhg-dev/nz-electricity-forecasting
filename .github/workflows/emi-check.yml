@@ -1,0 +1,73 @@
+name: Live EMI compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/emi-check.yml'
+      - 'src/v6/offhost.py'
+      - 'requirements-emi-check.txt'
+  schedule:
+    # UTC. No hour-boundary bursts; year and exact sunset are checked below.
+    - cron: '22,52 * 24-31 12 *'
+    - cron: '22,52 * 1-13 1 *'
+    - cron: '22,52 0-8 14 1 *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emi-compatibility
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'zhzhg-dev/nz-electricity-forecasting' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.visibility == 'public' &&
+      github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      LOKY_MAX_CPU_COUNT: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_CACHE_DIR: '1'
+    steps:
+      - name: Check UTC study dates before checkout
+        id: window
+        shell: python
+        run: |
+          import os
+          from datetime import datetime, timezone
+          start = datetime.now(timezone.utc).isoformat()
+          active = '2026-12-24T10:00:00' <= start < '2027-01-14T09:00:00'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'anchor={start}', file=output)
+              print(f'active={str(active).lower()}', file=output)
+          if not active:
+              print('Outside the study calendar. No checkout, download or model test.')
+      - uses: actions/checkout@v5
+        if: steps.window.outputs.active == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /requirements-emi-check.txt
+            /models/v5_profile.*
+            /models/v6_long_gap.*
+      - uses: actions/setup-python@v6
+        if: steps.window.outputs.active == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install CPU test dependencies
+        if: steps.window.outputs.active == 'true'
+        run: 'python -m pip install --only-binary=:all: -r requirements-emi-check.txt'
+      - name: Check public UNI data and numeric models
+        if: steps.window.outputs.active == 'true'
+        env:
+          CHECK_START: ${{ steps.window.outputs.anchor }}
+        run: python -m src.v6.offhost --anchor "$CHECK_START"
