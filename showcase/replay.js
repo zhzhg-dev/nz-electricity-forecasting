@@ -214,10 +214,10 @@ function signalView(rows, portable, change, getState) {
     $('signal-effect').textContent = 'At '+gap+' hours of delay, mean absolute error '+
       (r.delta<0?'falls':'rises')+' from '+amount(r.p50_mae_mw)+' to '+amount(r.adjusted)+' MW.';
     const bounds = key==='noise50' ?
-      ' The 95% range for the change is '+signed(r.noise50_low_mw)+' to '+signed(r.noise50_high_mw)+
-      ' MW, resampling seven-day blocks.' : '';
-    $('signal-prior').textContent = 'For the current half-hour alone, the model’s error was '+
-      amount(r.prior_mae_mw)+' MW vs '+amount(r.seasonal_mae_mw)+' MW for a four-week median.'+bounds;
+      'The 95% interval for the six-hour change is '+signed(r.noise50_low_mw)+' to '+signed(r.noise50_high_mw)+
+      ' MW, resampling seven-day blocks. ' : '';
+    $('signal-prior').textContent = bounds+'For the current half-hour alone, the model’s error was '+
+      amount(r.prior_mae_mw)+' MW vs '+amount(r.seasonal_mae_mw)+' MW for a four-week median.';
   };
 }
 
@@ -419,6 +419,7 @@ async function request(path) {
 }
 
 async function init() {
+  const initialHash = location.hash;
   try {
     const offline = $('offline-data');
     const embedded = offline ? JSON.parse(offline.textContent) : null;
@@ -433,6 +434,15 @@ async function init() {
     }
     mount(replay,days,limited,Boolean(offline) || location.protocol === 'file:');
     $('load').hidden = true;
+    // The browser may have followed the fragment before the replay above
+    // it expanded. Re-align once, never on a change of scenario or date.
+    if (['#results','#warnings','#signal','#method'].includes(initialHash)) {
+      requestAnimationFrame(()=>{
+        if (location.hash === initialHash) {
+          $(initialHash.slice(1))?.scrollIntoView({behavior:'instant'});
+        }
+      });
+    }
   } catch {
     document.querySelectorAll('[data-interactive]').forEach(el=>{el.hidden=true;});
     $('load').firstChild.textContent = 'Replay unavailable. Reload the page or download the ';
