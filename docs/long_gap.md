@@ -62,6 +62,42 @@ or prospective service performance. They do not establish superiority over
 an incumbent commercial forecast. The intervals under-cover at 18 h, and
 real gaps depend on time of day. Keep the model out of primary decisions.
 
+## When the download itself fails
+
+The **recorded** challenger above still requires a successful in-window
+receipt. A separate, on-demand **cached preview** is for operator diagnosis
+only. It never creates a receipt, writes a forecast, retroactively fills
+an outage, affects the sensor study or feeds delivery metrics. Do not use
+it as a current reading or a high-load warning.
+
+Run `python -m src.v6.outage` on the private trial host or refresh **Service**.
+The latest attempt must have ended in a transient source failure at the
+current or previous boundary. Recovery, a skipped boundary or the end of
+the field period suppresses this view. At an exact boundary refresh again
+after the clock advances. The preview uses the **next** boundary as the
+reference and predicts the half-hour starting six hours after that, not
+six hours from the last observed value. Example: a 00:15 check targets
+06:30–07:00. The timestamp on a screen or export is a snapshot, not a live clock.
+
+Require a verified full EMI receipt within 12 hours, at most six interior
+holes, a 4–18 h gap at the reference and a weekly comparator. Only changes
+received through the latest available receipt enter the model. The original
+P05, median, P95 and four-week comparator are shown together. These intervals
+were not calibrated specifically on network outages.
+
+`python -m src.v6.outage_replay` asks a different question: at a historical
+boundary with **no** report in the five-minute window, could the installed
+model have estimated the +6 h target using the cache at the final failed
+attempt? Count only transient source failures, not missed windows, schema
+errors, late completions or retries that recovered. Reconstruct each input
+at its own cutoff, and compare both point estimates to the same target
+locked at target end plus seven days. Later revisions do not rescue a missing
+or retracted label. Counts reconcile as failures = pending + mature,
+mature = withheld + available, available = paired + missing label.
+Errors and coverage are descriptive and conditional on the paired subset.
+Adjacent half-hours can share the same outage. This replay is not an
+independent test or a score for the stored challenger.
+
 ## Private checks
 
 From the project root with the same absolute `NZ_PILOT_DIR` as the

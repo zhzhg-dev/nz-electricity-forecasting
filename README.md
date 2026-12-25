@@ -44,6 +44,13 @@ rules. The feed audit counts blocked receipts too. On the fixed historical
 replay, MAE at a 12-hour gap was 43.50 MW vs 72.90 MW for the four-week
 median. This is not a live accuracy claim.
 
+**[What if no report arrives?](docs/long_gap.md#when-the-download-itself-fails)**
+The local Service view distinguishes failed requests from late readings.
+During a network outage it can show a temporary research estimate based on
+the last verified history. It never enters delivery, training or live scores.
+Run `python -m src.v6.outage` for request diagnostics and
+`python -m src.v6.outage_replay` for the separate historical check.
+
 [Transpower signal check](docs/grid_signal.md) tests whether four recent
 Northland and Auckland load features improve the six-hour estimate. It
 compares two residual models on the same prospective, time-locked outcomes.

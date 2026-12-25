@@ -10,7 +10,8 @@ worker can write to the trial.
 
 ## 看一次运行
 
-进入 **Live EMI compatibility**，打开具体运行的 Summary。不要只看绿色勾。
+进入 **Live EMI compatibility**，打开具体运行的 Summary。不要只看绿色勾：
+它表示脚本执行完毕。摘要首行和任务中的警告会区分错过截止时间与请求失败。
 
 | 结果 | 能说明什么 |
 |---|---|
@@ -19,6 +20,7 @@ worker can write to the trial.
 | `model: long_gap` | 在适用范围内单独验证了六小时研究估计；不会解除拦截。 |
 | `model: none` | 没有可以验证的预测，不填零、不回填。 |
 | `unavailable` / `late` | 网络不可用或超过截止时间；运行给出警告，不算及时通过。 |
+| `late` 下的 `health` | 迟到后补做的一次连通性检查：`reachable` 表示短报表可读取，`unavailable` 表示请求失败，`invalid` 表示结果未通过校验。均不是按时收到报表。 |
 | `invalid` / 无记录 | 数据、时间或模型校验失败，或运行未能生成日志。检查失败步骤。 |
 
 The report consists of the latest completed UNI load, timestamps, source
@@ -59,6 +61,19 @@ delays spanning a whole cycle cannot be attributed to a specific missed
 trigger. Push and manual checks use the next boundary after job start.
 Only a request starting in the last five minutes and finishing before
 the boundary can pass as an in-window check. No waiting or polling.
+
+**Late runner, separate connectivity result.** If a scheduled job misses
+the boundary before its first request, it can still request one short
+W_GD_C report (from nine NZ calendar days ago) without running a model.
+This is allowed only with at least 20 seconds left before the next window
+opens, the study ends and the 225-second setup-and-check limit expires.
+The read timeout is 12 seconds, with a four-second connection allowance.
+No second request is made if a download or model check finishes late.
+A successful probe does not establish freshness or past availability.
+The marker keeps the original issue and `state=late`; the optional
+`health` field contributes no receipt, forecast or overlap in the audit.
+`late_probes` counts reachable, unavailable and invalid probes separately;
+older late runs without that field establish no connectivity result.
 
 使用[公开仓库的标准 Linux runner](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，
 只读权限，单次上限四分钟，无付费服务、缓存或构建产物上传。

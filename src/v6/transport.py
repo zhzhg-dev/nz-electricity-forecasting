@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pandas as pd
 import requests
+from urllib3.exceptions import ReadTimeoutError
 
 from src.ingestion.vintages import as_of
 from src.models.demand_v2 import SLOT, ZONE
@@ -14,6 +15,21 @@ from src.v5 import collector, service
 
 _BUSY = Lock()
 RECENT = pd.Timedelta(hours=12)
+
+
+def reduced_retries(db, due):
+    """Use the previous two elapsed windows, so a restart preserves the policy."""
+    windows = db.execute("""
+        SELECT issue, count(*), sum(CASE WHEN state='failed' AND reason IN
+            ('source:ReadTimeout','source:ConnectTimeout','source:Timeout')
+            THEN 1 ELSE 0 END)
+        FROM attempts WHERE issue IN (?,?) GROUP BY issue
+    """, ((due-2*SLOT).value, (due-SLOT).value)).fetchall()
+    if len(windows) != 2 or not all(n == timeouts and n >= 2 for _, n, timeouts in windows):
+        return False
+    # A successful startup probe in the interim also closes the incident.
+    return not db.execute("SELECT 1 FROM receipts WHERE seen>=? AND seen<? LIMIT 1",
+                          ((due-SLOT).value, due.value)).fetchone()
 
 
 def _full(url, seen):
@@ -81,33 +97,63 @@ def busy():
     return _BUSY.locked()
 
 
-def receive(db, due, attempt, stopped, stats):
+def _failure(error):
+    """Stable categories, never log an exception message or response body."""
+    if isinstance(error, requests.ConnectTimeout):
+        return "connect"
+    if isinstance(error, requests.ReadTimeout):
+        if error.args == ("emi_previous_download_busy",):
+            return "busy"
+        if error.args == ("emi_total_budget",):
+            return "total"
+        return "read"
+    if isinstance(error, requests.HTTPError):
+        return "http"
+    if isinstance(error, requests.ConnectionError) and any(
+            isinstance(cause, ReadTimeoutError) for cause in error.args):
+        return "body"
+    return "network" if isinstance(error, requests.RequestException) else "invalid"
+
+
+def receive(db, due, attempt, stopped, stats, *, reduced=False):
     """Construct the download callable used by the existing single-writer ingest."""
     stamp = service.now()
-    last = anchor(db, stamp, due) if attempt == 3 else None
+    last = anchor(db, stamp, due) if attempt == (2 if reduced else 3) else None
     days = collector.RECOVERY_DAYS if last is not None else collector.FULL_DAYS
-    stats.update(route="all" if attempt == 2 else "wholesale", days=days)
+    stats.update(route="all" if attempt == 2 else "wholesale", days=days, reduced=reduced)
 
     def fetch(*, read_timeout, alternate):
         start = service.now()
         # Leave five seconds for checking, recording and inference after the
         # four-second connection allowance, even when waking up late.
         timeout = min(read_timeout, (due-start).total_seconds()-9)
-        if stopped() or timeout <= 0:
+        if stopped():
+            stats["failure"] = "stopped"
+            raise requests.ReadTimeout("emi_stopped")
+        if timeout <= 0:
+            stats["failure"] = "budget"
             raise requests.ReadTimeout("emi_no_budget")
         before = time.monotonic()
         try:
             report = _download(timeout, alternate, days)
+        except Exception as exc:
+            stats["failure"] = _failure(exc)
+            raise
         finally:
             stats["elapsed_ms"] = int((time.monotonic()-before)*1000)
         series, seen, raw, _ = report
-        if stopped() or not start <= seen <= service.now() < due:
+        if stopped():
+            stats["failure"] = "stopped"
+            raise requests.ReadTimeout("emi_stopped")
+        if not start <= seen <= service.now() < due:
+            stats["failure"] = "clock"
             raise requests.ReadTimeout("emi_outside_deadline")
         if last is not None:
             midnight = start.tz_convert(ZONE).normalize()-pd.DateOffset(days=days)
             if (series.empty or series.index[0] != midnight or series.index[-1] < last
                     or not series.index.equals(pd.date_range(series.index[0], series.index[-1], freq=SLOT))
                     or series.index[-1]+SLOT > seen or series.dropna().empty):
+                stats["failure"] = "invalid"
                 raise ValueError("incomplete_recovery_report")
         stats.update(size_bytes=len(raw), report_slots=len(series))
         return report

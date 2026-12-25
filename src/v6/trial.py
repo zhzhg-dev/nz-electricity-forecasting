@@ -18,13 +18,14 @@ from src.runtime.state import WriterBusy, writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import collector, profile, service
 from src.v5.nhits import weight_version
-from src.v6 import feed_audit, gap_shadow, grid_signal, transport, transpower
+from src.v6 import feed_audit, gap_shadow, grid_signal, outage, transport, transpower
 
 ROOT = service.DATABASE.parent if "NZ_PILOT_DIR" in os.environ else PATHS.interim/"trial-v6"
 SLOTS = 30*48
 LOCK = 13*SLOT + service.LABEL_AGE
 MARGIN = pd.Timedelta(minutes=5)
 BACKOFF = (15, 45)
+OUTAGE_BACKOFF = (120,)
 TRANSIENT = {"ReadTimeout", "ConnectTimeout", "Timeout", "ConnectionError",
              "ChunkedEncodingError", "TemporaryReportError"}
 RETRY_REASONS = {"source:"+name for name in TRANSIENT}
@@ -83,6 +84,10 @@ def report(root, plan, stamp, *, hourly=False):
         if not hourly:
             out["feed"].pop("by_nz_hour")
         try:
+            out["outage"] = outage.status(root, db, plan, stamp)
+        except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+            out["outage"] = dict(mode="unavailable", trial_credit=0)
+        try:
             out["long_gap"] = gap_shadow.status(root, db, plan, stamp)
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
             out["long_gap"] = dict(mode="unavailable", error=type(exc).__name__)
@@ -130,6 +135,8 @@ def windows(plan, clock, wait, stopped):
 def attempt_window(root, db, plan, due, stopped):
     """Only transient source failures can consume another try in this window."""
     field = due <= plan.last
+    reduced = field and transport.reduced_retries(db, due)
+    backoff = OUTAGE_BACKOFF if reduced else BACKOFF
     start, tries = due-MARGIN, 0
     again = start
     if field:
@@ -138,12 +145,12 @@ def attempt_window(root, db, plan, due, stopped):
                           "ORDER BY id DESC LIMIT 3", (due.value,)).fetchall()
         tries = len(rows)
         if tries:
-            if tries > len(BACKOFF) or any(
+            if tries > len(backoff) or any(
                 state != "failed" or reason not in RETRY_REASONS
                 for state, reason, _ in rows
             ):
                 return
-            again = pd.Timestamp(rows[0][2], tz="UTC")+pd.Timedelta(seconds=BACKOFF[tries-1])
+            again = pd.Timestamp(rows[0][2], tz="UTC")+pd.Timedelta(seconds=backoff[tries-1])
     elif db.execute("SELECT 1 FROM receipts WHERE seen>=? AND seen<? LIMIT 1",
                     (start.value, due.value)).fetchone():
         return
@@ -152,7 +159,8 @@ def attempt_window(root, db, plan, due, stopped):
         remaining = (due-service.now()).total_seconds()
         return collector.ingest(connection, read_timeout=max(1, min(45, remaining-5)),
                                 alternate=tries == 1,
-                                download=transport.receive(connection, due, tries+1, stopped, stats))
+                                download=transport.receive(connection, due, tries+1, stopped, stats,
+                                                           reduced=reduced))
 
     while not stopped():
         stamp = service.now()
@@ -182,12 +190,12 @@ def attempt_window(root, db, plan, due, stopped):
         except (OSError, ValueError, RuntimeError) as exc:
             error = type(exc).__name__
             emit(root, "failed", due_utc=due.isoformat(), attempt=tries+1, error=error, transport=stats)
-            if error not in TRANSIENT or tries >= len(BACKOFF):
+            if error not in TRANSIENT or tries >= len(backoff):
                 return
             if field and db.execute("SELECT reason FROM attempts WHERE issue=? ORDER BY id DESC LIMIT 1",
                                     (due.value,)).fetchone() != ("source:"+error,):
                 return
-            again = service.now()+pd.Timedelta(seconds=BACKOFF[tries])
+            again = service.now()+pd.Timedelta(seconds=backoff[tries])
             tries += 1
 
 

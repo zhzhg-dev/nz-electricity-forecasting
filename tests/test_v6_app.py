@@ -153,6 +153,28 @@ sensor_evidence_panel(dict(evidence=evidence, min_pairs=96, min_days=7))
     assert app.dataframe[1].value["Per slot"].tolist() == [-2., -7., -1.5]
 
 
+def test_cached_output_has_no_delivery_claim_and_disappears_on_recovery():
+    example = """
+from app.decisions import outage_panel
+import streamlit as st
+estimate = dict(state="available", p50=1200., p05=1100., p95=1300., seasonal_mw=1175.,
+                target_start_utc="2026-12-24T17:30Z",target_end_utc="2026-12-24T18:00Z",
+                as_of_utc="2026-12-24T11:15Z",reference_utc="2026-12-24T11:30Z",
+                last_end_utc="2026-12-24T02:30Z", tail_slots=18)
+recovered = st.checkbox("Recovered")
+outage_panel(dict(mode="diagnostic_only", transport=dict(consecutive_source_failures=3),
+                  reduced_retries=not recovered, preview=dict(state="recovered") if recovered else estimate))
+"""
+    app = AppTest.from_string(example, default_timeout=30).run()
+    assert not app.exception
+    assert any("not issued" in v.value for v in app.subheader)
+    assert any("06:30–07:00 NZDT" in s.value and "1,200 MW" in s.value for s in app.markdown)
+    assert any("1,175 MW" in c.value for c in app.caption)
+    app.checkbox[0].check().run()
+    assert not app.exception and not app.subheader
+    assert any("newer report" in s.value for s in app.info)
+
+
 def test_private_closing_reading_is_distinct_from_sensor_correction():
     example = """
 from app.decisions import current_panel

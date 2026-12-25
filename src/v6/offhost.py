@@ -15,7 +15,7 @@ from src.ingestion.vintages import utc
 from src.models.demand_v2 import SLOT
 from src.models.registry import HISTORY, digest
 from src.v5 import collector, profile, service
-from src.v6 import long_gap
+from src.v6 import long_gap, transport
 
 FORMAT = "nz-emi-check-v1"
 MARKER = "NZ_EMI_CHECK_V1="
@@ -88,7 +88,25 @@ def _check_models(series, received, issue):
     return check
 
 
-def run(anchor, *, fetch=collector.fetch, clock=service.now, scheduled=False):
+def _fetch(*, read_timeout, days=collector.FULL_DAYS):
+    # Same official request as the collector, with its wall-time guard; no DB.
+    return transport._download(read_timeout, False, days)
+
+
+def _late_probe(fetch, started):
+    """Connectivity only. Do not move a missed deadline or infer another forecast."""
+    try:
+        series, received, _, _ = fetch(read_timeout=12, days=collector.RECOVERY_DAYS)
+        if utc(received) < started or series.dropna().empty:
+            return dict(state="invalid", error="invalid_probe")
+    except requests.RequestException as exc:
+        return dict(state="unavailable", error=type(exc).__name__)
+    except Exception as exc:
+        return dict(state="invalid", error=type(exc).__name__)
+    return dict(state="reachable")
+
+
+def run(anchor, *, fetch=_fetch, clock=service.now, scheduled=False):
     anchor, started = utc(anchor), utc(clock())
     # A queued cron starting at :31 belongs to :30, not the next :00.
     # GitHub supplies the cron, not a unique nominal invocation timestamp.
@@ -111,7 +129,13 @@ def run(anchor, *, fetch=collector.fetch, clock=service.now, scheduled=False):
     if started < anchor:
         return finish("invalid", error="clock_reversal")
     if started >= issue:
-        return finish("late", error="runner_setup")
+        health = {}
+        # Reserve 12 s read + 4 s connection + dispatch slack. No second
+        # request if the original download or inference crossed its boundary.
+        limit = min(issue+SLOT-MARGIN, END, anchor+pd.Timedelta(seconds=225))
+        if scheduled and started+pd.Timedelta(seconds=20) <= limit:
+            health["health"] = _late_probe(fetch, started)
+        return finish("late", error="runner_setup", **health)
     try:
         series, received, raw, _ = fetch(read_timeout=35)
     except requests.RequestException as exc:
@@ -131,9 +155,20 @@ def run(anchor, *, fetch=collector.fetch, clock=service.now, scheduled=False):
 
 
 def summary(result):
-    lines = ["## Live EMI contract check",
-             f"**{result['state']}** | {result['window']} | {result['issue_utc']}",
+    lines = [f"## EMI check: {result['state']}",
+             f"Issue: {result['issue_utc']} | Check started: {result['started_utc']} "
+             f"({result['window']})",
              "Independent test only. Not issued or eligible for V6 scoring."]
+    if result["state"] == "late":
+        lines.append("**Deadline missed.** No timely model check for this boundary.")
+        if health := result.get("health"):
+            detail = f" ({health['error']})" if "error" in health else ""
+            lines.append(f"Post-deadline connectivity only: **{health['state']}**{detail}. "
+                         "Not a receipt or a check of data freshness.")
+        elif result.get("error") == "runner_setup":
+            lines.append("No request made. EMI connectivity is unknown.")
+    elif result["state"] == "unavailable":
+        lines.append("**No usable response.** The workflow ran, but could not read EMI.")
     if result["state"] == "checked":
         lines += [f"Latest UNI mean: {result['last_mw']:,.1f} MW through {result['last_end_utc']}; "
                   f"age {result['age_min']:.1f} min at receipt.",
@@ -160,10 +195,14 @@ def main():
     if destination := os.getenv("GITHUB_STEP_SUMMARY"):
         with Path(destination).open("a", encoding="utf8") as output:
             output.write(summary(result))
+    if destination := os.getenv("GITHUB_OUTPUT"):
+        with Path(destination).open("a", encoding="utf8") as output:
+            print("state="+result["state"], file=output)
+            print("health="+result.get("health", {}).get("state", "not_run"), file=output)
     if result["state"] == "invalid":
         raise SystemExit(1)
-    if result["state"] in ("unavailable", "late"):
-        print("::warning::No timely contract check; see the run summary.")
+    if result["state"] in ("unavailable", "late") and not os.getenv("GITHUB_OUTPUT"):
+        print(f"::warning::EMI {result['state']}: no timely contract check; see the run summary.")
 
 
 if __name__ == "__main__":

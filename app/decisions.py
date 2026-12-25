@@ -451,6 +451,72 @@ def grid_panel(grid):
     sensor_evidence_panel(grid)
 
 
+def outage_panel(result):
+    """Keep failed requests separate from fresh receipts carrying old observations."""
+    if result.get("mode") != "diagnostic_only":
+        return
+    transport = result["transport"]
+    streak = transport["consecutive_source_failures"]
+    preview = result["preview"]
+    if not streak and preview["state"] not in ("available", "withheld"):
+        return
+
+    def local(value):
+        return pd.Timestamp(value).tz_convert("Pacific/Auckland")
+
+    if streak:
+        msg = f"EMI requests failed in {streak} consecutive completed windows."
+        if preview["state"] == "recovered":
+            st.info(msg+" A newer report has arrived. Its readings may still be stale.")
+        else:
+            st.warning(msg+" Historical predictions have not been reissued.")
+    if result["reduced_retries"]:
+        st.caption("Reduced retries: the next window still opens on time. One full request, "
+                   "then at most one retry after two minutes.")
+    if preview["state"] == "available":
+        start, end = local(preview["target_start_utc"]), local(preview["target_end_utc"])
+        st.subheader("Cached estimate · not issued", anchor=False)
+        st.write(f"**{start:%d %b %Y, %H:%M}–{end:%H:%M %Z}** · "
+                 f"**{preview['p50']:,.0f} MW** · P05–P95: {preview['p05']:,.0f}–{preview['p95']:,.0f} MW · "
+                 f"{preview['tail_slots']/2:g} h gap")
+        st.caption(f"Four-week median: {preview['seasonal_mw']:,.0f} MW. "
+                   f"Calculated at {local(preview['as_of_utc']):%H:%M %Z} for a target six hours "
+                   f"after {local(preview['reference_utc']):%H:%M %Z}. Last reading ended "
+                   f"{local(preview['last_end_utc']):%d %b, %H:%M %Z}. Research only. "
+                   "Not a current reading, alert or delivery. Refresh to check again.")
+    elif preview["state"] == "withheld":
+        st.caption("No cached estimate. A verified full report within 12 hours, a 4–18 hour "
+                   "reading gap and sufficient history are required.")
+
+
+def transport_panel(result):
+    if result.get("mode") != "diagnostic_only":
+        return
+    audit = result["transport"]
+    if not audit["attempts"]:
+        return
+    with st.expander("Request timing and recovery"):
+        st.write(f"**{audit['attempts']}** attempts in {audit['scheduled']} elapsed windows. "
+                 f"{audit['timeout_attempts']} timed out. Retries recovered "
+                 f"{audit['retry_recovered']} reports.")
+        rows = []
+        for r in audit["by_route"]:
+            ms = r["elapsed_p50_ms"]
+            rows.append({"Try": r["attempt"], "EMI route": r["route"].title(), "Days": r["days"],
+                         "Attempts": r["attempts"], "Reports": r["receipts"],
+                         "Timeouts": r["timeout_attempts"],
+                         "Median (s)": round(ms/1000, 2) if ms is not None else None})
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        if audit["failure_types"]:
+            st.caption("Failures by attempt: "+", ".join(
+                f"{n} {name.replace('_',' ')}" for name, n in audit["failure_types"].items()))
+        st.caption(f"{audit['unlogged_attempts']} attempts without verified timing metadata. "
+                   "Median duration includes failed attempts. Both routes use the same source.")
+        st.download_button("Download request diagnostics", json.dumps(audit, indent=2),
+                           "private-request-health.json", mime="application/json", on_click="ignore")
+
+
 def local_trial():
     """Only expose the extra panel on the private operator's host."""
     from src.v6 import trial
@@ -478,6 +544,7 @@ def local_trial():
     left,right = st.columns(2)
     left.metric("Latest receipt",local("last_receipt_utc"))
     right.metric("Last reading ended",local("last_reading_end_utc"))
+    outage_panel(result.get("outage", {}))
     age = result["reading_age_minutes"]
     if age is not None:
         note = f"At this check the last completed reading was {age:,.0f} minutes old."
@@ -495,6 +562,7 @@ def local_trial():
     st.caption(f"First issue {local('first_issue_utc')}. Last issue {local('last_issue_utc')}. "
                f"Final label lock {local('lock_utc')}. No forecasts are backfilled.")
     feed_panel(result["feed"])
+    transport_panel(result.get("outage", {}))
     st.header("Six-hour verification",anchor=False)
     st.write(f"{result['paired']} paired out of {result['matured']} mature six-hour outcomes. "
              "Only outcomes received by seven days after target end are used.")

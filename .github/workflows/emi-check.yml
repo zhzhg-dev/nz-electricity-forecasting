@@ -67,7 +67,18 @@ jobs:
         if: steps.window.outputs.active == 'true'
         run: 'python -m pip install --only-binary=:all: -r requirements-emi-check.txt'
       - name: Check public UNI data and numeric models
+        id: contract
         if: steps.window.outputs.active == 'true'
         env:
           CHECK_START: ${{ steps.window.outputs.anchor }}
         run: python -m src.v6.offhost --anchor "$CHECK_START"
+      - name: Late — no timely check
+        if: steps.window.outputs.active == 'true' && steps.contract.outputs.state == 'late'
+        env:
+          PROBE: ${{ steps.contract.outputs.health }}
+        run: |
+          echo "::warning title=EMI late::Missed the original deadline. Post-deadline connectivity probe: $PROBE. No trial credit."
+      - name: Unavailable — EMI request failed
+        if: steps.window.outputs.active == 'true' && steps.contract.outputs.state == 'unavailable'
+        run: |
+          echo "::warning title=EMI unavailable::The workflow ran but could not read the public report. No trial credit."

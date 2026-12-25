@@ -32,6 +32,7 @@ class Check:
     received: pd.Timestamp | None
     primary: str | None
     model: str | None
+    late_probe: str | None = None
 
 
 def _stamp(value):
@@ -63,8 +64,16 @@ def _parse(raw, expected):
         raise ValueError("Invalid or late model check")
     if state != "checked" and (seen is not None or model is not None or primary is not None):
         raise ValueError("Unexpected check fields")
+    probe = None
+    if "health" in row:
+        if (not isinstance(row["health"], dict) or event != "schedule" or state != "late"
+                or start < issue or row.get("error") != "runner_setup"):
+            raise ValueError("Unexpected late probe")
+        probe = row["health"]["state"]
+        if probe not in ("reachable", "unavailable", "invalid"):
+            raise ValueError("Invalid probe status")
     key = run, attempt, start if event == "local" else None
-    return key, Check(event, state, issue, start, finish, seen, primary, model)
+    return key, Check(event, state, issue, start, finish, seen, primary, model, probe)
 
 
 def _counts(rows):
@@ -79,6 +88,8 @@ def _counts(rows):
                 long_gap=sum(r.model == "long_gap" for r in checked),
                 failures=sum(r.state in ("unavailable", "invalid") for r in rows),
                 late=sum(r.state == "late" for r in rows),
+                late_probes={s: sum(r.late_probe == s for r in rows)
+                             for s in ("reachable", "unavailable", "invalid")},
                 expired=sum(r.state == "expired" for r in rows))
 
 

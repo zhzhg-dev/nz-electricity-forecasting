@@ -155,6 +155,56 @@ def test_outside_deadline_and_pause_never_reach_record(rig, monkeypatch, interru
     assert service.receipt(rig.db) is None
 
 
+def seed_outage(db, *, failures=3, reason="source:ReadTimeout"):
+    for issue in (DUE-2*SLOT, DUE-SLOT):
+        for n in range(failures):
+            db.execute("INSERT INTO attempts(issue,finished,state,reason) VALUES (?,?,'failed',?)",
+                       (issue.value, (issue-trial.MARGIN+pd.Timedelta(seconds=n+1)).value, reason))
+    db.commit()
+
+
+def test_sustained_timeout_spaces_retries_persists_limit_and_recovers(rig, monkeypatch):
+    record(rig.db, *report(DUE-3*SLOT))
+    seed_outage(rig.db)
+    calls = []
+
+    def fetch(**kwargs):
+        calls.append((rig.now, kwargs["days"], kwargs["alternate"]))
+        if len(calls) <= 2:
+            raise ReadTimeout("private host")
+        return report(rig.now)
+
+    monkeypatch.setattr(collector, "fetch", fetch)
+    start = rig.now
+    rig.run()
+    rig.run()  # resume in the same window: no third request
+    assert calls == [(start, FULL, False), (start+pd.Timedelta(seconds=120), SHORT, True)]
+    assert transport.reduced_retries(rig.db, DUE+SLOT)
+    logs = (rig.root/"activity.jsonl").read_text().splitlines()
+    assert len(logs) == 2 and all(json.loads(s)["transport"]["failure"] == "read" for s in logs)
+    assert "private host" not in "".join(logs)
+    rig.now = DUE+SLOT-trial.MARGIN
+    trial.attempt_window(rig.root, rig.db, trial.Plan(DUE, "v", "p"), DUE+SLOT, rig.stop.exists)
+    assert calls[-1] == (rig.now, FULL, False)
+    assert not transport.reduced_retries(rig.db, DUE+2*SLOT)
+    assert rig.db.execute("SELECT count(*) FROM outlook").fetchone() == (1,)
+
+
+def test_recovery_probe_resets_pressure_without_issue_credit(rig):
+    seed_outage(rig.db)
+    assert transport.reduced_retries(rig.db, DUE)
+    record(rig.db, *report(DUE-pd.Timedelta(minutes=10)))
+    assert not transport.reduced_retries(rig.db, DUE)
+    assert not rig.db.execute("SELECT 1 FROM outlook").fetchall()
+
+
+@pytest.mark.parametrize("count,reason", [(1, "source:ReadTimeout"), (3, "source:TemporaryReportError"),
+                                          (2, "inference:Timeout")])
+def test_no_pressure_from_an_unconfirmed_network_incident(rig, count, reason):
+    seed_outage(rig.db, failures=count, reason=reason)
+    assert not transport.reduced_retries(rig.db, DUE)
+
+
 def test_stalled_download_cannot_write_late_or_start_another_request(rig, monkeypatch):
     entered, release, returned = Event(), Event(), Event()
     calls = []
@@ -181,6 +231,8 @@ def test_stalled_download_cannot_write_late_or_start_another_request(rig, monkey
         rig.run()
         rig.run()
         assert transport.busy() and len(calls) == 1
+        records = [json.loads(s)["transport"] for s in (rig.root/"activity.jsonl").read_text().splitlines()]
+        assert [r["failure"] for r in records] == ["total", "busy", "busy"]
         assert 1 <= rig.db.execute("SELECT count(*) FROM attempts").fetchone()[0] <= 3
     finally:
         release.set()

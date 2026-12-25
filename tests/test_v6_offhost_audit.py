@@ -27,6 +27,18 @@ def marker(run="1", due=DUE, lead=3, state="checked", **fields):
     return "test\tStep\t2026-12-24T12:00:00Z NZ_EMI_CHECK_V1="+json.dumps(row, separators=(",", ":"))
 
 
+def test_late_health_is_separate_and_can_never_rescue_a_missed_issue():
+    valid = [marker(str(i), state="late", lead=-2, error="runner_setup", health={"state": value})
+             for i, value in enumerate(("reachable", "unavailable", "invalid"), 1)]
+    bad = [marker("4", health={"state":"reachable"}),
+           marker("5", state="late", lead=-2, error="runner_setup", health={"state":"PRIVATE"})]
+    report = qa.audit([(None, valid+bad)])
+    assert report["late"] == 3 and report["invalid_markers"] == 2
+    assert report["late_probes"] == {"reachable":1, "unavailable":1, "invalid":1}
+    assert report["trial_credit"] == report["received"] == report["checked"] == 0
+    assert "PRIVATE" not in json.dumps(report)
+
+
 def test_dedup_events_failure_and_late():
     rows = [marker(), marker(), marker(run_attempt="2", model="long_gap", primary="blocked"),
             marker("2", event="push", lead=7, model="none", primary="blocked"),
