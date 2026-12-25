@@ -12,6 +12,8 @@ __pycache__/
 *.sqlite3-*
 *.pilot.zip
 pilot-backups/
+*-observations/
+nz-private-backups/
 data/raw/*
 data/interim/*
 !data/raw/.gitkeep

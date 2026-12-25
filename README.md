@@ -38,6 +38,12 @@ check is not a delivered forecast, a backup or a change to the trial score.
 To move formal collection to an existing always-on computer, use the
 [paused V6 handoff](docs/v6_handoff.md), including both research ledgers.
 
+For a running trial, [save a private checkpoint and rehearse recovery](docs/continuity.md)
+between windows. Check `python -m src.v6.phase_check` for the achievable
+delivery and pairing ceilings, and `python -m src.v6.point_audit` for the
+stored V5 / N-HiTS comparison by NZ target date. The optional observation
+bridge after the field phase cannot extend the trial or issue forecasts.
+
 [When readings are 4–18 hours behind](docs/long_gap.md), a separate
 six-hour model can record a research estimate without relaxing delivery
 rules. The feed audit counts blocked receipts too. On the fixed historical

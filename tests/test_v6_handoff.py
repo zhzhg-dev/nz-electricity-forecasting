@@ -3,11 +3,14 @@ from contextlib import closing
 from hashlib import sha256
 import json
 import shutil
+import sqlite3
 
 import pandas as pd
 import pytest
+from requests import ReadTimeout
 
 from src.ingestion.vintages import record
+from src.models.demand_v2 import ZONE
 from src.runtime.state import WriterBusy, writer
 from src.v6 import gap_shadow, grid_signal, handoff, trial
 
@@ -83,8 +86,6 @@ def test_round_trip_is_paused_and_bound_to_original_plan(build, tmp_path, sides)
 
 @pytest.mark.parametrize("change", ["issue", "finished", "p50", "version", "input", "missing"])
 def test_handoff_rejects_divergent_grid_and_gap_ledgers(build, tmp_path, change):
-    import sqlite3
-
     source = build(sides=True)
     if change == "missing":
         with closing(sqlite3.connect(source/gap_shadow.FILE)) as db:
@@ -106,6 +107,126 @@ def test_handoff_rejects_divergent_grid_and_gap_ledgers(build, tmp_path, change)
     with pytest.raises(ValueError, match="invalid_grid_record_time|long_gap_match"):
         handoff.export(source, dest)
     assert not dest.exists()
+
+
+@pytest.fixture
+def outage(build):
+    root = build()
+    (root/"STOP").unlink()
+    plan = trial.load_plan(root)
+    with closing(trial.service.open_pilot(root/"pilot.sqlite3")) as db:
+        grid_signal.configure(root, plan, True, lambda: DUE-trial.SLOT)
+        received = DUE-trial.SLOT
+        day = received.tz_convert(ZONE).normalize()
+        start = day-pd.DateOffset(days=trial.collector.FULL_DAYS)
+        url = (f"{trial.collector.URL}?DateFrom={start:%Y%m%d}&DateTo={day:%Y%m%d}"
+               "&RegionType=ZONE&TimeScale=TP&Show=Gwh")
+        index = pd.date_range(start.tz_convert("UTC"), DUE-20*trial.SLOT, freq=trial.SLOT)
+        record(db, pd.Series(1450., index=index), received, b"first", url)
+
+        def fail(conn):
+            raise ReadTimeout("synthetic")
+
+        with pytest.raises(ReadTimeout):
+            trial.service.observe(db, fail, lambda: DUE-trial.MARGIN, expected_issue=DUE)
+        state = grid_signal.capture(root, db, plan, DUE, lambda: DUE-pd.Timedelta(minutes=2))
+        assert state == "unmatched"
+        trial.emit(root, "grid_signal", due_utc=DUE.isoformat(), state=state)
+        # A later revision must not enter the historical validation.
+        record(db, pd.Series([2000.], index=index[-1:]), DUE+trial.SLOT, b"late", url)
+        assert grid_signal.status(root, db, plan, DUE)["outage_6h"]["warming_up"] == 1
+    (root/"STOP").touch()
+    return root
+
+
+def test_outage_round_trip_ignores_later_revisions(outage, tmp_path):
+    dest = tmp_path/"copy"
+    pin = handoff.export(outage, dest)
+    assert handoff.verify(dest, pin)["files"].keys() == BASE | {grid_signal.FILE}
+    with closing(trial.service.read_pilot(dest/"pilot.sqlite3")) as db:
+        assert not db.execute("SELECT 1 FROM outlook").fetchone()
+        report = grid_signal.status(dest, db, trial.load_plan(dest), DUE)
+        assert report["matched"] == 0 and report["outage_6h"]["warming_up"] == 1
+
+
+def test_outage_fit_and_corrections_are_verified_not_merely_copied(outage, monkeypatch):
+    def fitted(db, prior, item, cutoff):
+        item["nowcast"].update(state="predicted", fit_sha256="test_fit", train_n=98,
+                               train_days=7, control_mw=1420., augmented_mw=1480.)
+
+    monkeypatch.setattr(handoff.now_live, "_fit", fitted)
+    plan = trial.load_plan(outage)
+    with closing(trial.service.read_pilot(outage/grid_signal.FILE)) as side:
+        row, = grid_signal._history(side, plan.last)
+    with closing(trial.service.read_pilot(outage/"pilot.sqlite3")) as db:
+        row["nowcast"] = handoff.now_live.estimate(db, [], row)
+        row["outage_6h"] = handoff.outage_sensor.estimate(db, plan, row)
+        handoff._check_outages(db, plan, [row])
+        row["outage_6h"]["augmented_mw"] += 2
+        with pytest.raises(ValueError, match="outage"):
+            handoff._check_outages(db, plan, [row])
+
+
+def test_withheld_outage_and_unwritten_missed_grid_do_not_require_points(outage, tmp_path):
+    with closing(sqlite3.connect(outage/grid_signal.FILE)) as side:
+        side.execute("DROP TRIGGER stop_signals_UPDATE")
+        item = json.loads(side.execute("SELECT payload FROM signals").fetchone()[0])
+        item["outage_6h"] = dict(state="withheld", reason="ValueError")
+        side.execute("UPDATE signals SET payload=?", (json.dumps(item),))
+        side.commit()
+    trial.emit(outage, "grid_signal", due_utc=(DUE+trial.SLOT).isoformat(), state="missed")
+    assert handoff.export(outage, tmp_path/"copy")
+
+
+@pytest.mark.parametrize("change", ["receipt", "plan", "shared_digest", "baseline", "closing",
+                                    "target", "observed", "withheld_points", "late", "missing"])
+def test_changed_grid_rows_cannot_hide_in_trusted_snapshot(outage, tmp_path, change):
+    with closing(sqlite3.connect(outage/grid_signal.FILE)) as side:
+        side.execute("DROP TRIGGER stop_signals_UPDATE")
+        item = json.loads(side.execute("SELECT payload FROM signals").fetchone()[0])
+        base, current = item["outage_6h"], item["nowcast"]
+        if change == "receipt":
+            base["receipt_utc"] = (DUE-2*trial.SLOT).isoformat()
+        elif change == "plan":
+            base["plan_sha256"] = "different"
+        elif change == "shared_digest":
+            base["input_sha256"] = current["input_sha256"] = "same_wrong_digest"
+        elif change == "baseline":
+            base["p50"] += 1
+        elif change == "closing":
+            current["prior_mw"] += 1
+        elif change == "target":
+            base["target_start_utc"] = DUE.isoformat()
+        elif change == "observed":
+            item["observed_utc"] = (DUE-trial.SLOT).isoformat()
+        elif change == "withheld_points":
+            base.update(state="withheld", reason="bad_sensor")
+        elif change == "late":
+            side.execute("PRAGMA ignore_check_constraints=ON")
+            late = trial.load_plan(outage).last+trial.SLOT
+            side.execute("UPDATE signals SET finished=?", (late.value,))
+        elif change == "missing":
+            side.execute("DROP TRIGGER stop_signals_DELETE")
+            side.execute("DELETE FROM signals")
+        side.execute("UPDATE signals SET payload=?", (json.dumps(item),))
+        side.commit()
+    dest = tmp_path/"invalid"
+    with pytest.raises(ValueError, match="outage|grid|Damaged sidecar"):
+        handoff.export(outage, dest)
+    assert not dest.exists()
+
+
+def test_wrong_primary_ledger_fails_even_with_a_fresh_manifest(outage, build, tmp_path):
+    dest = tmp_path/"copy"
+    handoff.export(outage, dest)
+    # An earlier copy of the same plan does not contain the original EMI failure.
+    prior = build("prior")
+    shutil.copyfile(prior/"pilot.sqlite3", dest/"pilot.sqlite3")
+    manifest = dest/"manifest.json"
+    manifest.write_text(json.dumps(handoff._describe(dest)), encoding="utf8")
+    with pytest.raises(ValueError, match="outage"):
+        handoff.verify(dest, digest(manifest))
+    assert (dest/"STOP").exists()
 
 
 def test_committed_wal_pages_travel_without_live_journals(build, tmp_path):

@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing
 from hashlib import file_digest
 import json
+from math import isclose, isfinite
 import os
 from pathlib import Path
 import shutil
@@ -13,7 +14,7 @@ from src.config import PATHS
 from src.runtime.state import writer
 from src.runtime.transfer import validate_ledger
 from src.v5 import profile, service
-from src.v6 import gap_shadow, grid_signal, trial
+from src.v6 import gap_shadow, grid_signal, now_live, outage_sensor, transpower, trial
 
 REQUIRED = {"plan.json", "activity.jsonl", "pilot.sqlite3"}
 OPTIONAL = {gap_shadow.FILE, grid_signal.FILE}
@@ -48,20 +49,71 @@ def _bound(db, table, plan):
         raise ValueError(f"Foreign issue in {table}")
 
 
+def _consistent(stored, replay):
+    """Only numerical prediction roundoff may differ across operating systems."""
+    if not isinstance(replay, dict) or stored.keys() != replay.keys():
+        return False
+    for key, expected in replay.items():
+        value = stored[key]
+        if isinstance(expected, float):
+            if (not isinstance(value, float) or not isfinite(value)
+                    or not isclose(value, expected, rel_tol=0, abs_tol=1e-7)):
+                return False
+        elif type(value) is not type(expected) or value != expected:
+            return False
+    return True
+
+
+def _check_outages(db, plan, rows):
+    """Reproduce saved points from their own receipt cutoff, never from today's values."""
+    for i, row in enumerate(rows):
+        if "outage_6h" not in row:  # Legacy and non-outage receipts are not backfilled.
+            continue
+        try:
+            saved = row["outage_6h"]
+            issue, received = trial.utc(row["issue_utc"]), trial.utc(row["received_utc"])
+            observed = trial.utc(row["observed_utc"])
+            if (row["state"] != "unmatched" or "version" in row
+                    or not observed <= received <= observed+transpower.AGE_LIMIT
+                    or received > trial.utc(row["finished_utc"])
+                    or outage_sensor._failure(db, issue, received) is None):
+                raise ValueError("Outage receipt or failure mismatch")
+            if saved["state"] == "withheld":
+                # A recorded exception may not be reproducible on the new host.
+                if (set(saved) != {"state", "reason"} or not isinstance(saved["reason"], str)
+                        or not saved["reason"]):
+                    raise ValueError("Invalid withheld outage")
+                continue
+            # A paired copy of the same wrong input digest is still wrong. Reconstruct
+            # both estimates using only earlier grid rows and contemporaneous EMI data.
+            current = now_live.estimate(db, rows[:i], row)
+            if (not _consistent(row["nowcast"], current)
+                    or not _consistent(saved, outage_sensor.estimate(db, plan, row))):
+                raise ValueError("Outage estimation mismatch")
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Invalid outage history") from exc
+
+
 def _check_data(root, names):
     plan = trial.load_plan(root)
     if (plan.version, plan.point_version) != (profile.load()[0], trial.weight_version()):
         raise ValueError("Restore matching models before moving this trial")
+    logged_gaps, logged_signals = set(), set()
     with (root/"activity.jsonl").open(encoding="utf-8") as stream:
         for line in stream:
             event = json.loads(line)
             if any(event[key] != value for key, value in plan.fields().items() if key in event):
                 raise ValueError("Activity log does not match the trial calendar")
-            if (event.get("event") == "long_gap_shadow" and event.get("state") == "recorded"
-                    and gap_shadow.FILE not in names):
-                raise ValueError("Missing recorded long-gap history")
-            if event.get("event") == "grid_signal" and grid_signal.FILE not in names:
-                raise ValueError("Missing recorded grid history")
+            if event.get("event") == "long_gap_shadow" and event.get("state") == "recorded":
+                if gap_shadow.FILE not in names:
+                    raise ValueError("Missing recorded long-gap history")
+                if "due_utc" in event:
+                    logged_gaps.add(trial.utc(event["due_utc"]).value)
+            if event.get("event") == "grid_signal":
+                if grid_signal.FILE not in names:
+                    raise ValueError("Missing recorded grid history")
+                if "due_utc" in event and event.get("state") not in (None, "missed"):
+                    logged_signals.add((trial.utc(event["due_utc"]).value, event["state"]))
     with closing(service.read_pilot(root/"pilot.sqlite3")) as db:
         validate_ledger(db)
         for table in ("attempts", "outlook"):
@@ -74,18 +126,30 @@ def _check_data(root, names):
                 raise ValueError("Damaged sidecar")
             if filename == gap_shadow.FILE:
                 _bound(side, "estimates", plan)
-                for issue, raw in side.execute("SELECT issue,payload FROM estimates"):
+                for issue, finished, raw in side.execute("SELECT issue,finished,payload FROM estimates"):
                     row = json.loads(raw)
                     if (row["plan_sha256"] != fingerprint
-                            or trial.utc(row["issue_utc"]).value != issue):
+                            or trial.utc(row["issue_utc"]).value != issue
+                            or not issue-trial.MARGIN.value <= finished < issue):
                         raise ValueError("Long-gap plan mismatch")
+                    logged_gaps.discard(issue)
             else:
                 _bound(side, "signals", plan)
                 plans = set(side.execute("SELECT DISTINCT plan FROM switches"))
                 if plans != {(fingerprint,)}:
                     raise ValueError("Grid plan mismatch")
                 rows = grid_signal._history(side, plan.last)
+                if side.execute("SELECT count(*) FROM signals").fetchone()[0] != len(rows):
+                    raise ValueError("invalid_grid_record_time")
                 grid_signal.verify_matches(root, plan, rows)
+                for row in rows:
+                    logged_signals.discard((trial.utc(row["issue_utc"]).value, row["state"]))
+                with closing(service.read_pilot(root/"pilot.sqlite3")) as db:
+                    _check_outages(db, plan, rows)
+    if logged_gaps:
+        raise ValueError("missing_long_gap_match in recorded history")
+    if logged_signals:
+        raise ValueError("Missing recorded grid history")
 
 
 def _describe(root):
