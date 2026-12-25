@@ -8,7 +8,7 @@ import pytest
 from src.ingestion.vintages import record
 from src.models.demand_v2 import SLOT, ZONE
 from src.v5 import collector, service
-from src.v6 import outage, trial
+from src.v6 import now_live, outage, outage_sensor, trial
 
 NOW = pd.Timestamp("2026-12-26 00:15", tz=ZONE).tz_convert("UTC")
 BOUNDARY = NOW.floor(SLOT)
@@ -74,3 +74,47 @@ def test_no_preview_from_expired_history_model_failure_or_old_window(rig):
     assert outage.inspect(rig.db, PLAN, PLAN.finish)["state"] == "inactive"
     with pytest.raises(ValueError):
         outage.cached(rig.db, BOUNDARY, NOW)
+
+
+def _signal(db):
+    received = BOUNDARY-pd.Timedelta(minutes=1)
+    row = dict(issue_utc=BOUNDARY.isoformat(), received_utc=received.isoformat(),
+               observed_utc=received.floor("5min").isoformat(), finished_utc=received.isoformat(),
+               state="unmatched", gz1_mean_mw=200., gz1_delta_mw=2.,
+               gz2_mean_mw=900., gz2_delta_mw=-6.)
+    row["nowcast"] = now_live.estimate(db, [], row)
+    return row
+
+
+def test_outage_grid_requires_same_boundary_same_vintage_and_no_recovery(rig):
+    rig.make(NOW-4*SLOT)
+    rig.note(BOUNDARY-SLOT)
+    row = _signal(rig.db)
+    assert outage_sensor.estimate(rig.db, PLAN, row) is None
+    rig.note()
+    row["nowcast"]["input_sha256"] = "different"
+    with pytest.raises(ValueError, match="inconsistent_outage_pair"):
+        outage_sensor.estimate(rig.db, PLAN, row)
+    rig.make(BOUNDARY-pd.Timedelta(seconds=90))
+    assert outage_sensor.estimate(rig.db, PLAN, row) is None
+
+
+def test_shadow_can_freeze_baseline_but_never_score_warmup_as_sensor(rig):
+    rig.make(NOW-4*SLOT)
+    rig.note()
+    row = _signal(rig.db)
+    rig.db.execute("PRAGMA query_only=ON")
+    row["outage_6h"] = item = outage_sensor.estimate(rig.db, PLAN, row)
+    assert item["state"] == "warming_up" and "augmented_mw" not in item
+    before = outage_sensor.summarize(rig.db, PLAN, [row], BOUNDARY-pd.Timedelta(seconds=1))
+    assert not before["recorded"]
+    report = outage_sensor.summarize(rig.db, PLAN, [row], BOUNDARY)
+    assert report["recorded"] == report["pending"] == report["warming_up"] == 1
+    assert report["predicted"] == report["paired"] == report["trial_credit"] == 0
+    mature = outage_sensor.summarize(rig.db, PLAN, [row], BOUNDARY+trial.LOCK)
+    assert mature["missing_label"] == 1 and not mature["pending"]
+    with pytest.raises(ValueError, match="invalid_outage_record"):
+        outage_sensor.summarize(rig.db, PLAN, [row, row], BOUNDARY)
+    item["plan_sha256"] = "other"
+    with pytest.raises(ValueError, match="changed_outage_history"):
+        outage_sensor.summarize(rig.db, PLAN, [row], BOUNDARY)

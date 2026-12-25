@@ -8,6 +8,7 @@ import pandas as pd
 
 from src.ingestion.vintages import as_of, utc
 from src.models.demand_v2 import SLOT
+from src.shadow import input_digest
 from src.v5 import profile, service
 from src.v6 import long_gap, transport, transport_audit
 
@@ -27,7 +28,8 @@ def cached(db, issue, cutoff):
     result = long_gap.estimate(loads, cutoff)
     if not result:
         return dict(state="withheld", reason="outside_model_support")
-    return dict(state="available", **result, receipt_utc=seen.isoformat(),
+    return dict(state="available", **result, input_sha256=input_digest(loads, cutoff),
+                receipt_utc=seen.isoformat(),
                 as_of_utc=cutoff.isoformat(), reference_utc=issue.isoformat(),
                 target_start_utc=(issue+long_gap.LEAD*SLOT).isoformat(),
                 target_end_utc=(issue+(long_gap.LEAD+1)*SLOT).isoformat())

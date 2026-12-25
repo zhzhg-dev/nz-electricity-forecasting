@@ -189,3 +189,27 @@ current_panel(dict(latest=latest, nowcast=scores, min_pairs=96, min_days=7))
     assert any("23:30–00:00" in m.value and "1,125 MW" in m.value for m in app.markdown)
     assert any("No sensor correction yet" in c.value for c in app.caption)
     assert any("No verified error yet" in c.value for c in app.caption)
+
+
+def test_issue_and_target_clocks_never_share_denominators():
+    example = """
+from app.decisions import daypart_panel, outage_sensor_panel
+target = dict(matured=36, paired=0, paired_dates=0)
+issue = dict(scheduled=108, eligible=0, eligible_fraction=0., review=0,
+             blocked=91, failed=17, no_attempt=0)
+daypart_panel(dict(by_issue=dict(total=issue, bands={"00":issue}),
+                   by_target=dict(total=target, bands={"06":target})))
+outage_sensor_panel(dict(recorded=1, warming_up=1, withheld={}, pending=1, predicted=0,
+                         paired=0, missing_label=0, by_version={"method:abc:closing:def":
+                         dict(by_target={"06":dict(recorded=1, paired=0, dates=0)})}))
+"""
+    app = AppTest.from_string(example, default_timeout=30).run()
+    assert not app.exception
+    assert app.dataframe[0].value["Paired / mature"].tolist() == ["0 / 36"]
+    assert app.dataframe[0].value["Model MAE"].isna().all()
+    assert app.dataframe[1].value["Change"].isna().all()
+    assert any("06:00–11:59" in s.value for s in app.markdown)
+    app.radio[0].set_value("Issue time").run()
+    assert not app.exception
+    assert app.dataframe[0].value["Eligible / due"].tolist() == ["0 / 108"]
+    assert app.dataframe[0].value["Eligible"].tolist() == ["0.0%"]

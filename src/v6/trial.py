@@ -83,6 +83,13 @@ def report(root, plan, stamp, *, hourly=False):
         out["feed"] = feed_audit.summarize(db, plan, stamp)
         if not hourly:
             out["feed"].pop("by_nz_hour")
+        else:
+            from src.v6 import dayparts
+
+            try:
+                out["dayparts"] = dayparts.summarize(db, plan, stamp)
+            except (ValueError, TypeError, KeyError, sqlite3.Error):
+                out["dayparts"] = {"mode": "unavailable"}
         try:
             out["outage"] = outage.status(root, db, plan, stamp)
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):

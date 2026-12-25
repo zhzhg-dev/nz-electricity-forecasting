@@ -449,6 +449,86 @@ def grid_panel(grid):
                "Only paired forecasts with locked outcomes enter the error comparison.")
     current_panel(grid)
     sensor_evidence_panel(grid)
+    outage_sensor_panel(grid.get("outage_6h", {}))
+
+
+def _band(hour):
+    return f"{hour}:00–{int(hour)+5:02d}:59"
+
+
+def daypart_panel(report):
+    """Switch clocks explicitly: each table has a single denominator and time axis."""
+    if not report:
+        return
+    if report.get("mode") == "unavailable":
+        st.caption("Time bands unavailable. Check the primary ledger.")
+        return
+    if not report["by_issue"]["total"]["scheduled"]:
+        return
+    st.subheader("Coverage by time of day", anchor=False)
+    view = st.radio("Group windows by", ["Target time", "Issue time"], horizontal=True,
+                    key="trial_daypart_clock")
+    rows = []
+    if view == "Target time":
+        section = report["by_target"]
+        empty = [_band(h) for h, r in section["bands"].items() if r["matured"] and not r["paired"]]
+        if not section["total"]["matured"]:
+            st.caption("No mature targets yet. Switch to issue time to check collection.")
+            return
+        if empty:
+            st.write("No verified forecasts for **"+", ".join(empty)+"** NZ time.")
+        for h, r in section["bands"].items():
+            rows.append({"NZ target": _band(h), "Paired / mature": f"{r['paired']} / {r['matured']}",
+                         "Paired dates": r["paired_dates"],
+                         "Model MAE": round(r["median_mae_mw"], 2) if r["paired"] else None,
+                         "Seasonal MAE": round(r["seasonal_mae_mw"], 2) if r["paired"] else None,
+                         "High load": r["high_n"] if r["paired"] else None})
+        caption = ("All mature targets, six hours after issue. Errors in MW, calculated only on "
+                   "paired forecasts. Blank cells mean no pairs, not zero error.")
+    else:
+        section = report["by_issue"]
+        for h, r in section["bands"].items():
+            rows.append({"NZ issue": _band(h), "Eligible / due": f"{r['eligible']} / {r['scheduled']}",
+                         "Eligible": f"{r['eligible_fraction']:.1%}" if r["scheduled"] else None,
+                         "Review": r["review"], "Blocked": r["blocked"],
+                         "Failed": r["failed"], "Missed": r["no_attempt"]})
+        caption = (f"Last {section['total']['scheduled']} elapsed windows. Failed requests, "
+                   "missed windows and outdated readings stay in the denominator.")
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    st.caption(caption)
+    st.download_button("Download both time views", json.dumps(report, indent=2, allow_nan=False),
+                       "private-time-bands.json", mime="application/json", on_click="ignore")
+
+
+def outage_sensor_panel(result):
+    if result.get("mode") == "unavailable":
+        st.caption("Outage comparison unavailable. Check the grid and EMI ledgers together.")
+        return
+    if not result or not (result["recorded"] or result["withheld"]):
+        return
+    with st.expander("Six-hour forecasts during EMI outages"):
+        st.write(f"**{result['recorded']}** cached baselines saved before issue. "
+                 f"**{result['predicted']}** also have both corrections. "
+                 f"**{result['paired']}** comparisons have a verified outcome.")
+        st.caption(f"{result['warming_up']} baseline only during warm-up. "
+                   f"{sum(result['withheld'].values())} withheld. "
+                   f"{result['pending']} awaiting lock. {result['missing_label']} missing at lock. "
+                   "Recorded research only. No delivery credit or backfill.")
+        for key, group in result["by_version"].items():
+            records = []
+            for h, band in group["by_target"].items():
+                if not band["recorded"]:
+                    continue
+                errors = band.get("paired_mae_mw", {})
+                records.append({"NZ target": _band(h), "Saved": band["recorded"],
+                                "Paired": band["paired"], "Dates": band["dates"],
+                                "Without grid": errors.get("control_mw"),
+                                "With grid": errors.get("augmented_mw"), "Change": band.get("delta_mw")})
+            st.dataframe(pd.DataFrame(records).round(2), hide_index=True, use_container_width=True)
+            st.caption(f"Models {key.split(':')[1][:8]} / {key.split(':')[-1][:8]}. "
+                       "MAE in MW on the same target intervals. Negative change favours the grid input.")
+        st.download_button("Download outage comparison", json.dumps(result, indent=2, allow_nan=False),
+                           "private-outage-sensor.json", mime="application/json", on_click="ignore")
 
 
 def outage_panel(result):
@@ -568,6 +648,7 @@ def local_trial():
              "Only outcomes received by seven days after target end are used.")
     if result.get("by_version"):
         st.dataframe(pd.DataFrame(result["by_version"]),hide_index=True,use_container_width=True)
+    daypart_panel(result.get("dayparts"))
     st.header("Long-gap research estimates", anchor=False)
     side = result["long_gap"]
     st.caption("Six-hour estimates recorded before each deadline. Excluded from delivery "

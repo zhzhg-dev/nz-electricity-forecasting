@@ -10,6 +10,7 @@ from src.ingestion.vintages import utc
 from src.models.demand_v2 import SLOT, ZONE
 from src.v5 import service
 from src.v6 import gap_shadow, grid_evidence, grid_model, now_live, now_score, transpower
+from src.v6 import outage_sensor
 
 FILE = "grid-signal.sqlite3"
 RESERVE = pd.Timedelta(seconds=25)
@@ -178,6 +179,14 @@ def capture(root, db, plan, due, clock):
                     item["nowcast"] = dict(state="unavailable", reason=type(exc).__name__)
             else:
                 item["nowcast"] = dict(state="unavailable", reason="insufficient_time")
+            # Nested only: never promote an outage to a long-gap match or a training row.
+            if match is None and not stopped() and clock() < due-pd.Timedelta(seconds=5):
+                try:
+                    cached = outage_sensor.estimate(db, plan, item)
+                    if cached is not None:
+                        item["outage_6h"] = cached
+                except Exception as exc:
+                    item["outage_6h"] = dict(state="withheld", reason=type(exc).__name__)
 
         with side:
             side.execute("BEGIN IMMEDIATE")
@@ -242,7 +251,11 @@ def status(root, db, plan, stamp):
         current = now_score.summarize(db, rows, stamp)
     except Exception as exc:
         current = dict(mode="unavailable", reason=type(exc).__name__)
-    return dict(mode="shadow_only" if changes[-1][1] else "off",
+    try:
+        outages = outage_sensor.summarize(db, plan, rows, stamp)
+    except (ValueError, TypeError, KeyError, sqlite3.Error) as exc:
+        outages = dict(mode="unavailable", reason=type(exc).__name__)
+    return dict(mode="shadow_only" if changes[-1][1] else "off", outage_6h=outages,
                 nowcast=current, evidence=evidence,
                 scheduled=scheduled, missed=scheduled-elapsed,
                 windows=len(rows), accepted=len(valid), matched=len(matched),
@@ -256,7 +269,7 @@ def main():
     from src.v6 import trial
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["enable", "disable", "status", "probe", "evidence"])
+    parser.add_argument("action", choices=["enable", "disable", "status", "probe", "evidence", "outages"])
     args = parser.parse_args()
     if args.action == "probe":
         result = transpower.bounded_fetch(service.now)
@@ -270,6 +283,8 @@ def main():
             result = status(root, db, plan, service.now())
             if args.action == "evidence":
                 result = result.get("evidence", {"mode": "off"})
+            elif args.action == "outages":
+                result = result.get("outage_6h", {"mode": "off"})
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

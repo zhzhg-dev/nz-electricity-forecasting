@@ -114,6 +114,56 @@ The [100-window offline rehearsal](../tests/test_v6_sensor_rehearsal.py)
 uses synthetic inputs and temporary databases. It exercises the actual
 prediction path and two lock times, not live model performance.
 
+## Outage-only transfer
+
+**Question:** When an EMI request fails but the current grid observation
+arrives, does transferring its closing-interval correction reduce +6 h
+absolute error relative to the same correction without grid inputs?
+This is a private prospective comparison, not a replacement data feed.
+No new request, installation or enable switch is needed on a host that
+already collects grid signals. Restart the worker once on upgrade.
+
+1. After the primary retry loop, require this window's final transient EMI
+   failure, no in-window receipt and a fresh, unmatched grid observation.
+   A probe, collector miss, recovered retry, stale but successful report
+   or a previous window's failure cannot qualify. Only attempt the extra
+   computation with more than five seconds left. The original deadline,
+   stop flag, unique issue and opt-in checks still apply.
+2. At the grid receipt cutoff, require the same verified history as the
+   [cached preview](long_gap.md#when-the-download-itself-fails). Compare
+   the exact input digest, reading end and gap to the closing model.
+   Store a **separate** nested `outage_6h` record in the immutable grid
+   row. The top-level observation remains unmatched. The on-demand preview
+   and retrospective replay still write nothing. Earlier outages are not
+   reconstructed. No changes to the primary ledger, existing training
+   examples, direct or transfer match counts, or official scores.
+3. During warm-up save only the cached baseline and seasonal comparator.
+   After the closing model qualifies (96 locked pairs, seven NZ issue
+   dates), reuse its fitted control and sensor estimates. For each, apply
+   [the same frozen gain and clipping](nowcast.md) to the difference from
+   its closing prior, then add the result to the same cached +6 h P50.
+   The two points share the fitting fingerprint. No additional model
+   is trained on this selected outage subset.
+4. Run `python -m src.v6.grid_signal outages` on the private host.
+   Count elapsed records only, including withheld reasons where captured.
+   Records without an outage attempt (before upgrade, unavailable sensor
+   or too little time) are **not** part of that count. For all failed
+   windows use the [primary feed audit](v6.md#two-clocks-for-coverage).
+   Each saved baseline is pending, missing at lock, or paired. Only the
+   subset with both saved corrections and a locked label enters the
+   sensor comparison. A later revision cannot repair a null at D+7.
+5. Report sensor minus control MAE on those same intervals, grouped by
+   model versions and NZ **target** time, including 06:00–11:59. Negative
+   favours the sensor. Weight slots equally, also show equal-date changes
+   and sensitivity to omitting each whole target date. Both methods see
+   the same case concurrently; there is no randomized assignment, claim
+   of independence across slots or causal interpretation. Similar weather
+   and one outage can span days. No automatic promotion.
+
+The [offline rehearsal](../tests/test_v6_outage_sensor_rehearsal.py) uses
+invented observations, tests both real fits and an exact label deadline,
+and is not evidence of a real improvement.
+
 ## Run on one host
 
 Use the existing trial root or set the same absolute `NZ_PILOT_DIR` for

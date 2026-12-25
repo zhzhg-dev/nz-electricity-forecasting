@@ -59,6 +59,14 @@ Opt-in only; no live readings are distributed here. On the private host,
 shows what is still waiting for a label, whether each fit has enough data,
 and how the two six-hour strategies compare on identical issue times.
 
+**Which hours have no evidence?** The private Service page and
+[`python -m src.v6.dayparts`](docs/v6.md#two-clocks-for-coverage) separate
+recent delivery by issue time from locked errors by target time. A missing
+morning forecast is not a zero error. A separate
+[outage comparison](docs/grid_signal.md#outage-only-transfer) records
+prospective baselines and, once trained, paired corrections even when
+EMI times out. Neither changes the official delivery rate.
+
 [When does a live signal help?](https://nz-electricity-forecasting.streamlit.app/?view=service)
 At a nine-hour reading gap, the new closing half-hour estimate scored
 **42.90 MW MAE** vs 72.99 MW for a four-week median. In a separate
