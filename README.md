@@ -50,6 +50,12 @@ rules. The feed audit counts blocked receipts too. On the fixed historical
 replay, MAE at a 12-hour gap was 43.50 MW vs 72.90 MW for the four-week
 median. This is not a live accuracy claim.
 
+**[Which missing forecasts could be studied?](docs/long_gap.md#available-inputs-versus-saved-forecasts)**
+On the private host, `python -m src.v6.route_audit` assigns every elapsed
+issue to one input route. `python -m src.v6.gap_evidence` checks the much
+smaller set actually saved before deadline, with seven-day label locks,
+NZ target-time bands and paired errors by date. Neither issues a forecast.
+
 **[What if no report arrives?](docs/long_gap.md#when-the-download-itself-fails)**
 The local Service view distinguishes failed requests from late readings.
 During a network outage it can show a temporary research estimate based on

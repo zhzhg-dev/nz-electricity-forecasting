@@ -95,7 +95,7 @@ def report(root, plan, stamp, *, hourly=False):
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
             out["outage"] = dict(mode="unavailable", trial_credit=0)
         try:
-            out["long_gap"] = gap_shadow.status(root, db, plan, stamp)
+            out["long_gap"] = gap_shadow.status(root, db, plan, stamp, evidence=hourly)
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
             out["long_gap"] = dict(mode="unavailable", error=type(exc).__name__)
         try:

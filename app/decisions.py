@@ -597,6 +597,39 @@ def transport_panel(result):
                            "private-request-health.json", mime="application/json", on_click="ignore")
 
 
+def gap_evidence_panel(evidence):
+    """Keep the local label clock visible even before a first error can be measured."""
+    for version, group in evidence["by_version"].items():
+        overall = group["total"]
+        if len(evidence["by_version"]) > 1:
+            st.write(f"Model {version[:10]}")
+        if not overall["paired"]:
+            st.write(f"**{overall['recorded']} recorded**, no verified pairs yet.")
+        else:
+            st.write(f"**{overall['paired']} paired** across {overall['paired_dates']} NZ target dates. "
+                     f"The 90% interval covered {overall['covered']} of {overall['paired']} targets.")
+        rows = []
+        for hour, r in group["by_target_hour_nz"].items():
+            lock = r["next_lock_nz"]
+            row = {"NZ target": _band(hour), "Recorded": r["recorded"], "Waiting": r["pending"],
+                   "Paired": r["paired"], "No label": r["missing_locked_label"]}
+            if overall["paired"]:
+                contrast = r.get("model_minus_seasonal", {})
+                row.update({"Dates": r["paired_dates"],
+                            "Model MAE": round(r["mae_mw"], 2) if r["paired"] else None,
+                            "Seasonal MAE": round(r["seasonal_mae_mw"], 2) if r["paired"] else None,
+                            "Δ per date": round(contrast["equal_date_delta_mw"], 2) if contrast else None})
+            if overall["pending"]:
+                row["Next lock (NZ)"] = pd.Timestamp(lock).strftime("%d %b %Y %H:%M") if lock else None
+            rows.append(row)
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.caption("Targets use NZ start times. Each label locks seven days after the half-hour ends. "
+                   "No label means the deadline passed without a usable reading.")
+        if overall["paired"]:
+            st.caption("MAE in MW uses matching half-hours. Δ per date gives each target date equal "
+                       "weight; negative favours the model. Blank errors mean no pairs.")
+
+
 def local_trial():
     """Only expose the extra panel on the private operator's host."""
     from src.v6 import trial
@@ -662,9 +695,7 @@ def local_trial():
         st.write(f"Last recorded for **{target:%d %b %Y, %H:%M %Z}**: "
                  f"**{latest['p50']:,.0f} MW** (P05–P95: {latest['p05']:,.0f}–{latest['p95']:,.0f} MW).")
         st.caption(f"Issue: {issued:%d %b %H:%M %Z}. Reading gap: {latest['tail_slots']/2:g} hours.")
-        st.dataframe(pd.DataFrame([{"Model": version[:10], **metrics}
-                                   for version, metrics in side["by_version"].items()]),
-                     hide_index=True, use_container_width=True)
+        gap_evidence_panel(side["evidence"])
     else:
         st.caption("Waiting for a scheduled receipt with a 4–18 hour reading gap.")
     grid_panel(result["grid_signal"])

@@ -99,13 +99,35 @@ def test_private_app_keeps_blocked_and_shadow_separate(tmp_path, monkeypatch):
     app = view("service")
     assert app.dataframe[0].value["blocked"].sum() == 1
     assert app.dataframe[0].value["eligible"].sum() == 0
-    assert app.dataframe[-1].value["total"].sum() == 1
+    evidence = app.dataframe[-1].value
+    assert evidence["Recorded"].sum() == evidence["Waiting"].sum() == 1
+    assert evidence["Paired"].sum() == 0 and "Model MAE" not in evidence
+    assert evidence.iloc[0]["Next lock (NZ)"] == "01 Jan 2027 05:30"
     assert any("Long-gap research estimates" in h.value for h in app.header)
     button = next(item for item in app.button if item.label == "Replay locked outcomes")
     button.click().run()
     assert not app.exception
     assert any("No usable pairs yet" in c.value for c in app.caption)
     assert any("Recent collection" in item.value for item in app.subheader)
+
+
+def test_gap_evidence_keeps_missing_labels_out_of_the_error_columns():
+    example = """
+from app.decisions import gap_evidence_panel
+scored = dict(recorded=3, pending=0, paired=3, paired_dates=2, missing_locked_label=0,
+              next_lock_nz=None, mae_mw=40., seasonal_mae_mw=50., covered=2,
+              model_minus_seasonal=dict(equal_date_delta_mw=5.))
+missing = dict(recorded=1, pending=0, paired=0, paired_dates=0, missing_locked_label=1,
+               next_lock_nz=None)
+gap_evidence_panel(dict(by_version={"model":dict(total=dict(scored,recorded=4,missing_locked_label=1),
+    by_target_hour_nz={"00":missing,"06":scored})}))
+"""
+    app = AppTest.from_string(example, default_timeout=30).run()
+    assert not app.exception
+    rows = app.dataframe[0].value
+    assert pd.isna(rows.iloc[0]["Model MAE"]) and rows.iloc[0]["No label"] == 1
+    assert rows.iloc[1]["Δ per date"] == 5 and rows.iloc[1]["Seasonal MAE"] == 50
+    assert "Next lock (NZ)" not in rows
 
 
 def test_grid_connection_check_is_not_training_data(tmp_path, monkeypatch):

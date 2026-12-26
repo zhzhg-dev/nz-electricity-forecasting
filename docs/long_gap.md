@@ -98,6 +98,62 @@ Errors and coverage are descriptive and conditional on the paired subset.
 Adjacent half-hours can share the same outage. This replay is not an
 independent test or a score for the stored challenger.
 
+## Available inputs versus saved forecasts
+
+Two local, read-only reports answer different questions. Neither contacts a
+source, trains a model, backfills a forecast, or changes release eligibility.
+Use the same absolute `--root` for both, or omit it for the local trial.
+Omit `--as-of` for now. For a reproducible comparison use a timezone-aware
+elapsed half-hour boundary no later than the source snapshot:
+
+```powershell
+python -m src.v6.route_audit --as-of 2026-12-26T21:30:00+13:00
+python -m src.v6.gap_evidence --as-of 2026-12-26T21:30:00+13:00
+```
+
+**Input routes.** Each elapsed issue appears once, grouped by the NZ start
+of the target six hours later. Local daylight-saving days need not contain
+48 slots. The audit reads a temporary in-memory snapshot of the primary
+ledger so the replay does not hold a file read lock throughout inference.
+
+| Route | Interpretation |
+|---|---|
+| `eligible` | An eligible official profile exists. It takes precedence over retries. |
+| `gap_supported` | With the report known at the stale or review decision, the installed gap model can reconstruct a point. This is **not** proof one was saved. |
+| `outage_with_grid` / `outage_without_grid` | A transient failure with no in-window report, but sufficient cached history at failure. An enrolled signal received within the same window could have arrived **after** the failure. Absence does not imply a failed grid request. |
+| `outage_unsupported` | A transient outage with no usable cache estimate. |
+| `unattempted` / `other` | No completed attempt visible by the cutoff, or a different outcome such as a late failure or unsupported delay. |
+
+The replay uses the installed weights identified by `replay_version`.
+`shadow_plan_id` identifies the canonical plan fields, not the file checksum
+used to authorise a handoff. Never add these counts to delivery.
+
+**Saved forecasts.** Only rows written to the separate research ledger by
+the cutoff and strictly before issue qualify. The audit checks plan, target,
+timing, decision, receipt timestamp and source digest against the primary
+ledger. It reads stored quantiles and seasonal points, not replayed ones.
+Between boundaries, an already-saved estimate for the next issue can be
+visible before that issue enters the route count.
+
+- Within each version, `recorded = pending + paired + missing_locked_label`.
+  The last value received from target end through target end + seven days
+  wins, including a withdrawal. Later revisions cannot rescue missing labels.
+  A next lock is a deadline, not a guarantee of a usable observation.
+- Compare the stored median to the same four-week seasonal point on the
+  same targets. A negative MAE difference favours the model. Report the
+  slot-weighted difference, the average of daily differences with one vote
+  per NZ target date, and the slot-weighted result after omitting each
+  entire date. These are sensitivity checks, not independent trials or
+  confidence intervals. Coverage and mean width refer to the same pairs.
+- Inspect 06:00–11:59 first for the early-morning evidence gap, alongside
+  all other time bands. No paired errors are shown until labels lock.
+  Do not add dates across bands, pool model versions or claim improvement
+  across all missed windows. A six-hour shadow point is not a 24-hour profile.
+
+The private **Service** view shows the saved rows by target time. Download
+trial status for the full `long_gap.evidence` breakdown. The public app has
+no access to these ledgers.
+
 ## Private checks
 
 From the project root with the same absolute `NZ_PILOT_DIR` as the

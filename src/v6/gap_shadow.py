@@ -18,8 +18,8 @@ LOCK = (gap.LEAD+1)*SLOT + service.LABEL_AGE
 REASONS = {("blocked", "stale_readings"), ("review", "long_delay")}
 
 
-def candidate(db, issue, cutoff):
-    """Read one completed attempt and its input vintage, never subsequent revisions."""
+def basis(db, issue, cutoff):
+    """The completed primary decision and latest receipt available to that decision."""
     from src.v6.trial import MARGIN
 
     start = issue-MARGIN
@@ -32,15 +32,22 @@ def candidate(db, issue, cutoff):
         return None
     receipt = db.execute("SELECT seen,hash FROM receipts WHERE seen BETWEEN ? AND ? "
                          "ORDER BY seen DESC LIMIT 1", (start.value, attempt[2])).fetchone()
-    if not receipt:
+    return (attempt[0], receipt) if receipt else None
+
+
+def candidate(db, issue, cutoff):
+    """Read one completed attempt and its input vintage, never subsequent revisions."""
+    source = basis(db, issue, cutoff)
+    if source is None:
         return None
+    state, receipt = source
     received = pd.Timestamp(receipt[0], tz="UTC")
     loads = profile.request_window(as_of(db, received), received)
     prediction = gap.estimate(loads, received)
     if prediction is None:
         return None
     return dict(**prediction, mode="shadow_only", issue_utc=issue.isoformat(),
-                target_start_utc=(issue+gap.LEAD*SLOT).isoformat(), primary_state=attempt[0],
+                target_start_utc=(issue+gap.LEAD*SLOT).isoformat(), primary_state=state,
                 source_sha256=receipt[1], received_utc=received.isoformat(),
                 input_sha256=input_digest(loads, received))
 
@@ -84,6 +91,8 @@ def plan_id(plan):
 
 def summarize(db, items, stamp):
     """Pair at target-end + seven days, including exact deadline but no later revision."""
+    from src.v6.grid_model import label
+
     by_version = {}
     for row in items:
         version = row["version"]
@@ -97,10 +106,8 @@ def summarize(db, items, stamp):
         if deadline > stamp:
             continue
         scores["mature"] += 1
-        label = db.execute("SELECT mw FROM events WHERE slot=? AND seen<=? ORDER BY seen DESC LIMIT 1",
-                           (target.value, deadline.value)).fetchone()
-        if label and label[0] is not None:
-            actual = label[0]
+        actual = label(db, issue, stamp)
+        if actual is not None:
             scores["paired"] += 1
             scores["values"].append((abs(actual-row["p50"]), abs(actual-row["seasonal_mw"]),
                                      row["p05"] <= actual <= row["p95"]))
@@ -112,20 +119,44 @@ def summarize(db, items, stamp):
     return dict(total=len(items), by_version=by_version)
 
 
-def status(root, db, plan, stamp):
-    """Sidecar rows only. An offline replay never appears here."""
-    items = []
+def stored(root, plan, stamp):
+    """Read pre-deadline records only. A replay has no row in this database."""
+    from src.v6.trial import MARGIN
+
     path = root/FILE
     if path.is_file():
         expected = plan_id(plan)
         with closing(service.read_pilot(path)) as side:
-            for issue, raw in side.execute(
-                    "SELECT issue,payload FROM estimates WHERE finished<=? ORDER BY issue", (stamp.value,)):
+            for issue, finished, raw in side.execute(
+                    "SELECT issue,finished,payload FROM estimates WHERE finished<=? ORDER BY issue",
+                    (stamp.value,)):
                 item = json.loads(raw)
-                if item["plan_sha256"] != expected or utc(item["issue_utc"]).value != issue:
+                if (item["plan_sha256"] != expected or utc(item["issue_utc"]).value != issue
+                        or issue % SLOT.value or not plan.first.value <= issue <= plan.last.value):
                     raise ValueError("wrong_shadow_plan")
-                items.append(item)
-    return dict(mode="shadow_only", **summarize(db, items, stamp), latest=items[-1] if items else None)
+                if not issue-MARGIN.value <= utc(item["received_utc"]).value <= finished < issue:
+                    raise ValueError("invalid_shadow_timing")
+                yield pd.Timestamp(finished, tz="UTC"), item
+
+
+def status(root, db, plan, stamp, *, evidence=False):
+    """Sidecar rows only. An offline replay never appears here."""
+    from src.v6 import gap_evidence
+
+    records = list(stored(root, plan, stamp))
+    verified = gap_evidence.summarize(db, records, stamp)
+    # Keep the compact API but use the same verified pairs as the detailed view.
+    versions = {}
+    for version, group in verified["by_version"].items():
+        summary = group["total"]
+        fields = ("mature", "paired", "mae_mw", "seasonal_mae_mw", "coverage")
+        versions[version] = {"total": summary["recorded"],
+                             **{key: summary[key] for key in fields if key in summary}}
+    result = dict(mode="shadow_only", total=len(records), by_version=versions,
+                  latest=records[-1][1] if records else None)
+    if evidence:
+        result["evidence"] = verified
+    return result
 
 
 def replay(root):
