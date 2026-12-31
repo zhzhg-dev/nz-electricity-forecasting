@@ -16,6 +16,14 @@ Switch from a +100 MW bias to random noise. The bars show where six-hour
 forecast error rises or falls, with a CSV for all six delays. This simulation
 is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
 
+## V7 · what helps when readings arrive late?
+
+At a simulated 12-hour data gap, the six-hour forecast's mean absolute error
+fell from **43.50 to 39.47 MW** with a weather-aware quantile model.
+The nominal 90% band covered 88.9% overall after calibration but only 72.5%
+in April. This is an offline challenger, not a change to the dashboard.
+[Read the comparisons and failure cases](docs/v7.md) · [Reproduce the tables](docs/v7.md#reproduce)
+
 ## V6 · do better forecasts change decisions?
 
 | Question | Evidence from 16,008 matched half-hours, Jan–Nov 2026 |

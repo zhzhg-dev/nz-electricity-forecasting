@@ -1,0 +1,34 @@
+{
+  "mode": "offline_research",
+  "release": "hold",
+  "zone": "Pacific/Auckland",
+  "horizon_slots": 12,
+  "target_duration_minutes": 30,
+  "label_buffer_days": 7,
+  "versions": {
+    "pandas": "2.3.1",
+    "numpy": "2.3.2",
+    "scikit-learn": "1.7.1",
+    "catboost": "1.2.8",
+    "threadpoolctl": "3.6.0"
+  },
+  "inputs": {
+    "v5_primary.csv.gz": "2f03bfcfc645bd5c49247557642c759e15411e6edd77c99bb792ab5b1cdf12da",
+    "v5_weather_predictions.csv.gz": "8c30e35e412af079297c4fa13e2ce9bf645b5cf295a7ddb272de15ba17719b6b",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "v6_long_gap.npz": "b1953e885c4f8a017e19bc079fa8b3152ac43d7de9514863bb796b0fd37fcbe9",
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e"
+  },
+  "tables": {
+    "years.csv": "4cd100b10511d74954202f4adb4621c437b92fbc5e887a0c931624e332644a42",
+    "weights.csv": "71a8ed439156adea4efef87a060b97722b993399665dfb1dd00470b0ea803798",
+    "points.csv": "a71aeb997585d700b7bc95ff9c70e654d351d308d58e75721a1e5a65420f21eb",
+    "monthly.csv": "45418418f8cd79ccf35b4b5c48859cab7073948facb680038ada55db2221fa42",
+    "warnings.csv": "0b2b6d0aa9ef1a4eafa35ec1db000334727343dfe08c46db14d548b7a3907314",
+    "intervals.csv": "5f5bf99d13eba68a20181c49395e9028382c78bc14b54f735524257af44821ac",
+    "folds.csv": "51a8c0e074aa60368bde159d68ae84fbd0ffec1e941e6f66b90ca90c2619da11",
+    "quantile_folds.csv": "874b03845f4e8f2226e58f537dcf87300746a6832e05243ee78fd21d0cfa7ffb"
+  }
+}
