@@ -1,0 +1,25 @@
+{
+  "provider": "ECMWF via Open-Meteo",
+  "model": "ecmwf_ifs",
+  "sites": {
+    "Auckland": [
+      -36.85,
+      174.76
+    ],
+    "Whangarei": [
+      -35.73,
+      174.32
+    ]
+  },
+  "docs": "https://open-meteo.com/en/docs/single-runs-api",
+  "example_request": "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2024-03-14T00%3A00&latitude=-36.85%2C-35.73&longitude=174.76%2C174.32&hourly=temperature_2m&timezone=GMT&forecast_days=4",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": "Hourly two-site 2m forecast temperatures, Celsius, normalized to UTC.",
+  "start": "2024-03-10 00:00:00+00:00",
+  "stop": "2025-09-30 00:00:00+00:00",
+  "identity": "Requested run and model; valid-hour grid checked. Model ID is not echoed.",
+  "sha256": {
+    "ifs_runs.csv": "647e3471bbe43bf665bc76e9eb3fbe5180b096536f598fa5f2aeaa54fccd0b45",
+    "ifs_extension.csv.gz": "3dfdfb0f4241957f9af8aad955317f9dd70943cf3a831215464b4a3e7b2bb519"
+  }
+}

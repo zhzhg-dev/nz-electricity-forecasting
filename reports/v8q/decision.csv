@@ -1,0 +1,13 @@
+rule,value,operator,threshold,passed
+ready_8h_2025,1.00000000,>=,0.90000000,True
+ready_8h_2025_winter,1.00000000,>=,0.95000000,True
+ready_8h_2026,1.00000000,>=,0.90000000,True
+ready_8h_2026_winter,1.00000000,>=,0.95000000,True
+ready_12h_2025,1.00000000,>=,0.90000000,True
+ready_12h_2025_winter,1.00000000,>=,0.95000000,True
+ready_12h_2026,1.00000000,>=,0.90000000,True
+ready_12h_2026_winter,1.00000000,>=,0.95000000,True
+gain_2025_winter_mw,10.36962756,>,0.00000000,True
+gain_2026_winter_mw,11.27102874,>,0.00000000,True
+pooled_winter_gain_fraction,0.17853537,>=,0.02000000,True
+slow_winter_gain_mw,10.77152569,>,0.00000000,True

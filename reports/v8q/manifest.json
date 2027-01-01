@@ -1,0 +1,82 @@
+{
+  "study": "V8 Q",
+  "release": "hold",
+  "mode": "historical_replay",
+  "parent": "2f712de",
+  "inputs": {
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "years.csv": "4cd100b10511d74954202f4adb4621c437b92fbc5e887a0c931624e332644a42",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "ifs_extension.csv.gz": "3dfdfb0f4241957f9af8aad955317f9dd70943cf3a831215464b4a3e7b2bb519",
+    "ifs_runs.csv": "647e3471bbe43bf665bc76e9eb3fbe5180b096536f598fa5f2aeaa54fccd0b45",
+    "ifs_manifest.json": "cacc26199ccdd4eac91783ea68cd1050631d973a47d30fd57d675653267ab1b5",
+    "scores.csv": "b1fcc60d77439a47c291d74cc14f1f06d57dba2d7af02e53937123d1314ff82d",
+    "experiments.json": "1e29e14b6198ef50c080b9508a8d2ccc30ef59634d1275eecdede6cd1c9c194c"
+  },
+  "tables": {
+    "coverage.csv": "2fb27d9c756dc7c97ecd17deffef6454e95e2b0e71dc31430e3f60a21f4c9de1",
+    "scores.csv": "f2ca7a86cd9ec56285533979fc68c8c1d4f579772367a86cec58e73297080eae",
+    "strategy.csv": "405488a481fc8fa44b053291269b2bd281999e51467d571a9dbd7b090deca96a",
+    "contrasts.csv": "96ea8083a195a08d62a99a7e9290ebef77d378dac7cd848457f1f9becd569f85",
+    "decision.csv": "83a82130156d8fa54c12c04c67c13caa4579b8268a4d6a64cbde562d30fc2800",
+    "baseline.csv": "66d3c584d49854140d582210d4289168afa6f2c2cc6dcd3206f8d241102ac083",
+    "folds.csv": "04ef046b36b6308be4589e47a749bcc3702415c4cea08eca306f4f76bd743fd8",
+    "interval_scores.csv": "672498f4e320faba45e7c6e00a6681946b399b83080ca889303a3d43e8b08bf6",
+    "interval_contrasts.csv": "af4bf1f1bca903968121a9ca64c3a62a15614fa3f802eb524a8739b8106a005c",
+    "interval_decision.csv": "aa0c9ff68729552fa331ac835ed5037376cc706d3ab8968c1096fee3cf53f646"
+  },
+  "design_sha256": "1e29e14b6198ef50c080b9508a8d2ccc30ef59634d1275eecdede6cd1c9c194c",
+  "horizon_slots": 12,
+  "delay_slots": 24,
+  "assumed_lag_hours": [
+    8,
+    12
+  ],
+  "embargo_hours": 168,
+  "cutoff_margin_minutes": 5,
+  "order": [
+    "Q001",
+    "Q100",
+    "Q101",
+    "Q010",
+    "Q011",
+    "Q000",
+    "Q111",
+    "Q110"
+  ],
+  "stress_order": [
+    "Q100",
+    "Q101"
+  ],
+  "params": {
+    "loss_function": "MultiQuantile:alpha=0.05,0.5,0.95",
+    "depth": 5,
+    "iterations": 100,
+    "learning_rate": 0.08,
+    "l2_leaf_reg": 5,
+    "random_seed": 7103,
+    "thread_count": 2,
+    "task_type": "CPU",
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "base_params": {
+    "loss_function": "MAE",
+    "depth": 7,
+    "iterations": 400,
+    "learning_rate": 0.12,
+    "random_seed": 241226,
+    "thread_count": 3,
+    "allow_writing_files": false,
+    "verbose": false
+  },
+  "draws": 5000,
+  "seed": 80128,
+  "versions": {
+    "catboost": "1.2.8",
+    "numpy": "2.3.2",
+    "pandas": "2.3.1"
+  }
+}

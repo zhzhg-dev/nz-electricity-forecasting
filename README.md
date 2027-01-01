@@ -16,6 +16,13 @@ Switch from a +100 MW bias to random noise. The bars show where six-hour
 forecast error rises or falls, with a CSV for all six delays. This simulation
 is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
 
+## V8 · forecast temperature across two winters
+
+With 12 hours of recent load hidden, adding temperature reduced six-hour
+MAE from **41.56 to 36.90 MW** on 30,585 matched half-hours. Winter MAE
+fell **17.85%**. Correcting the two interval tails separately did not pass.
+[Historical replay, weather caveats and replication](docs/v8q.md)
+
 ## V8 · does matching the local clock help?
 
 Across 45,007 matched half-hours, civil-time lags cut MAE by **1.55 MW**
