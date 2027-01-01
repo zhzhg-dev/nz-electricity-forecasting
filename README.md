@@ -16,6 +16,14 @@ Switch from a +100 MW bias to random noise. The bars show where six-hour
 forecast error rises or falls, with a CSV for all six delays. This simulation
 is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
 
+## V9 · when does the peak begin?
+
+In 2026 replay the old warning hit **66 of 141** starts exactly, or
+**121** if up to one hour early was useful. An adjacent-risk rule hit
+**72** exactly but only **98** with that same allowance. CatBoost ranked
+starts best yet sent 12 more false notifications than the old warning.
+[Timing, false alarms and the decision to keep the baseline](docs/v9.md)
+
 ## V8 · high-load warnings at six hours
 
 At a 20% threshold the weather baseline covered **231 of 278** starts,

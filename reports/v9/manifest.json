@@ -1,0 +1,61 @@
+{
+  "study": "V9 onset",
+  "release": "hold",
+  "evaluation": "historical_replay",
+  "inputs": {
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "years.csv": "4cd100b10511d74954202f4adb4621c437b92fbc5e887a0c931624e332644a42",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "ifs_extension.csv.gz": "3dfdfb0f4241957f9af8aad955317f9dd70943cf3a831215464b4a3e7b2bb519",
+    "ifs_runs.csv": "647e3471bbe43bf665bc76e9eb3fbe5180b096536f598fa5f2aeaa54fccd0b45",
+    "ifs_manifest.json": "cacc26199ccdd4eac91783ea68cd1050631d973a47d30fd57d675653267ab1b5",
+    "scores.csv": "b1fcc60d77439a47c291d74cc14f1f06d57dba2d7af02e53937123d1314ff82d",
+    "experiments.json": "1e29e14b6198ef50c080b9508a8d2ccc30ef59634d1275eecdede6cd1c9c194c",
+    "v8q_scores": "f2ca7a86cd9ec56285533979fc68c8c1d4f579772367a86cec58e73297080eae",
+    "v8r_warnings": "1e8601d3640a54a474e62f68d01a6f5fcd32b3e20cfd60b32737c032fc8718e8",
+    "onset_protocol": "cd8d0eb9d5e98fa3c28cd37c169ad22c1fdf0207e0e657ebdce13515ceb84fe9"
+  },
+  "classifier": {
+    "loss_function": "Logloss",
+    "depth": 4,
+    "iterations": 160,
+    "learning_rate": 0.05,
+    "random_seed": 9107,
+    "thread_count": 2,
+    "task_type": "CPU",
+    "allow_writing_files": false,
+    "verbose": false
+  },
+  "linear_c": 0.1,
+  "minimums": [
+    30,
+    15,
+    100
+  ],
+  "seed": 80128,
+  "draws": 5000,
+  "spans": [
+    7,
+    14
+  ],
+  "tables": {
+    "alerts.csv": "80b7635a8a87dfc530109a69840c35219ae19c376ee069412649b1e9f4b28a5f",
+    "scores.csv": "85b222dc5e0c36049637e9e4782edf993b1fd38be5da7673d7ddb1afb9c5fb9b",
+    "contrasts.csv": "7769d86ebbb5bea55b7debdaef847147a02d663d13184da0cc3f30ee07c94561",
+    "vs_raw.csv": "a199ff15db21761950b53a4cf7b0c0382a4097aa484444791342ccf075474db5",
+    "calibration.csv": "31034926b01c9ac5337d1baa3d72ffdbf6d4cea130ad75ece5d9fc5493bf646e",
+    "sweep.csv": "8f12f07e06a815176be2bdd183259304ceb4c4c0ca0c32f46c4f94ffbce508b2",
+    "folds.csv": "461fc335bce1e7f18ee3468f42b895bcebde7aa6ce8ef572f235f58175f5c659",
+    "timing.csv": "c5e4c817a28a10cbaa883835b64f79ac4766c62fe5a635589bfbbc366170a850",
+    "stability.csv": "a545139e8bf57907c4ad66166b811e3f908ae5248b23a2583b2faa2977ace08d",
+    "decision.csv": "7cc03666b93e3a8c264ff7d798f93eb54c8a9a306c0c1c4dc0d9790622a9f08e"
+  },
+  "versions": {
+    "pandas": "2.3.1",
+    "numpy": "2.3.2",
+    "scikit-learn": "1.7.1",
+    "catboost": "1.2.8"
+  }
+}

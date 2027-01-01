@@ -1,0 +1,33 @@
+{
+  "study": "V9 onset",
+  "parent": "977489025c9b341562f46a978f4f48c19b8247f9",
+  "status": "exploratory historical replay; both years previously inspected",
+  "region": "UNI",
+  "horizon_slots": 12,
+  "delay_slots": 24,
+  "weather_lag_hours": 8,
+  "margin_minutes": 5,
+  "embargo_hours": 168,
+  "high_mw": 1836,
+  "truth": "Previous actual below threshold, current at least threshold. Exclude from scoring if either unknown; retain forecast state.",
+  "calibrate": "NZ Jan-Nov 2025",
+  "evaluate": "NZ Jan-Nov 2026",
+  "baseline": "New V8 R0 threshold crossing from below 0.20 on adjacent scheduled forecasts",
+  "primary": "tree",
+  "secondary": [
+    "raw",
+    "linear",
+    "edge"
+  ],
+  "fit": "Expanding monthly on matured forecast pairs since 2024; require 30 starts on 15 days and 100 negatives. Fall back to smoothed historical frequency.",
+  "tree": "unweighted CPU CatBoost Logloss depth=4 iterations=160 learning_rate=0.05 random_seed=9107",
+  "linear": "standardized L2 logistic C=0.1",
+  "edge": "R0 current * (1 - R0 previous)",
+  "raw": "Use unchanged R0 risk with the same calibration grid and cooldown as the onset models.",
+  "notification": "score >= threshold unless notification sent at previous half-hour; reset on gaps",
+  "calibration": "Maximize exact TP with FP <= baseline FP on 2025. Break ties by fewer FP then higher threshold. Sweep 0.001:0.001:1.001; freeze before 2026.",
+  "false_alarm": "Known outcome and notification without an exact start",
+  "uncertainty": "Paired 7 and 14 day moving NZ target-date blocks, 5000 draws per year, percentile 95%, seed 80128",
+  "gate": "2026 tree must have more exact TP, no more FP and both lower recall-delta bounds > 0. A pass warrants new independent data, never deployment.",
+  "diagnostics": "Precision, recall, F1, false per 100 dates, AP, Brier (probabilities only), 0-60 minute early one-to-one matches. No selection by subgroup."
+}

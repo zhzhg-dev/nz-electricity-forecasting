@@ -1,0 +1,5 @@
+rule,value,operator,threshold,passed
+exact_hits,66.0000000000,>,66.0000000000,False
+false_notifications,125.0000000000,<=,113.0000000000,False
+recall_lo_7d,-0.0990191255,>,0.0000000000,False
+recall_lo_14d,-0.1047619048,>,0.0000000000,False
