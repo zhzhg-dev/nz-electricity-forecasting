@@ -1,0 +1,6 @@
+rule,value,operator,threshold,passed
+starts,278.0000000000,>=,50.0000000000,True
+brier_gain,-0.1875258286,>=,0.0300000000,False
+weighted_loss,1669.0000000000,<=,1394.0000000000,False
+caught,213.0000000000,>=,231.0000000000,False
+false_per_100_days,117.5149700599,<=,114.7455089820,False

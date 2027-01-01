@@ -16,6 +16,13 @@ Switch from a +100 MW bias to random noise. The bars show where six-hour
 forecast error rises or falls, with a CSV for all six delays. This simulation
 is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
 
+## V8 · high-load warnings at six hours
+
+At a 20% threshold the weather baseline covered **231 of 278** starts,
+but only **116** were new alarms targeting the exact start. Weather-corrected
+classification missed fewer high half-hours yet covered seven fewer starts.
+[Which warning would you trust?](docs/v8r.md)
+
 ## V8 · forecast temperature across two winters
 
 With 12 hours of recent load hidden, adding temperature reduced six-hour

@@ -1,0 +1,65 @@
+{
+  "study": "V8 R",
+  "release": "hold",
+  "evaluation": "historical_replay",
+  "parent": "07e12a8",
+  "inputs": {
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "years.csv": "4cd100b10511d74954202f4adb4621c437b92fbc5e887a0c931624e332644a42",
+    "weather_year.csv.gz": "392d6188ca29c421fe74f49bfd0cd126125a4974f1a6c265039e76d03730d70a",
+    "ifs_extension.csv.gz": "3dfdfb0f4241957f9af8aad955317f9dd70943cf3a831215464b4a3e7b2bb519",
+    "ifs_runs.csv": "647e3471bbe43bf665bc76e9eb3fbe5180b096536f598fa5f2aeaa54fccd0b45",
+    "ifs_manifest.json": "cacc26199ccdd4eac91783ea68cd1050631d973a47d30fd57d675653267ab1b5",
+    "scores.csv": "b1fcc60d77439a47c291d74cc14f1f06d57dba2d7af02e53937123d1314ff82d",
+    "experiments.json": "1e29e14b6198ef50c080b9508a8d2ccc30ef59634d1275eecdede6cd1c9c194c",
+    "v8q_scores": "f2ca7a86cd9ec56285533979fc68c8c1d4f579772367a86cec58e73297080eae"
+  },
+  "tables": {
+    "coverage.csv": "14bfde1b709c419be051a0c035676c6af6031c24c16b28bc125265a5954a3909",
+    "probabilities.csv": "c51e9a001711a854702cf4d590da5011bb10295fb23531bde439c0dd36e6a273",
+    "reliability.csv": "05f8e16520a76dda39fb0ec4921facec142275884484e4e605d98851c4cc41a2",
+    "warnings.csv": "1e8601d3640a54a474e62f68d01a6f5fcd32b3e20cfd60b32737c032fc8718e8",
+    "contrasts.csv": "8a930321d73b3b2a892096d7869a8d77434153b96ed9d0bec2495dbc322255bc",
+    "events.csv": "a7cb8ef9b151f4408804373c5ba2921d126c291875967e5cafcdd37185385159",
+    "decision.csv": "d46455679d52058396d27194765ff41638ba5b684c24f79a834017bc102170f6",
+    "points.csv": "ba2f791b00d20b2c3dc8bf74e8dcbfd8a7c53a4c84b127fc997b6e9314dc993d",
+    "point_folds.csv": "a3b00f12aa5c612752a3c32b200312e5d1b0179f5c9092de2061d9a98a796883",
+    "risk_folds.csv": "4ff05282ada9a873633a39c2c5854b6448f3780323498277e5383e5df32debb4"
+  },
+  "threshold_mw": 1836.0,
+  "alarm": 0.2,
+  "sensitivity": [
+    0.1,
+    0.5
+  ],
+  "false_negative_weight": 4,
+  "horizon_slots": 12,
+  "delay_slots": 24,
+  "weather_lag_hours": 8,
+  "margin_minutes": 5,
+  "embargo_hours": 168,
+  "classifier": {
+    "loss_function": "Logloss",
+    "depth": 5,
+    "iterations": 200,
+    "learning_rate": 0.05,
+    "random_seed": 8103,
+    "thread_count": 2,
+    "allow_writing_files": false,
+    "verbose": false
+  },
+  "seed": 80128,
+  "draws": 5000,
+  "spans": [
+    7,
+    14
+  ],
+  "versions": {
+    "pandas": "2.3.1",
+    "numpy": "2.3.2",
+    "scikit-learn": "1.7.1",
+    "catboost": "1.2.8"
+  }
+}
