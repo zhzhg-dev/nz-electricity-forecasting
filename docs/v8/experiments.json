@@ -1,0 +1,353 @@
+{
+  "id": "nz-uni-v8.0",
+  "status": "draft_not_registered",
+  "scope": "offline_research",
+  "base_commit": "c6aac7c8c28eec0bc85388b3191432c323a710d9",
+  "as_of": "2027-01-01",
+  "release": "hold",
+  "proposal_only": true,
+  "clock": {
+    "zone": "Pacific/Auckland",
+    "target": "W_GD_C:ZONE:UNI",
+    "unit": "MW",
+    "slot_minutes": 30,
+    "lead_slots": 12,
+    "gap_slots": 24,
+    "sensitivity_gap_slots": [
+      5,
+      8,
+      18,
+      36
+    ],
+    "margin_minutes": 5,
+    "label_lag_hours_after_target_end": 168,
+    "weather_init_time": "00:00 UTC",
+    "weather_availability_hours": [
+      8,
+      12
+    ]
+  },
+  "schedule": {
+    "history_start": "2023-01-01",
+    "historical_targets_local": "[Jan 1 06:00, Dec 1 00:00)",
+    "years": [
+      {
+        "year": 2024,
+        "role": "development",
+        "scheduled": 16068,
+        "eligible": 14422
+      },
+      {
+        "year": 2025,
+        "role": "validation",
+        "scheduled": 16020,
+        "eligible": 14565
+      },
+      {
+        "year": 2026,
+        "role": "seen_replay",
+        "scheduled": 16020,
+        "eligible": 16020
+      }
+    ],
+    "conditional_holdout": {
+      "lock_before_local": "2027-02-28T17:55:00+13:00",
+      "start_inclusive": "2027-03-01T00:00:00+13:00",
+      "end_exclusive": "2027-12-01T00:00:00+13:00",
+      "scheduled": 13200,
+      "score_not_before_local": "2027-12-08T00:00:00+13:00",
+      "if_unlocked": "defer_to_next_unseen_March_November"
+    }
+  },
+  "factors": {
+    "C": "additional_local_weekly",
+    "S": "solar_calendar",
+    "W": "forecast_temperature"
+  },
+  "ordering": {
+    "seed": 80127,
+    "within": "model family within a fixed eligible temporal fold; never reorder timestamps",
+    "chronological_training": true
+  },
+  "arms": [
+    {
+      "id": "D01",
+      "family": "D",
+      "order": 1,
+      "C": 0,
+      "S": 1,
+      "W": 0,
+      "cadence": "annual",
+      "base": "weekly_ramp_anchor"
+    },
+    {
+      "id": "D00",
+      "family": "D",
+      "order": 2,
+      "C": 0,
+      "S": 0,
+      "W": 0,
+      "cadence": "annual",
+      "base": "weekly_ramp_anchor"
+    },
+    {
+      "id": "D11",
+      "family": "D",
+      "order": 3,
+      "C": 1,
+      "S": 1,
+      "W": 0,
+      "cadence": "annual",
+      "base": "weekly_ramp_anchor"
+    },
+    {
+      "id": "D10",
+      "family": "D",
+      "order": 4,
+      "C": 1,
+      "S": 0,
+      "W": 0,
+      "cadence": "annual",
+      "base": "weekly_ramp_anchor"
+    },
+    {
+      "id": "Q001",
+      "family": "Q",
+      "order": 1,
+      "C": 0,
+      "S": 0,
+      "W": 1,
+      "cadence": "monthly",
+      "base": "D00"
+    },
+    {
+      "id": "Q100",
+      "family": "Q",
+      "order": 2,
+      "C": 1,
+      "S": 0,
+      "W": 0,
+      "cadence": "monthly",
+      "base": "D10"
+    },
+    {
+      "id": "Q101",
+      "family": "Q",
+      "order": 3,
+      "C": 1,
+      "S": 0,
+      "W": 1,
+      "cadence": "monthly",
+      "base": "D10"
+    },
+    {
+      "id": "Q010",
+      "family": "Q",
+      "order": 4,
+      "C": 0,
+      "S": 1,
+      "W": 0,
+      "cadence": "monthly",
+      "base": "D01"
+    },
+    {
+      "id": "Q011",
+      "family": "Q",
+      "order": 5,
+      "C": 0,
+      "S": 1,
+      "W": 1,
+      "cadence": "monthly",
+      "base": "D01"
+    },
+    {
+      "id": "Q000",
+      "family": "Q",
+      "order": 6,
+      "C": 0,
+      "S": 0,
+      "W": 0,
+      "cadence": "monthly",
+      "base": "D00"
+    },
+    {
+      "id": "Q111",
+      "family": "Q",
+      "order": 7,
+      "C": 1,
+      "S": 1,
+      "W": 1,
+      "cadence": "monthly",
+      "base": "D11"
+    },
+    {
+      "id": "Q110",
+      "family": "Q",
+      "order": 8,
+      "C": 1,
+      "S": 1,
+      "W": 0,
+      "cadence": "monthly",
+      "base": "D11"
+    },
+    {
+      "id": "I0",
+      "base": "Q101",
+      "method": "raw"
+    },
+    {
+      "id": "I1",
+      "base": "Q101",
+      "method": "level28_symmetric"
+    },
+    {
+      "id": "I2",
+      "base": "Q101",
+      "method": "level28_separate_tails"
+    },
+    {
+      "id": "I3",
+      "base": "Q101",
+      "method": "pool90_symmetric"
+    },
+    {
+      "id": "R0",
+      "base": "D10",
+      "method": "ridge_weather_nearest384"
+    },
+    {
+      "id": "R1",
+      "base": "D10_features",
+      "method": "load_classifier_platt"
+    },
+    {
+      "id": "R2dry",
+      "base": "R1",
+      "method": "matched_logistic_no_weather"
+    },
+    {
+      "id": "R2",
+      "base": "R1",
+      "method": "matched_logistic_with_weather"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "H1",
+      "candidate": "D10",
+      "reference": "D00",
+      "metric": "mae_mw",
+      "role": "primary"
+    },
+    {
+      "id": "H2",
+      "candidate": "Q101",
+      "reference": "Q100",
+      "metric": "mae_mw",
+      "role": "secondary"
+    },
+    {
+      "id": "H3",
+      "candidate": "I2",
+      "reference": "I1",
+      "metric": "IS90",
+      "role": "secondary"
+    },
+    {
+      "id": "H4",
+      "candidate": "R1",
+      "reference": "R0",
+      "metric": "Brier",
+      "role": "secondary"
+    },
+    {
+      "id": "H4w",
+      "candidate": "R2",
+      "reference": "R2dry",
+      "metric": "Brier",
+      "role": "diagnostic"
+    }
+  ],
+  "inference": {
+    "paired_by": "target_start_utc",
+    "loss_diff": "candidate_minus_reference",
+    "block_unit": "NZ target day",
+    "block_lengths": [
+      7,
+      14
+    ],
+    "draws": 5000,
+    "seed": 80128,
+    "ci": [
+      0.025,
+      0.975
+    ]
+  },
+  "operating_points": {
+    "high_mw": 1836,
+    "alert": 0.2,
+    "alert_stress": [
+      0.1,
+      0.5
+    ],
+    "miss_cost_ratio": 4,
+    "interval_nominal": 0.9,
+    "calibration_window_days": 28,
+    "split_p50_mw": 1652.4,
+    "min_group": 96,
+    "probability_min_high_slots": 100,
+    "probability_min_high_dates": 20,
+    "probability_min_neg_slots": 100
+  },
+  "limits": {
+    "paid_services_nzd": 0,
+    "first_pass_elapsed_hours": 24,
+    "worker_count": 2,
+    "threads_per_worker_max": 3,
+    "extra_disk_gb": 5
+  },
+  "hypothesis_gates": {
+    "not_industry_standards": true,
+    "H1": {
+      "max_delta_mae_mw": -1,
+      "require_both_upper_bounds_below_zero": true,
+      "max_winter_and_nontransition_degradation_mw": 0.5,
+      "min_direct_availability_delta": 0,
+      "min_improved_history_years": 2,
+      "min_future_fraction": 0.9,
+      "min_future_slice_fraction": 0.85
+    },
+    "H2": {
+      "min_pooled_winter_gain_fraction": 0.02,
+      "required_positive_winters": 2,
+      "min_valid_weather_fraction": 0.9,
+      "min_valid_winter_weather_fraction": 0.95,
+      "require_positive_12h_lag": true
+    },
+    "H3": {
+      "min_score_gain_fraction": 0.02,
+      "coverage": [
+        0.88,
+        0.92
+      ],
+      "max_mean_width_ratio": 1.03,
+      "min_month_n": 500,
+      "require_worst_month_no_worse": true
+    },
+    "H4": {
+      "min_brier_gain_fraction": 0.03,
+      "max_false_alert_rate_ratio": 1.05,
+      "min_starts": 50,
+      "require_no_worse_start_coverage_and_cost": true
+    }
+  },
+  "other_controls": [
+    "weekly_elapsed",
+    "weekly_wall",
+    "weekly_ramp",
+    "weekly_ramp_anchor",
+    "independent_GAM",
+    "ridge_weather",
+    "optional_patch_transformer"
+  ]
+}

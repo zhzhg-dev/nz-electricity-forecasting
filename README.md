@@ -16,6 +16,13 @@ Switch from a +100 MW bias to random noise. The bars show where six-hour
 forecast error rises or falls, with a CSV for all six delays. This simulation
 is separate from the [private receipt-time replay](docs/nowcast.md#replay-actual-report-vintages).
 
+## V8 · does matching the local clock help?
+
+Across 45,007 matched half-hours, civil-time lags cut MAE by **1.55 MW**
+in the four weeks from each clock change but added **0.29 MW** elsewhere.
+The overall gain was just **0.043 MW**. No model change.
+[Three-year comparison and coverage gaps](docs/v8.md) · [Reproduce](docs/v8.md#reproduce)
+
 ## V7 · what helps when readings arrive late?
 
 At a simulated 12-hour data gap, the six-hour forecast's mean absolute error

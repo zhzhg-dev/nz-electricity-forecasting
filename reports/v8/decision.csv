@@ -1,0 +1,8 @@
+rule,value,operator,threshold,passed
+primary_mw,-0.04258756,<=,-1.00000000,False
+upper_7d_mw,0.27889153,<,0.00000000,False
+upper_14d_mw,0.26392881,<,0.00000000,False
+winter_mw,-0.10794612,<=,0.50000000,True
+outside_mw,0.28629823,<=,0.50000000,True
+improved_years,1.00000000,>=,2.00000000,False
+direct_rate_change,0.00000000,>=,0.00000000,True

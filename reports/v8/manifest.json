@@ -1,0 +1,51 @@
+{
+  "study": "V8 D",
+  "release": "hold",
+  "evaluation": "historical_replay",
+  "design_sha256": "1e29e14b6198ef50c080b9508a8d2ccc30ef59634d1275eecdede6cd1c9c194c",
+  "base": "c6aac7c",
+  "inputs": {
+    "uni_demand_2023_2025.csv.gz": "0c3db66440b47e0a066bce300e8de4439ad66392b66a7a7ad246a691c871aeba",
+    "uni_demand_2026_jan_oct.csv.gz": "d2321b5dc9f1158b4789532fe0d61cf84288dd053ffc3575ab097b87379214f9",
+    "uni_demand_2026_nov.csv.gz": "f7077de6e75da6fdc745aa3225f283585077fd8543dbe7e3fbbcfa4f55d6864e",
+    "years.csv": "4cd100b10511d74954202f4adb4621c437b92fbc5e887a0c931624e332644a42"
+  },
+  "tables": {
+    "coverage.csv": "da35221b506c2aafbbfa1393a74ab1c063e63bd6cca7d44e626c1d68225b033e",
+    "scores.csv": "b1fcc60d77439a47c291d74cc14f1f06d57dba2d7af02e53937123d1314ff82d",
+    "strategy.csv": "1e454eed1138c1e3c9c097b8ea48ebc974eb4aed03fe30a771d36439fdc1fc38",
+    "contrasts.csv": "8784ff028af836e3eb9ad050d2eb00b8ee9663a71df40b9350e2bb341b776f39",
+    "leave_out.csv": "ac5a6bcbfd672b1c1979d229dd1bedd481a58c7d128139db987ac24e221007e2",
+    "precision.csv": "66ec2fe99a1bdb0807604a54745b23dfb7cc60005fe4448f20b7dc1e039d6072",
+    "folds.csv": "a306ab597d03550e754d6003d59431cf50fabab1078ea3f04d7e9ba1da9fc615",
+    "decision.csv": "846a7b5713d477dcfe9d6ce22450305b7b49cc635c96ee849933ecdc8ea5cfae"
+  },
+  "params": {
+    "loss_function": "MAE",
+    "depth": 7,
+    "iterations": 400,
+    "learning_rate": 0.12,
+    "random_seed": 241226,
+    "thread_count": 3,
+    "allow_writing_files": false,
+    "verbose": false
+  },
+  "solar": "noaa-gml-noon-v1",
+  "order": [
+    "D01",
+    "D00",
+    "D11",
+    "D10"
+  ],
+  "order_seed": 80127,
+  "bootstrap_seed": 80128,
+  "draws": 5000,
+  "delay_slots": 24,
+  "horizon_slots": 12,
+  "label_delay_days": 7,
+  "versions": {
+    "catboost": "1.2.8",
+    "numpy": "2.3.2",
+    "pandas": "2.3.1"
+  }
+}
